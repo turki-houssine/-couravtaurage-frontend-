@@ -1,0 +1,198 @@
+<div class="mytrajet-wrapper">
+  <!-- ===== En-tête tableau de bord ===== -->
+  <div class="dashboard-header">
+    <span class="header-label">TABLEAU DE BORD</span>
+    <h2 class="header-title">Mes <span class="text-accent">trajets</span></h2>
+    <p class="header-subtitle">
+      Retrouvez vos trajets publiés, modifiez ceux qui sont encore disponibles et consultez
+      l'historique de vos trajets terminés.
+    </p>
+
+    <div class="row g-3 mt-2 stats-row">
+      <div class="col-4">
+        <div class="stat-value">{{ countTotal }}</div>
+        <div class="stat-label">Trajets publiés</div>
+      </div>
+      <div class="col-4">
+        <div class="stat-value">{{ countDisponibles }}</div>
+        <div class="stat-label">Disponibles</div>
+      </div>
+      <div class="col-4">
+        <div class="stat-value">{{ countHistorique }}</div>
+        <div class="stat-label">Terminés</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Barre de recherche ===== -->
+  <div class="search-bar d-flex flex-wrap align-items-center gap-3">
+    <div class="search-field flex-grow-1">
+      <i class="ti ti-map-pin"></i>
+      <input type="text" [(ngModel)]="rechercheDepart" placeholder="Ville de départ" />
+    </div>
+    <span class="arrow-sep">➔</span>
+    <div class="search-field flex-grow-1">
+      <i class="ti ti-map-pin-check"></i>
+      <input type="text" [(ngModel)]="rechercheArrivee" placeholder="Ville d'arrivée" />
+    </div>
+    <button class="btn-reset" (click)="reset()">↺ Réinitialiser</button>
+    <button class="btn-ajouter-trajet" (click)="ouvrirAjoutTrajet()">➕ Ajouter un trajet</button>
+  </div>
+
+  <!-- ===== Onglets ===== -->
+  <div class="tabs-nav">
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'disponibles'"
+      (click)="setTab('disponibles')"
+    >
+      Disponibles ({{ countDisponibles }})
+    </button>
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'historique'"
+      (click)="setTab('historique')"
+    >
+      Historique ({{ countHistorique }})
+    </button>
+  </div>
+
+  <!-- ===== Etat vide ===== -->
+  <div class="empty-state" *ngIf="trajetsFiltres.length === 0">
+    <ng-container *ngIf="activeTab === 'disponibles'; else emptyHisto">
+      Aucun trajet disponible pour le moment.
+    </ng-container>
+    <ng-template #emptyHisto>Aucun trajet terminé pour le moment.</ng-template>
+  </div>
+
+  <!-- ===== Grille des trajets ===== -->
+  <div class="row g-3" *ngIf="trajetsFiltres.length > 0">
+    <div class="col-12 col-md-6 col-lg-4" *ngFor="let t of trajetsFiltres">
+      <div class="trajet-card" [class.trajet-card--termine]="isTermine(t)">
+        <div class="card-header-row">
+          <span class="date-badge">📅 {{ t.dateDepart | date : 'dd LLL yyyy' }}</span>
+          <span class="price-badge">{{ t.prixParPlace }} DT</span>
+        </div>
+
+        <div class="route-info">
+          <span class="city">{{ t.villeDepart }}</span>
+          <span class="route-arrow">➔</span>
+          <span class="city">{{ t.villeArrivee }}</span>
+        </div>
+
+        <div class="card-footer-row">
+          <span class="meta-item">🕒 {{ t.dateDepart | date : 'HH:mm' }}</span>
+          <span class="meta-item">🪑 {{ t.placesDisponibles }} places</span>
+          <span class="statut-badge" [class.statut-badge--termine]="isTermine(t)">
+            {{ isTermine(t) ? '✅ TERMINÉ' : '🟢 DISPONIBLE' }}
+          </span>
+        </div>
+
+        <!-- Actions si dispo, message d'archive sinon -->
+        <div class="card-actions" *ngIf="!isTermine(t); else archive">
+          <button class="btn-modifier-trajet" (click)="ouvrirModifierTrajet(t)">✏️ Modifier</button>
+          <button class="btn-supprimer-trajet" (click)="supprimerTrajet(t)">🗑️ Supprimer</button>
+        </div>
+        <ng-template #archive>
+          <p class="archive-note">Trajet archivé — modification et suppression indisponibles.</p>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal modification ===== -->
+  <div class="modal-overlay" *ngIf="showTrajetModal" (click)="fermerTrajetModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button class="modal-close" (click)="fermerTrajetModal()">✕</button>
+      <h3>Modifier le trajet</h3>
+
+      <form (ngSubmit)="validerTrajet()">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Ville de départ</label>
+            <input
+              type="text"
+              [(ngModel)]="trajetEnCours.villeDepart"
+              name="villeDepart"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Ville d'arrivée</label>
+            <input
+              type="text"
+              [(ngModel)]="trajetEnCours.villeArrivee"
+              name="villeArrivee"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date / heure de départ</label>
+            <input
+              type="datetime-local"
+              [(ngModel)]="trajetEnCours.dateDepart"
+              name="dateDepart"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Date / heure d'arrivée</label>
+            <input
+              type="datetime-local"
+              [(ngModel)]="trajetEnCours.dateArrivee"
+              name="dateArrivee"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Prix par place (DT)</label>
+            <input
+              type="number"
+              [(ngModel)]="trajetEnCours.prixParPlace"
+              name="prixParPlace"
+              min="0"
+              step="0.5"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Places disponibles</label>
+            <input
+              type="number"
+              [(ngModel)]="trajetEnCours.placesDisponibles"
+              name="placesDisponibles"
+              min="1"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Statut</label>
+          <select [(ngModel)]="trajetEnCours.statut" name="statut">
+            <option value="DISPONIBLE">Disponible</option>
+            <option value="COMPLET">Complet</option>
+            <option value="ANNULE">Annulé</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea [(ngModel)]="trajetEnCours.description" name="description" rows="3"></textarea>
+        </div>
+
+        <p class="error-msg" *ngIf="trajetError">⚠️ {{ trajetError }}</p>
+
+        <button type="submit" class="btn-valider" [disabled]="trajetEnvoi">
+          {{ trajetEnvoi ? 'Enregistrement...' : 'Enregistrer les modifications' }}
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

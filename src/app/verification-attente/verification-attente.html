@@ -1,0 +1,102 @@
+<div class="verif-page">
+  <video #bgVideo class="bg-video" autoplay muted loop playsinline>
+    <source src="/3.mp4" type="video/mp4" />
+  </video>
+
+  <a routerLink="/" class="btn-retour"> <span>←</span> Retour à l'accueil </a>
+
+  <div class="verif-card">
+    <div class="verif-icon">
+      <span>🛡️</span>
+    </div>
+
+    <p class="verif-eyebrow">SÉCURITÉ ET CONFIANCE</p>
+    <h1 class="verif-title">Vérification de compte<br />en cours</h1>
+    <p class="verif-subtitle">
+      Un email de vérification a été envoyé à <strong>{{ email }}</strong
+      >. Cliquez sur le lien reçu pour activer votre compte et accéder à toutes les fonctionnalités.
+    </p>
+
+    <div class="progress-section">
+      <div class="progress-labels">
+        <span>Progression</span>
+        <span class="progress-percent">{{ progression }}%</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" [style.width.%]="progression"></div>
+      </div>
+    </div>
+
+    <div class="etapes">
+      <div class="etape etape-faite">
+        <div class="etape-icon">✓</div>
+        <div class="etape-texte">
+          <h3>Inscription complète</h3>
+          <p>Vos informations ont bien été enregistrées.</p>
+        </div>
+      </div>
+
+      <div class="etape" [ngClass]="emailVerifie ? 'etape-faite' : 'etape-active'">
+        <div class="etape-icon">
+          <span *ngIf="!emailVerifie" class="spinner"></span>
+          <span *ngIf="emailVerifie">✓</span>
+        </div>
+        <div class="etape-texte">
+          <h3>Vérification de l'email</h3>
+          <p *ngIf="!emailVerifie">En attente de votre clic sur le lien reçu par email.</p>
+          <p *ngIf="emailVerifie">✅ Email vérifié avec succès ! Redirection...</p>
+        </div>
+      </div>
+
+      <div class="etape" [ngClass]="emailVerifie ? 'etape-active' : ''">
+        <div class="etape-icon">3</div>
+        <div class="etape-texte">
+          <h3>Accès complet</h3>
+          <p>Vous pourrez réserver et proposer des trajets.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <span class="info-icon">🕐</span>
+        <div>
+          <p class="info-label">LIEN VALIDE</p>
+          <p class="info-valeur">24 heures</p>
+        </div>
+      </div>
+      <div class="info-box">
+        <span class="info-icon">✉️</span>
+        <div>
+          <p class="info-label">NOTIFICATION</p>
+          <p class="info-valeur">Email envoyé</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions" *ngIf="!emailVerifie">
+      <button
+        type="button"
+        class="btn-renvoyer"
+        [class.btn-renvoye]="emailRenvoye"
+        (click)="renvoyerEmail()"
+        [disabled]="envoiEnCours"
+      >
+        <span *ngIf="!envoiEnCours && !emailRenvoye">Renvoyer l'email</span>
+        <span *ngIf="envoiEnCours">Envoi en cours...</span>
+        <span *ngIf="emailRenvoye && !envoiEnCours">✓ Email renvoyé !</span>
+      </button>
+
+      <a routerLink="/" class="btn-accueil">Retour à l'accueil</a>
+    </div>
+
+    <div class="actions" *ngIf="emailVerifie">
+      <a routerLink="/login" class="btn-accueil">Aller à la connexion</a>
+    </div>
+
+    <p class="support-text">
+      Une question ? Contactez notre équipe de support à
+      <a href="mailto:support@covoiturage.tn">support@covoiturage.tn</a>
+    </p>
+  </div>
+</div>

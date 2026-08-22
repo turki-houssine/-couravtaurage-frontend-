@@ -1,0 +1,192 @@
+<div class="page-newtrajet" *ngIf="etape === 'lieu'">
+  <!-- HEADER -->
+  <header class="nt-header">
+    <div>
+      <p class="nt-eyebrow">Nouveau trajet</p>
+      <h2 class="nt-title">Choisir le <span>trajet</span></h2>
+    </div>
+    <button type="button" class="btn-pill btn-retour" (click)="annuler()">← Retour</button>
+  </header>
+
+  <!-- VILLE DEPART / ARRIVEE -->
+  <div class="nt-villes-row">
+    <div class="nt-card ville-card" [class.active]="!!trajetEnCours.latDepart">
+      <label class="nt-label"> <span class="pin pin-depart">📍</span> Ville de départ </label>
+      <div class="autocomplete-wrapper">
+        <input
+          type="text"
+          [(ngModel)]="trajetEnCours.villeDepart"
+          (ngModelChange)="onDepartInput($event)"
+          name="villeDepart"
+          autocomplete="off"
+          placeholder="Tape une ville..."
+          required
+        />
+        <ul class="suggestions-list" *ngIf="suggestionsDepart.length > 0">
+          <li *ngFor="let s of suggestionsDepart" (click)="choisirDepart(s)">
+            📍 {{ s.place_name }}
+          </li>
+        </ul>
+      </div>
+      <p class="hint-ok" *ngIf="trajetEnCours.latDepart">
+        <span class="check">✓</span> Position confirmée
+      </p>
+    </div>
+
+    <div class="nt-card ville-card arrivee" [class.active]="!!trajetEnCours.latArrivee">
+      <label class="nt-label"> <span class="pin pin-arrivee">🏁</span> Ville d'arrivée </label>
+      <div class="autocomplete-wrapper">
+        <input
+          type="text"
+          [(ngModel)]="trajetEnCours.villeArrivee"
+          (ngModelChange)="onArriveeInput($event)"
+          name="villeArrivee"
+          autocomplete="off"
+          placeholder="Tape une ville..."
+          required
+        />
+        <ul class="suggestions-list" *ngIf="suggestionsArrivee.length > 0">
+          <li *ngFor="let s of suggestionsArrivee" (click)="choisirArrivee(s)">
+            📍 {{ s.place_name }}
+          </li>
+        </ul>
+      </div>
+      <p class="hint-ok" *ngIf="trajetEnCours.latArrivee">
+        <span class="check">✓</span> Position confirmée
+      </p>
+    </div>
+  </div>
+
+  <!-- MODE SELECTION CARTE -->
+  <div class="nt-mode-row" *ngIf="trajetEnCours.latDepart || trajetEnCours.latArrivee">
+    <button
+      type="button"
+      class="btn-toggle"
+      [class.active]="modeSelectionCarte === 'depart'"
+      (click)="activerSelectionDepart()"
+    >
+      📍 Cliquer sur la carte = Départ
+    </button>
+    <button
+      type="button"
+      class="btn-toggle"
+      [class.active]="modeSelectionCarte === 'arrivee'"
+      (click)="activerSelectionArrivee()"
+    >
+      🏁 Cliquer sur la carte = Arrivée
+    </button>
+
+    <span class="nt-spacer"></span>
+
+    <button type="button" class="btn-reset" (click)="reinitialiser()">🗑 Réinitialiser</button>
+  </div>
+
+  <!-- MAIN GRID : carte + résumé -->
+  <div class="nt-main-grid">
+    <div class="nt-map-col">
+      <div
+        class="nt-card map-card"
+        *ngIf="trajetEnCours.latDepart || trajetEnCours.latArrivee; else noMap"
+      >
+        <app-trajet-map
+          [latDepart]="trajetEnCours.latDepart"
+          [lngDepart]="trajetEnCours.lngDepart"
+          [latArrivee]="trajetEnCours.latArrivee"
+          [lngArrivee]="trajetEnCours.lngArrivee"
+          [modeSelection]="modeSelectionCarte"
+          (lieuClique)="onLieuCliqueSurCarte($event)"
+          (itineraireInfo)="onItineraireInfo($event)"
+        ></app-trajet-map>
+
+        <p class="nt-map-hint" *ngIf="modeSelectionCarte">
+          Cliquez sur un point de la carte pour définir votre
+          <strong>{{ modeSelectionCarte === 'depart' ? 'départ' : 'arrivée' }}</strong
+          >.
+        </p>
+      </div>
+
+      <ng-template #noMap>
+        <div class="nt-card map-card map-empty">
+          <p>🗺️ Sélectionnez une ville de départ pour afficher la carte.</p>
+        </div>
+      </ng-template>
+    </div>
+
+    <div class="nt-side-col">
+      <div class="nt-card apercu-card">
+        <p class="nt-label">Aperçu de l'itinéraire</p>
+
+        <div class="apercu-timeline">
+          <div class="apercu-point">
+            <span class="apercu-dot depart" [class.filled]="trajetEnCours.latDepart"></span>
+            <div class="apercu-text">
+              <p class="apercu-tag">Départ</p>
+              <p class="apercu-value">{{ trajetEnCours.villeDepart || '—' }}</p>
+            </div>
+          </div>
+          <div class="apercu-line"></div>
+          <div class="apercu-point">
+            <span class="apercu-dot arrivee" [class.filled]="trajetEnCours.latArrivee"></span>
+            <div class="apercu-text">
+              <p class="apercu-tag">Arrivée</p>
+              <p class="apercu-value">{{ trajetEnCours.villeArrivee || '—' }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="apercu-stats">
+          <div class="stat-box">
+            <p class="stat-label">🔀 Distance</p>
+            <p class="stat-value">{{ distanceKm ? distanceKm + ' km' : '—' }}</p>
+          </div>
+          <div class="stat-box">
+            <p class="stat-label">🕐 Durée</p>
+            <p class="stat-value">{{ dureeMin ? dureeMin + ' min' : '—' }}</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn-valider-full"
+          [disabled]="!trajetEnCours.latDepart || !trajetEnCours.latArrivee"
+          (click)="passerAuxDetails()"
+        >
+          Valider le trajet
+        </button>
+
+        <p class="nt-error" *ngIf="trajetError">{{ trajetError }}</p>
+      </div>
+
+      <div class="nt-card suggestions-card">
+        <p class="nt-label">✨ Suggestions rapides</p>
+        <div class="suggestions-grid">
+          <button
+            type="button"
+            class="chip"
+            *ngFor="let s of suggestionsRapides"
+            (click)="appliquerSuggestion(s)"
+          >
+            {{ s.departNom }} → {{ s.arriveeNom }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ÉTAPE 2 : détails du trajet -->
+<app-trajet-details
+  *ngIf="etape === 'details'"
+  [villeDepart]="trajetEnCours.villeDepart"
+  [latDepart]="trajetEnCours.latDepart"
+  [lngDepart]="trajetEnCours.lngDepart"
+  [villeArrivee]="trajetEnCours.villeArrivee"
+  [latArrivee]="trajetEnCours.latArrivee"
+  [lngArrivee]="trajetEnCours.lngArrivee"
+  [distanceKm]="distanceKm"
+  [dureeMin]="dureeMin"
+  [vehicules]="vehicules"
+  [conducteurId]="conducteurId"
+  (trajetCree)="onTrajetCreeParDetails()"
+  (retourEtapeLieu)="revenirAuLieu()"
+></app-trajet-details>

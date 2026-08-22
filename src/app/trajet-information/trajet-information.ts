@@ -1,0 +1,139 @@
+import { Component, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
+import { TrajetCreateRequest } from '../trajet-create-request';
+import { Service, Vehicule } from '../service/service';
+import { StatutTrajet } from '../statut-trajet';
+
+@Component({
+  selector: 'app-trajet-details',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './trajet-information.html',
+  styleUrl: './trajet-information.css',
+})
+export class TrajetDetails {
+  @Input() villeDepart!: string;
+  @Input() latDepart!: number;
+  @Input() lngDepart!: number;
+  @Input() villeArrivee!: string;
+  @Input() latArrivee!: number;
+  @Input() lngArrivee!: number;
+
+  // 👇 AJOUTÉ — pour l'aperçu distance / durée dans la carte récap
+  @Input() distanceKm: number | null = null;
+  @Input() dureeMin: number | null = null;
+
+  @Input() vehicules: Vehicule[] = [];
+  @Input() conducteurId: number | null = null;
+
+  @Output() trajetCree = new EventEmitter<void>();
+  @Output() retourEtapeLieu = new EventEmitter<void>();
+
+  vehiculeId: number | null = null;
+  dateDepart: string = '';
+  dateArrivee: string = '';
+  prixParPlace: number = 0;
+  placesDisponibles: number = 1;
+  statut: StatutTrajet = StatutTrajet.DISPONIBLE;
+  description: string = '';
+
+  trajetError: string | null = null;
+  trajetEnvoi = false;
+
+  constructor(
+    private service: Service,
+    private cdr: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    if (this.vehicules.length > 0) {
+      this.vehiculeId = this.vehicules[0].id;
+    }
+  }
+
+  retour(): void {
+    this.retourEtapeLieu.emit();
+  }
+
+  // 👇 AJOUTÉ — formate les minutes en "0h41" pour la carte récap
+  formatDuree(minutes: number | null): string {
+    if (!minutes) return '—';
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return `${h}h${m.toString().padStart(2, '0')}`;
+  }
+
+  validerTrajet(): void {
+    if (!this.conducteurId) {
+      this.trajetError = 'Impossible de récupérer votre identifiant.';
+      return;
+    }
+
+    if (!this.vehiculeId) {
+      this.trajetError = 'Merci de sélectionner un véhicule.';
+      return;
+    }
+
+    // 👇 validation des dates
+    if (!this.dateDepart || !this.dateArrivee) {
+      this.trajetError = 'Merci de préciser la date/heure de départ et d\'arrivée.';
+      return;
+    }
+
+    const depart = new Date(this.dateDepart);
+    const arrivee = new Date(this.dateArrivee);
+
+    if (arrivee <= depart) {
+      this.trajetError = "La date/heure d'arrivée doit être après la date/heure de départ.";
+      return;
+    }
+
+    if (depart < new Date()) {
+      this.trajetError = "La date de départ ne peut pas être dans le passé.";
+      return;
+    }
+
+    this.trajetEnvoi = true;
+    this.trajetError = null;
+
+    const payload: TrajetCreateRequest = {
+      villeDepart: this.villeDepart,
+      latDepart: this.latDepart,
+      lngDepart: this.lngDepart,
+      villeArrivee: this.villeArrivee,
+      latArrivee: this.latArrivee,
+      lngArrivee: this.lngArrivee,
+      dateDepart: this.dateDepart,
+      dateArrivee: this.dateArrivee,
+      prixParPlace: this.prixParPlace,
+      placesDisponibles: this.placesDisponibles,
+      statut: this.statut,
+      description: this.description,
+      conducteurId: this.conducteurId,
+      vehiculeId: this.vehiculeId,
+    };
+
+    this.service.creerTrajet(payload).subscribe({
+      next: () => {
+        this.trajetEnvoi = false;
+        this.trajetCree.emit();
+      },
+      error: (err) => {
+        this.trajetEnvoi = false;
+        this.trajetError = err.error?.message || "Erreur lors de l'ajout.";
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  onDateDepartChange(): void {
+    if (this.dateDepart && !this.dateArrivee) {
+      const depart = new Date(this.dateDepart);
+      depart.setHours(depart.getHours() + 2);
+      // Format compatible datetime-local : "YYYY-MM-DDTHH:mm"
+      this.dateArrivee = depart.toISOString().slice(0, 16);
+    }
+  }
+}

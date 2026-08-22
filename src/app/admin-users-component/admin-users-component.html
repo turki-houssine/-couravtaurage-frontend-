@@ -1,0 +1,149 @@
+<div class="admin-container">
+
+  <div class="admin-breadcrumb">🔑 PANNEAU D'ADMINISTRATION</div>
+
+  <div class="admin-header">
+    <div>
+      <h1>Gestion des <span class="accent">utilisateurs</span></h1>
+      <p class="subtitle">Survolez une ligne pour la retourner et accéder aux actions.</p>
+    </div>
+  </div>
+
+  <div *ngIf="messageSucces" class="alert alert-success">{{ messageSucces }}</div>
+  <div *ngIf="erreur" class="alert alert-danger">{{ erreur }}</div>
+
+  <div *ngIf="chargement" class="loading-box">
+    <div class="spinner"></div>
+    <p>Chargement des utilisateurs...</p>
+  </div>
+
+  <ng-container *ngIf="!chargement">
+
+    <!-- Cartes statistiques -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-info">
+          <span class="stat-label">Membres</span>
+          <span class="stat-value">{{ nbMembres }}</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🛡️</div>
+        <div class="stat-info">
+          <span class="stat-label">Super Admins</span>
+          <span class="stat-value">{{ nbSuperAdmins }}</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🛡</div>
+        <div class="stat-info">
+          <span class="stat-label">Admins</span>
+          <span class="stat-value">{{ nbAdmins }}</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔁</div>
+        <div class="stat-info">
+          <span class="stat-label">Trajets cumulés</span>
+          <span class="stat-value">{{ nbTrajetsCumules }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recherche + filtres par rôle -->
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          [(ngModel)]="recherche"
+          placeholder="Rechercher un nom, un email, un téléphone..."
+        />
+      </div>
+      <div class="filter-pills">
+        <button class="pill" [class.active]="filtreActif === 'TOUS'" (click)="setFiltre('TOUS')">Tous</button>
+        <button class="pill" [class.active]="filtreActif === 'SUPER_ADMIN'" (click)="setFiltre('SUPER_ADMIN')">Super Admin</button>
+        <button class="pill" [class.active]="filtreActif === 'ADMIN'" (click)="setFiltre('ADMIN')">Admin</button>
+        <button class="pill" [class.active]="filtreActif === 'USER'" (click)="setFiltre('USER')">User</button>
+      </div>
+    </div>
+
+    <!-- Liste vide -->
+    <div *ngIf="utilisateursFiltres.length === 0" class="empty-box">
+      <p>Aucun utilisateur ne correspond à votre recherche.</p>
+    </div>
+
+    <!-- Liste des utilisateurs -->
+    <div class="user-list" *ngIf="utilisateursFiltres.length > 0">
+      <div
+        class="user-row"
+        *ngFor="let u of utilisateursFiltres"
+        [ngClass]="{
+          'role-super-admin': normaliserRole(u.role) === 'SUPER_ADMIN',
+          'role-admin': normaliserRole(u.role) === 'ADMIN',
+          'role-user': normaliserRole(u.role) === 'USER'
+        }"
+      >
+        <span class="user-id">#{{ u.id }}</span>
+
+        <div class="user-avatar-wrap">
+          <img
+            class="user-avatar"
+            [src]="getAvatarUrl(u)"
+            [style.transform]="getRotation(u)"
+            alt="{{ u.prenom }} {{ u.nom }}"
+          />
+        </div>
+
+        <div class="user-info">
+          <span class="user-name">{{ u.prenom }} {{ u.nom }}</span>
+          <span class="user-meta">
+            Inscrit le : {{ u.dateInscription ? (u.dateInscription | date:'dd/MM/yyyy') : '—' }}
+          </span>
+        </div>
+
+        <div class="user-contact">
+          <span class="user-email">✉️ {{ u.email }}</span>
+          <span class="user-phone">📞 {{ u.telephone || 'Non renseigné' }}</span>
+        </div>
+
+        <!-- Badge visible par défaut -->
+        <div class="role-badge-zone">
+          <span
+            class="role-badge"
+            [ngClass]="{
+              'badge-super-admin': normaliserRole(u.role) === 'SUPER_ADMIN',
+              'badge-admin': normaliserRole(u.role) === 'ADMIN',
+              'badge-user': normaliserRole(u.role) === 'USER'
+            }"
+          >
+            {{ normaliserRole(u.role) }}
+          </span>
+        </div>
+
+        <!-- Actions révélées au survol -->
+        <div class="row-actions">
+          <button
+            *ngIf="peutModifierRole(u)"
+            (click)="changerRole(u)"
+            class="btn-action btn-role"
+            title="Changer le rôle"
+          >
+            🔄 {{ libelleProchainRole(u) }}
+          </button>
+
+          <button
+            *ngIf="peutSupprimer(u)"
+            (click)="supprimerUtilisateur(u.id, u.prenom + ' ' + u.nom)"
+            class="btn-action btn-delete"
+            title="Supprimer l'utilisateur"
+          >
+            🗑️
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

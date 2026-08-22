@@ -1,0 +1,361 @@
+.login-container {
+  min-height: 100vh;   /* 👈 min-height au lieu de height, car le formulaire est long */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  background: #0a1118;
+  position: relative;
+  overflow: hidden;    /* garde la vidéo cadrée même en scrollant le form */
+  padding: 40px 16px;  /* 👈 respiration en haut/bas puisque ça scrolle */
+}
+
+/* 👇 AJOUTÉ — vidéo de fond en plein écran, fixée pendant le scroll */
+.login-bg-video {
+  position: fixed; /* 👈 fixed plutôt qu'absolute pour rester visible pendant le scroll du formulaire */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+/* 👇 AJOUTÉ — voile sombre par-dessus la vidéo */
+.login-video-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 17, 24, 0.75),
+    rgba(10, 17, 24, 0.9)
+  );
+  z-index: 1;
+}
+
+/* 👇 AJOUTÉ — s'assure que le contenu reste au-dessus de la vidéo/overlay */
+.login-container > .btn-home,
+.login-container > h2,
+.login-container > .error,
+.login-container > .success,
+.login-container > form {
+  position: relative;
+  z-index: 2;
+}
+
+.login-container h2 {
+  color: #43e7d5;
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+form {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 2.5rem;
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  width: 100%;
+  max-width: 480px;
+  margin-bottom: 40px; /* 👈 évite que le bas du form touche le bord de l'écran en scrollant */
+}
+
+.error {
+  color: #ff6b6b;
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid rgba(255, 107, 107, 0.3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+  width: 100%;
+  max-width: 480px;
+  text-align: center;
+}
+
+/* 👇 AJOUTÉ — message de succès (présent dans ce HTML, absent du login) */
+.success {
+  color: #43e7d5;
+  background: rgba(67, 231, 213, 0.1);
+  border: 1px solid rgba(67, 231, 213, 0.3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+  width: 100%;
+  max-width: 480px;
+  text-align: center;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.2rem;
+}
+
+.form-group label {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.875rem;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: #ffffff;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  font-family: inherit;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #43e7d5;
+  box-shadow: 0 0 0 3px rgba(67, 231, 213, 0.15);
+}
+
+.form-group select option {
+  background: #0a1118;
+  color: #fff;
+}
+
+.form-group small {
+  color: #ff6b6b;
+  font-size: 0.78rem;
+  margin-top: 5px;
+}
+
+/* 👇 AJOUTÉ — zone photo de profil */
+.optional-tag {
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: 400;
+  font-size: 0.78rem;
+}
+
+.photo-upload-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.photo-preview {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(67, 231, 213, 0.4);
+}
+
+.photo-placeholder {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+}
+
+.photo-upload-zone input[type="file"] {
+  display: none;
+}
+
+.btn-choose-photo {
+  background: rgba(67, 231, 213, 0.12);
+  color: #43e7d5;
+  border: 1px solid rgba(67, 231, 213, 0.3);
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-choose-photo:hover {
+  background: rgba(67, 231, 213, 0.2);
+}
+
+.btn-remove-photo {
+  background: transparent;
+  border: none;
+  color: #ff6b6b;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+/* 👇 AJOUTÉ — préférences (checkboxes) */
+.preferences-group {
+  gap: 4px;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.checkbox-row label {
+  margin-bottom: 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.88rem;
+}
+
+.checkbox-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #43e7d5;
+  cursor: pointer;
+}
+
+button[type="submit"] {
+  width: 100%;
+  padding: 12px;
+  margin-top: 1rem;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(to right, #24a1de, #43e7d5);
+  color: white;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(67, 231, 213, 0.3);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+button[type="submit"]:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+button[type="submit"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+  font-size: 0.875rem;
+  margin-bottom: 1.5rem;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  transition: color 0.2s, border-color 0.2s;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.btn-home:hover {
+  color: #43e7d5;
+  border-color: #43e7d5;
+}
+
+.register-link {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.875rem;
+  margin-top: 1.2rem;
+  text-align: center;
+}
+
+.register-link a {
+  color: #43e7d5;
+  text-decoration: none;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+
+.register-link a:hover {
+  opacity: 0.75;
+  text-decoration: underline;
+}.notif-pilule {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-radius: 50px;
+  background: linear-gradient(90deg, #2563eb, #14b8a6);
+  color: #ffffff;
+  font-size: 0.95rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  animation: slideDownFade 0.3s ease-out;
+  max-width: 90vw;
+}
+
+@keyframes slideDownFade {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.notif-icon {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.notif-text {
+  white-space: nowrap;
+}
+
+.notif-text strong {
+  font-weight: 700;
+}
+
+.notif-close {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: #ffffff;
+  font-size: 1rem;
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+.notif-close:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+@media (max-width: 600px) {
+  .notif-text {
+    white-space: normal;
+  }
+}

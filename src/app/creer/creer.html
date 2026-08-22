@@ -1,0 +1,158 @@
+<div class="login-container">
+  <video class="login-bg-video" [autoplay]="true" [muted]="true" [loop]="true" [playsInline]="true">
+    <source src="3.mp4" type="video/mp4" />
+  </video>
+
+  <!-- Overlay sombre par-dessus la vidéo -->
+  <div class="login-video-overlay"></div>
+
+  <a routerLink="/login" class="btn-home">← Retour à la connexion</a>
+
+  <h2>Créer un compte</h2>
+
+  <div class="error" *ngIf="isError">{{ message }}</div>
+  <div class="success" *ngIf="!isError && message">✅ {{ message }}</div>
+
+  <form [formGroup]="creerForm" (ngSubmit)="onSubmit()">
+    <!-- 👇 Photo de profil (optionnelle) -->
+    <div class="form-group photo-group">
+      <label>Photo de profil <span class="optional-tag">(optionnel)</span></label>
+
+      <div class="photo-upload-zone">
+        <img
+          *ngIf="photoPreviewUrl"
+          [src]="photoPreviewUrl"
+          alt="Aperçu photo de profil"
+          class="photo-preview"
+        />
+        <div *ngIf="!photoPreviewUrl" class="photo-placeholder">📷</div>
+
+        <input type="file" accept="image/*" (change)="onPhotoSelected($event)" id="photoInput" />
+        <label for="photoInput" class="btn-choose-photo">Choisir une photo</label>
+
+        <button
+          type="button"
+          *ngIf="photoSelectionnee"
+          (click)="retirerPhoto()"
+          class="btn-remove-photo"
+        >
+          ✕ Retirer
+        </button>
+      </div>
+    </div>
+
+    <!-- Nom -->
+    <div class="form-group">
+      <label>Nom</label>
+      <input type="text" formControlName="nom" placeholder="Votre nom" />
+      <small *ngIf="creerForm.get('nom')?.invalid && creerForm.get('nom')?.touched">
+        Nom requis
+      </small>
+    </div>
+
+    <!-- Prénom -->
+    <div class="form-group">
+      <label>Prénom</label>
+      <input type="text" formControlName="prenom" placeholder="Votre prénom" />
+      <small *ngIf="creerForm.get('prenom')?.invalid && creerForm.get('prenom')?.touched">
+        Prénom requis
+      </small>
+    </div>
+
+    <!-- Email -->
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" formControlName="email" placeholder="Votre email" />
+      <small *ngIf="creerForm.get('email')?.invalid && creerForm.get('email')?.touched">
+        Email invalide
+      </small>
+    </div>
+
+    <!-- Mot de passe -->
+    <div class="form-group">
+      <label>Mot de passe</label>
+      <input type="password" formControlName="motDePasse" placeholder="Minimum 6 caractères" />
+      <small *ngIf="creerForm.get('motDePasse')?.invalid && creerForm.get('motDePasse')?.touched">
+        Minimum 6 caractères requis
+      </small>
+    </div>
+
+    <!-- Téléphone -->
+    <div class="form-group">
+      <label>Téléphone</label>
+      <input type="text" formControlName="telephone" placeholder="Votre téléphone" />
+      <small *ngIf="creerForm.get('telephone')?.invalid && creerForm.get('telephone')?.touched">
+        Téléphone requis
+      </small>
+    </div>
+
+    <!-- 👇 Date de naissance -->
+    <div class="form-group">
+      <label>Date de naissance</label>
+      <input type="date" formControlName="dateNaissance" />
+    </div>
+
+    <!-- 👇 Genre -->
+    <div class="form-group">
+      <label>Genre</label>
+      <select formControlName="genre">
+        <option value="">-- Sélectionner --</option>
+        <option value="HOMME">Homme</option>
+        <option value="FEMME">Femme</option>
+        <option value="AUTRE">Autre</option>
+      </select>
+    </div>
+
+    <!-- 👇 Ville -->
+    <div class="form-group">
+      <label>Ville</label>
+      <input type="text" formControlName="ville" placeholder="Votre ville" />
+    </div>
+
+    <!-- 👇 Adresse -->
+    <div class="form-group">
+      <label>Adresse</label>
+      <input type="text" formControlName="adresse" placeholder="Votre adresse" />
+    </div>
+
+    <!-- 👇 Bio -->
+    <div class="form-group">
+      <label>Bio</label>
+      <textarea formControlName="bio" placeholder="Parlez un peu de vous..." rows="3"></textarea>
+    </div>
+
+    <!-- 👇 Préférences de voyage -->
+    <div class="form-group preferences-group">
+      <label>Préférences de voyage</label>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="accepteMusique" formControlName="accepteMusique" />
+        <label for="accepteMusique">🎵 J'aime la musique en voiture</label>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="accepteAnimaux" formControlName="accepteAnimaux" />
+        <label for="accepteAnimaux">🐾 J'accepte les animaux</label>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="accepteFumeur" formControlName="accepteFumeur" />
+        <label for="accepteFumeur">🚬 J'accepte les fumeurs</label>
+      </div>
+    </div>
+
+    <!-- Bouton submit -->
+    <button type="submit" [disabled]="creerForm.invalid">Créer mon compte</button>
+
+    <p class="register-link">Déjà un compte ? <a routerLink="/login">Se connecter</a></p>
+  </form>
+</div>
+<!-- 🆕 Notification pilule après création de compte -->
+<div class="notif-pilule" *ngIf="showNotifVerification">
+  <span class="notif-icon">📧</span>
+  <span class="notif-text">
+    Compte créé ! Un email de vérification a été envoyé à <strong>{{ emailCree }}</strong
+    >, consultez votre boîte mail.
+  </span>
+  <button class="notif-close" (click)="fermerNotif()">✕</button>
+</div>

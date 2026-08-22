@@ -1,0 +1,476 @@
+<div class="assistant-layout">
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="avatar-rafik">
+        <img src="/logo.png" alt="Rafik" class="logo-rafik" />
+      </div>
+      <div class="identite-rafik">
+        <div class="nom-rafik">Rafik</div>
+        <div class="sous-titre-rafik">Assistant covoiturage</div>
+      </div>
+    </div>
+
+    <button class="btn-nouvelle-conversation" (click)="demarrerNouvelleConversation()">
+      <span class="icone-plus">+</span> Nouvelle conversation
+    </button>
+
+    <div class="liste-conversations">
+      <div class="titre-section">Conversations</div>
+
+      <button
+        *ngFor="let conv of conversations; trackBy: trackByConversation"
+        type="button"
+        class="item-conversation"
+        [class.actif]="conv === conversationActive"
+        (click)="selectionnerConversation(conv)"
+      >
+        <svg
+          class="icone-bulle"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+        <span class="titre-conversation">{{ conv.titre }}</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Zone principale ── -->
+  <main class="zone-principale">
+    <header class="entete-chat">
+      <h1>Assistant de trajets</h1>
+    </header>
+
+    <div class="zone-messages" #zoneMessages>
+      <!-- Indicateur de chargement de l'historique (liste initiale ou sélection d'une conversation) -->
+      <div class="chargement-historique" *ngIf="chargementInitial">
+        <span class="point"></span><span class="point"></span><span class="point"></span>
+        <span class="texte-chargement">Chargement de la conversation…</span>
+      </div>
+
+      <!-- Écran d'accueil (conversation vide, historique déjà chargé) -->
+      <div
+        class="ecran-accueil"
+        *ngIf="!chargementInitial && conversationActive && conversationActive.messages.length === 0"
+      >
+        <div class="icone-accueil">
+          <img src="/logo.png" alt="Rafik" class="logo-accueil" />
+        </div>
+        <h2>Salut, moi c'est Rafik 👋</h2>
+        <p>
+          Dites-moi où vous allez. Je cherche le trajet, je contacte le conducteur et j'envoie la
+          demande de place à votre place.
+        </p>
+
+        <div class="grille-suggestions">
+          <button
+            *ngFor="let s of suggestions"
+            type="button"
+            class="carte-suggestion"
+            (click)="envoyerSuggestion(s.texte)"
+          >
+            <span class="icone-suggestion" [ngSwitch]="s.icone">
+              <svg
+                *ngSwitchCase="'search'"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="M21 21l-4.3-4.3" />
+              </svg>
+              <svg
+                *ngSwitchCase="'users'"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+              <svg
+                *ngSwitchCase="'seats'"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 17v-6a2 2 0 0 1 2-2h1" />
+                <path d="M20 17v-6a2 2 0 0 0-2-2h-1" />
+                <path d="M4 17h16v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" />
+                <path d="M9 9V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4" />
+              </svg>
+              <svg
+                *ngSwitchCase="'user'"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </span>
+
+            <span>{{ s.texte }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Fil de messages (historique rechargé ou conversation en cours) -->
+      <div
+        class="liste-messages"
+        *ngIf="!chargementInitial && conversationActive && conversationActive.messages.length > 0"
+      >
+        <div
+          *ngFor="let m of conversationActive.messages"
+          class="ligne-message"
+          [class.utilisateur]="m.role === 'user'"
+        >
+          <div class="bulle-message" [ngClass]="m.role">
+            <p class="texte-message" [class.message-vocal]="m.estVocal">
+              <img *ngIf="m.estVocal" src="/5.png" alt="Vocal" class="icone-vocal-message" />
+              {{ m.contenu }}
+            </p>
+
+            <!-- Bloc de confirmation d'action sensible -->
+            <div class="bloc-confirmation" *ngIf="m.type === 'CONFIRMATION_REQUIRED'">
+              <div class="apercu-action" *ngIf="m.actionApercu">
+                <div class="ligne-apercu" *ngFor="let e of apercuEntries(m.actionApercu)">
+                  <span class="cle-apercu">{{ e.cle }}</span>
+                  <span class="valeur-apercu">{{ e.valeur }}</span>
+                </div>
+              </div>
+
+              <div class="boutons-confirmation" *ngIf="!m.actionResolue">
+                <button
+                  type="button"
+                  class="btn-confirmer"
+                  [disabled]="enChargement"
+                  (click)="confirmerAction(m, true)"
+                >
+                  Confirmer
+                </button>
+                <button
+                  type="button"
+                  class="btn-refuser"
+                  [disabled]="enChargement"
+                  (click)="confirmerAction(m, false)"
+                >
+                  Annuler
+                </button>
+              </div>
+
+              <div class="statut-resolu" *ngIf="m.actionResolue">
+                <ng-container *ngIf="m.actionConfirmee; else refuse"
+                  >✅ Action confirmée</ng-container
+                >
+                <ng-template #refuse>❌ Action annulée</ng-template>
+              </div>
+            </div>
+
+            <!-- Formulaire inline : création OU modification de trajet -->
+            <form
+              class="formulaire-inline"
+              *ngIf="
+                m.type === 'FORMULAIRE_REQUIS' &&
+                m.formulaire === 'TRAJET' &&
+                m.donneesTrajet &&
+                !m.formulaireResolu
+              "
+              (ngSubmit)="soumettreFormulaireTrajet(m)"
+            >
+              <div class="ligne-champ">
+                <label>Ville de départ *</label>
+                <input
+                  type="text"
+                  name="villeDepart"
+                  [(ngModel)]="m.donneesTrajet.villeDepart"
+                  placeholder="Ex. Tunis"
+                  required
+                />
+              </div>
+              <div class="ligne-champ">
+                <label>Ville d'arrivée *</label>
+                <input
+                  type="text"
+                  name="villeArrivee"
+                  [(ngModel)]="m.donneesTrajet.villeArrivee"
+                  placeholder="Ex. Sousse"
+                  required
+                />
+              </div>
+              <div class="ligne-champ">
+                <label>Date et heure de départ *</label>
+                <input
+                  type="datetime-local"
+                  name="dateDepart"
+                  [(ngModel)]="m.donneesTrajet.dateDepart"
+                  required
+                />
+              </div>
+              <div class="ligne-champ-double">
+                <div class="ligne-champ">
+                  <label>Prix par place (DT) *</label>
+                  <input
+                    type="number"
+                    name="prixParPlace"
+                    [(ngModel)]="m.donneesTrajet.prixParPlace"
+                    min="0"
+                    step="0.5"
+                    required
+                  />
+                </div>
+                <div class="ligne-champ">
+                  <label>Places disponibles *</label>
+                  <input
+                    type="number"
+                    name="placesDisponibles"
+                    [(ngModel)]="m.donneesTrajet.placesDisponibles"
+                    min="1"
+                    max="8"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="ligne-champ">
+                <label>Description (optionnel)</label>
+                <textarea
+                  name="description"
+                  rows="2"
+                  [(ngModel)]="m.donneesTrajet.description"
+                  placeholder="Ex. Départ ponctuel, coffre disponible..."
+                ></textarea>
+              </div>
+
+              <p class="erreur-formulaire" *ngIf="m.formulaireErreur">{{ m.formulaireErreur }}</p>
+
+              <div class="boutons-formulaire">
+                <button type="submit" class="btn-confirmer" [disabled]="m.formulaireEnvoi">
+                  {{
+                    m.formulaireEnvoi
+                      ? m.donneesTrajet?.trajetId
+                        ? 'Mise à jour...'
+                        : 'Création...'
+                      : m.donneesTrajet?.trajetId
+                      ? 'Enregistrer'
+                      : 'Publier le trajet'
+                  }}
+                </button>
+
+                <!-- Suppression : uniquement visible en mode modification (trajetId connu) -->
+                <button
+                  type="button"
+                  class="btn-supprimer"
+                  *ngIf="m.donneesTrajet?.trajetId"
+                  [disabled]="m.formulaireEnvoi"
+                  (click)="supprimerTrajetDepuisFormulaire(m)"
+                >
+                  Supprimer le trajet
+                </button>
+
+                <button
+                  type="button"
+                  class="btn-refuser"
+                  [disabled]="m.formulaireEnvoi"
+                  (click)="annulerFormulaireTrajet(m)"
+                >
+                  Annuler
+                </button>
+              </div>
+            </form>
+
+            <!-- Formulaire inline : ajout OU modification de véhicule -->
+            <form
+              class="formulaire-inline"
+              *ngIf="
+                m.type === 'FORMULAIRE_REQUIS' &&
+                m.formulaire === 'VEHICULE' &&
+                m.donneesVehicule &&
+                !m.formulaireResolu
+              "
+              (ngSubmit)="soumettreFormulaireVehicule(m)"
+            >
+              <div class="ligne-champ-double">
+                <div class="ligne-champ">
+                  <label>Marque *</label>
+                  <input
+                    type="text"
+                    name="marque"
+                    [(ngModel)]="m.donneesVehicule.marque"
+                    placeholder="Ex. Renault"
+                    required
+                  />
+                </div>
+                <div class="ligne-champ">
+                  <label>Modèle *</label>
+                  <input
+                    type="text"
+                    name="modele"
+                    [(ngModel)]="m.donneesVehicule.modele"
+                    placeholder="Ex. Clio"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="ligne-champ-double">
+                <div class="ligne-champ">
+                  <label>Couleur *</label>
+                  <input
+                    type="text"
+                    name="couleur"
+                    [(ngModel)]="m.donneesVehicule.couleur"
+                    placeholder="Ex. Gris"
+                    required
+                  />
+                </div>
+                <div class="ligne-champ">
+                  <label>Places *</label>
+                  <input
+                    type="number"
+                    name="nombrePlaces"
+                    [(ngModel)]="m.donneesVehicule.nombrePlaces"
+                    min="1"
+                    max="9"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="ligne-champ">
+                <label>Immatriculation *</label>
+                <input
+                  type="text"
+                  name="immatriculation"
+                  [(ngModel)]="m.donneesVehicule.immatriculation"
+                  placeholder="Ex. 123 TUN 4567"
+                  required
+                />
+              </div>
+
+              <p class="erreur-formulaire" *ngIf="m.formulaireErreur">{{ m.formulaireErreur }}</p>
+
+              <div class="boutons-formulaire">
+                <button type="submit" class="btn-confirmer" [disabled]="m.formulaireEnvoi">
+                  {{
+                    m.formulaireEnvoi
+                      ? m.donneesVehicule?.vehiculeId
+                        ? 'Mise à jour...'
+                        : 'Ajout...'
+                      : m.donneesVehicule?.vehiculeId
+                      ? 'Enregistrer'
+                      : 'Ajouter le véhicule'
+                  }}
+                </button>
+
+                <!-- Suppression : uniquement visible en mode modification (vehiculeId connu) -->
+                <button
+                  type="button"
+                  class="btn-supprimer"
+                  *ngIf="m.donneesVehicule?.vehiculeId"
+                  [disabled]="m.formulaireEnvoi"
+                  (click)="supprimerVehiculeDepuisFormulaire(m)"
+                >
+                  Supprimer le véhicule
+                </button>
+
+                <button
+                  type="button"
+                  class="btn-refuser"
+                  [disabled]="m.formulaireEnvoi"
+                  (click)="annulerFormulaireVehicule(m)"
+                >
+                  Annuler
+                </button>
+              </div>
+            </form>
+
+            <div class="statut-resolu" *ngIf="m.type === 'FORMULAIRE_REQUIS' && m.formulaireResolu">
+              ✅ Formulaire traité
+            </div>
+          </div>
+        </div>
+
+        <!-- Indicateur de saisie -->
+        <div class="ligne-message" *ngIf="enChargement">
+          <div class="bulle-message assistant charge">
+            <span class="point"></span><span class="point"></span><span class="point"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bandeau-erreur" *ngIf="erreur">{{ erreur }}</div>
+
+    <!-- Bandeau d'enregistrement en cours -->
+    <div class="bandeau-enregistrement" *ngIf="enregistrementActif">
+      <span class="point-rec"></span>
+      <span>Enregistrement en cours… {{ formatDuree(dureeEnregistrement) }}</span>
+      <button type="button" class="btn-annuler-enregistrement" (click)="annulerEnregistrement()">
+        Annuler
+      </button>
+    </div>
+
+    <!-- Zone de saisie -->
+    <div class="zone-saisie">
+      <textarea
+        #zoneSaisie
+        class="champ-saisie"
+        rows="1"
+        placeholder="Ex. : je cherche une place Tunis → Nabeul vendredi matin"
+        [(ngModel)]="messageSaisi"
+        (keydown)="onEntreeTouche($event)"
+        [disabled]="enChargement || enregistrementActif"
+      >
+      </textarea>
+
+      <!-- Bouton micro : clic pour démarrer, re-clic pour arrêter et envoyer -->
+      <button
+        type="button"
+        class="btn-audio"
+        [class.actif]="enregistrementActif"
+        [disabled]="enChargement || envoiVocalEnCours"
+        [title]="enregistrementActif ? 'Arrêter et envoyer' : 'Envoyer un message vocal'"
+        (click)="enregistrementActif ? arreterEtEnvoyer() : demarrerEnregistrement()"
+      >
+        <img src="/5.png" alt="Micro" class="icone-audio" />
+      </button>
+
+      <button
+        type="button"
+        class="btn-envoyer"
+        [disabled]="enChargement || enregistrementActif || !messageSaisi.trim()"
+        (click)="envoyerMessage()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M22 2L11 13" />
+          <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+        </svg>
+      </button>
+    </div>
+  </main>
+</div>

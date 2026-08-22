@@ -1,0 +1,475 @@
+.mes-reservations {
+    --bg-page: #071411;
+    --bg-carte: #0c211b;
+    --bg-carte-2: #0f2921;
+    --bord-teal: rgba(45, 212, 167, 0.22);
+    --bord-teal-fort: rgba(45, 212, 167, 0.5);
+    --accent: #34e2b0;
+    --texte: #eafff5;
+    --texte-att: #9fc2b8;
+    --rouge: #ef5b73;
+    --rouge-bg: rgba(239, 91, 115, 0.08);
+    --or: #f5b942;
+  
+    display: block;
+    background: var(--bg-page);
+    color: var(--texte);
+    padding: 28px;
+    border-radius: 24px;
+    font-family: inherit;
+  }
+  
+  /* ── EN-TÊTE ── */
+  .en-tete {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--bg-carte);
+    border: 1px solid var(--bord-teal);
+    border-radius: 20px;
+    padding: 26px 28px;
+    margin-bottom: 22px;
+  }
+  
+  .label-espace {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  
+  .titre {
+    font-size: 34px;
+    font-weight: 800;
+    margin: 0;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+  }
+  
+  .sous-titre {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: var(--texte-att);
+  }
+  
+  .btn-retour {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-carte-2);
+    border: 1px solid var(--bord-teal);
+    color: var(--texte);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  
+  .btn-retour:hover {
+    border-color: var(--bord-teal-fort);
+    background: #123028;
+  }
+  
+  /* ── ÉTATS ── */
+  .etat-info,
+  .etat-erreur {
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+  
+  .etat-info {
+    background: var(--bg-carte);
+    border: 1px solid var(--bord-teal);
+    color: var(--texte-att);
+  }
+  
+  .etat-erreur {
+    background: var(--rouge-bg);
+    border: 1px solid rgba(239, 91, 115, 0.35);
+    color: var(--rouge);
+  }
+  
+  .etat-vide {
+    grid-column: 1 / -1;
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--texte-att);
+    font-size: 14px;
+  }
+  
+  /* ── ONGLETS ── */
+  .onglets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  
+  .onglet {
+    background: var(--bg-carte);
+    border: 1px solid var(--bord-teal);
+    color: var(--texte-att);
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  
+  .onglet:hover {
+    border-color: var(--bord-teal-fort);
+    color: var(--texte);
+  }
+  
+  .onglet.actif {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #04201a;
+    font-weight: 700;
+  }
+  
+  /* ── GRILLE DE CARTES ── */
+  .grille-cartes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+  
+  .carte-reservation {
+    background: var(--bg-carte);
+    border: 1px solid var(--bord-teal);
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  
+  .carte-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  
+  .trajet {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .trait {
+    color: var(--texte-att);
+    font-weight: 400;
+    font-size: 14px;
+  }
+  
+  .ville-arrivee {
+    color: var(--accent);
+  }
+  
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+  
+  .badge-attente {
+    color: #f5b942;
+    border-color: rgba(245, 185, 66, 0.4);
+    background: rgba(245, 185, 66, 0.08);
+  }
+  
+  .badge-confirmee {
+    color: #4fb0f5;
+    border-color: rgba(79, 176, 245, 0.4);
+    background: rgba(79, 176, 245, 0.08);
+  }
+  
+  .badge-completee {
+    color: var(--accent);
+    border-color: var(--bord-teal-fort);
+    background: rgba(52, 226, 176, 0.08);
+  }
+  
+  .badge-annulee {
+    color: var(--rouge);
+    border-color: rgba(239, 91, 115, 0.45);
+    background: var(--rouge-bg);
+  }
+  
+  .carte-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .carte-body p {
+    margin: 0;
+    font-size: 14px;
+    color: #cfe7df;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .carte-body p svg {
+    flex-shrink: 0;
+    color: var(--texte-att);
+  }
+  
+  .date-reservation {
+    color: var(--texte-att) !important;
+    font-size: 13px !important;
+  }
+  
+  .carte-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-carte-2);
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+  
+  .total-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--texte-att);
+    font-weight: 600;
+  }
+  
+  .total-valeur {
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  
+  .carte-motif {
+    background: var(--rouge-bg);
+    border-left: 3px solid var(--rouge);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #f3aab8;
+    line-height: 1.4;
+  }
+  
+  .carte-avis {
+    background: var(--bg-carte-2);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .carte-avis-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .etoiles-lecture .etoile {
+    font-size: 14px;
+    color: #2c463d;
+  }
+  
+  .etoiles-lecture .etoile.pleine {
+    color: var(--or);
+  }
+  
+  .carte-avis-commentaire {
+    margin: 0;
+    font-size: 13px;
+    color: #cfe7df;
+    line-height: 1.4;
+  }
+  
+  .carte-footer {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .btn-annuler,
+  .btn-avis {
+    flex: 1;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: opacity 0.15s ease, background 0.15s ease;
+  }
+  
+  .btn-annuler {
+    background: transparent;
+    border: 1px solid rgba(239, 91, 115, 0.4);
+    color: var(--rouge);
+  }
+  
+  .btn-annuler:hover:not(:disabled) {
+    background: var(--rouge-bg);
+  }
+  
+  .btn-avis {
+    background: var(--accent);
+    color: #04201a;
+  }
+  
+  .btn-avis:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+  
+  .btn-modifier-avis {
+    background: transparent;
+    border: 1px solid var(--bord-teal-fort);
+    color: var(--accent);
+  }
+  
+  .btn-annuler:disabled,
+  .btn-avis:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  /* ── MODALE AVIS ── */
+  .modale-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 10, 8, 0.7);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  
+  .modale-contenu {
+    background: var(--bg-carte);
+    border: 1px solid var(--bord-teal);
+    border-radius: 20px;
+    padding: 26px;
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  
+  .modale-contenu h3 {
+    margin: 0;
+    font-size: 20px;
+    color: #ffffff;
+  }
+  
+  .modale-sous-titre {
+    margin: 0;
+    font-size: 13px;
+    color: var(--texte-att);
+  }
+  
+  .etoiles {
+    display: flex;
+    gap: 6px;
+    font-size: 30px;
+  }
+  
+  .etoiles .etoile {
+    color: #2c463d;
+    cursor: pointer;
+    transition: color 0.1s ease;
+  }
+  
+  .etoiles .etoile.pleine {
+    color: var(--or);
+  }
+  
+  .commentaire-avis {
+    width: 100%;
+    background: var(--bg-carte-2);
+    border: 1px solid var(--bord-teal);
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: var(--texte);
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    box-sizing: border-box;
+  }
+  
+  .commentaire-avis:focus {
+    outline: none;
+    border-color: var(--bord-teal-fort);
+  }
+  
+  .modale-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+  
+  .btn-secondaire,
+  .btn-principal {
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+  }
+  
+  .btn-secondaire {
+    background: transparent;
+    border: 1px solid var(--bord-teal);
+    color: var(--texte-att);
+  }
+  
+  .btn-principal {
+    background: var(--accent);
+    color: #04201a;
+  }
+  
+  .btn-secondaire:disabled,
+  .btn-principal:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  @media (max-width: 560px) {
+    .mes-reservations {
+      padding: 16px;
+    }
+    .en-tete {
+      flex-direction: column;
+    }
+    .titre {
+      font-size: 26px;
+    }
+  }

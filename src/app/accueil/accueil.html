@@ -1,0 +1,108 @@
+<section class="hero">
+    <img class="hero-video" src="/1.jpg" alt="Route en Tunisie" />
+  <div class="hero-overlay"></div>
+
+  <div class="hero-content">
+    <span class="hero-tag">TUNISIE · 24 GOUVERNORATS</span>
+    <h1 class="hero-title">Partagez la route,<br />pas la facture.</h1>
+    <p class="hero-subtitle">
+      Réservez une place auprès d'un conducteur vérifié, ou publiez votre trajet et remplissez votre
+      voiture en quelques secondes.
+    </p>
+
+    <div class="search-bar">
+      <div class="search-field">
+        <span class="icon">📍</span>
+        <input
+          type="text"
+          placeholder="D'où partez-vous ?"
+          [(ngModel)]="texteDepart"
+          (keyup.enter)="onRechercher()"
+        />
+      </div>
+      <div class="search-field">
+        <span class="icon">🚩</span>
+        <input
+          type="text"
+          placeholder="Où allez-vous ?"
+          [(ngModel)]="texteArrivee"
+          (keyup.enter)="onRechercher()"
+        />
+      </div>
+      <button class="btn-rechercher" (click)="onRechercher()">Rechercher</button>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="feature-card">
+    <span class="feature-icon">💳</span>
+    <h3>Jusqu'à 70% d'économie</h3>
+    <p>Partagez le carburant et le péage.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">🛡️</span>
+    <h3>Profils vérifiés</h3>
+    <p>Avis, notes et identité contrôlée.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">🌿</span>
+    <h3>Moins de CO₂</h3>
+    <p>Une voiture pleine, une route allégée.</p>
+  </div>
+</section>
+
+<section class="prochains-trajets">
+  <div class="section-header">
+    <h2>Prochains trajets</h2>
+    <button class="btn-tout-voir" (click)="voirTousLesTrajets()">Tout voir</button>
+  </div>
+
+  @if (chargement) {
+  <p class="etat-vide">Chargement des trajets...</p>
+  } @else if (trajets.length === 0) {
+  <p class="etat-vide">Aucun trajet disponible pour le moment.</p>
+  } @else {
+  <div class="trajets-grid">
+    @for (t of trajets; track t.id) {
+    <div class="trajet-card">
+      <div class="trajet-card-top">
+        <span class="trajet-date"
+          >{{ formatDate(t.dateDepart).jour }} · {{ formatDate(t.dateDepart).heure }}</span
+        >
+        <span class="trajet-prix">{{ t.prix }} DT</span>
+      </div>
+
+      <div class="trajet-villes">
+        <span>{{ t.villeDepart }}</span>
+        <span class="fleche">→</span>
+        <span>{{ t.villeArrivee }}</span>
+      </div>
+
+      <div class="trajet-conducteur">
+        @if (t.conducteurPhotoUrl) {
+        <img [src]="photoUrl(t)" class="avatar" alt="" />
+        } @else {
+        <span class="avatar avatar-initiales">{{ initiales(t) }}</span>
+        }
+        <span class="conducteur-nom"
+          >{{ t.conducteurPrenom }} {{ t.conducteurNom?.charAt(0) }}.</span
+        >
+        <span class="note">
+          ★ {{ t.noteMoyenneConducteur > 0 ? t.noteMoyenneConducteur : '—' }}
+        </span>
+      </div>
+
+      <div class="trajet-card-bottom">
+        <span class="places"
+          >👥 {{ t.placesDisponibles }} place{{ t.placesDisponibles > 1 ? 's' : '' }} libre{{
+            t.placesDisponibles > 1 ? 's' : ''
+          }}</span
+        >
+        <button class="btn-detail" (click)="voirDetail(t.id)">Voir détails</button>
+      </div>
+    </div>
+    }
+  </div>
+  }
+</section>

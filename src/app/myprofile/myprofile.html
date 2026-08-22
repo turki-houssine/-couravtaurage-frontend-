@@ -1,0 +1,368 @@
+<app-navbar></app-navbar>
+
+<div class="main">
+  <div class="loading" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Chargement du profil...</p>
+  </div>
+
+  <div class="error-state" *ngIf="error && !loading">
+    <div class="error-icon">⚠️</div>
+    <h2>Profil introuvable</h2>
+    <p>Tu n'es peut-être pas connecté.</p>
+    <button routerLink="/login">Se connecter</button>
+  </div>
+
+  <div class="profile-content" *ngIf="utilisateur && !loading && !error">
+
+    <!-- 🆕 EN-TÊTE -->
+    <div class="profile-hero">
+      <p class="hero-eyebrow">MON ESPACE</p>
+      <h1 class="hero-title">Mon <span>Profil</span></h1>
+      <p class="hero-subtitle">
+        Vos informations, vos préférences de voyage et vos véhicules — au même endroit.
+      </p>
+    </div>
+
+    <!-- CARTE PRINCIPALE : avatar + nom + actions + stats -->
+    <div class="profile-card-main">
+      <div class="profile-avatar-container">
+        <div
+          class="profile-avatar"
+          (click)="ouvrirPhotoEnGrand()"
+          [style.cursor]="getPhotoAffichee() ? 'pointer' : 'default'"
+          [style.backgroundImage]="
+            previewUrl || getPhotoAffichee()
+              ? 'url(' + (previewUrl || getPhotoAffichee()) + ')'
+              : null
+          "
+        >
+          <span *ngIf="!previewUrl && !getPhotoAffichee()">
+            {{ utilisateur.nom?.charAt(0) }}{{ utilisateur.prenom?.charAt(0) }}
+          </span>
+        </div>
+        <label class="btn-camera" for="photoInput">📷</label>
+        <input
+          type="file"
+          id="photoInput"
+          accept="image/*"
+          style="display: none"
+          (change)="onFileSelected($event)"
+        />
+
+        <div class="photo-actions" *ngIf="selectedFile">
+          <button class="btn-valider-photo" (click)="uploaderPhoto()" [disabled]="uploadEnCours">
+            {{ uploadEnCours ? 'Envoi...' : '✅ Enregistrer la photo' }}
+          </button>
+          <button class="btn-annuler-photo" (click)="annulerSelectionPhoto()">✕ Annuler</button>
+        </div>
+        <p class="photo-error" *ngIf="photoError">{{ photoError }}</p>
+      </div>
+
+      <h2 class="profile-name">{{ utilisateur.nom }} {{ utilisateur.prenom }}</h2>
+
+      <span class="badge-verified" *ngIf="utilisateur.estVerifie">
+        ✓ Membre vérifié
+      </span>
+
+      <div class="profile-actions">
+        <button class="btn-modifier-profil" (click)="ouvrirModifierUtilisateur()">
+          ✏️ Modifier mon profil
+        </button>
+        <button class="btn-partager" (click)="partagerProfil()">Partager mon profil</button>
+      </div>
+
+      <!-- 🆕 STATS -->
+      <div class="profile-stats">
+        <div class="stat-item">
+          <span class="stat-icon">🚗</span>
+          <span class="stat-value">{{ utilisateur.nombreTrajets ?? 0 }}</span>
+          <span class="stat-label">Trajets publiés</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon">👥</span>
+          <span class="stat-value">{{ utilisateur.nombrePassagers ?? 0 }}</span>
+          <span class="stat-label">Passagers</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon">⭐</span>
+          <span class="stat-value">
+            {{ utilisateur.noteMoyenneConducteur != null ? (utilisateur.noteMoyenneConducteur | number:'1.1-1') : '—' }}
+          </span>
+          <span class="stat-label">Note moyenne</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🆕 GRILLE INFOS + PRÉFÉRENCES -->
+    <div class="profile-details-grid">
+      <div class="info-card">
+        <h3>Informations</h3>
+        <div class="info-row">
+          <span class="info-label">✉️ Email</span>
+          <span class="info-value">{{ utilisateur.email }}</span>
+        </div>
+        <div class="info-row" *ngIf="utilisateur.telephone">
+          <span class="info-label">📞 Téléphone</span>
+          <span class="info-value">{{ utilisateur.telephone }}</span>
+        </div>
+        <div class="info-row" *ngIf="utilisateur.dateInscription">
+          <span class="info-label">📅 Membre depuis</span>
+          <span class="info-value">{{ utilisateur.dateInscription | date : 'dd MMMM yyyy' }}</span>
+        </div>
+        <div class="info-row" *ngIf="utilisateur.ville">
+          <span class="info-label">📍 Ville</span>
+          <span class="info-value">{{ utilisateur.ville }}</span>
+        </div>
+      </div>
+
+      <div class="preferences-card">
+        <h3>Préférences de voyage</h3>
+        <div class="preferences-badges" *ngIf="utilisateur.accepteMusique || utilisateur.accepteAnimaux || utilisateur.accepteFumeur">
+          <span class="pref-badge" *ngIf="utilisateur.accepteMusique">🎵 Musique</span>
+          <span class="pref-badge" *ngIf="utilisateur.accepteAnimaux">🐾 Animaux</span>
+          <span class="pref-badge" *ngIf="utilisateur.accepteFumeur">🚬 Fumeur OK</span>
+        </div>
+
+        <!-- 🆕 texte statique/décoratif -->
+        <ul class="preferences-static-list">
+          <li>Bagage cabine accepté</li>
+          <li>Discussion selon l'humeur</li>
+          <li>Ponctualité garantie</li>
+        </ul>
+
+        <p class="bio-text" *ngIf="utilisateur.bio">{{ utilisateur.bio }}</p>
+      </div>
+    </div>
+
+    <!-- VÉHICULES -->
+    <div class="vehicules-section">
+      <button class="btn-voir-vehicules" (click)="toggleVehicules()">
+        🚗 {{ showVehicules ? 'Masquer mes véhicules' : 'Voir mes véhicules' }}
+        <span class="chevron" [class.open]="showVehicules">▼</span>
+      </button>
+
+      <div *ngIf="showVehicules && !loadingVehicules" class="vehicules-list">
+        <div class="vehicules-header">
+          <h3 class="section-title">🚗 Mes véhicules</h3>
+          <span class="vehicules-count">{{ vehicules.length }} CARTE{{ vehicules.length > 1 ? 'S' : '' }}</span>
+        </div>
+
+        <div class="vehicule-fan-container">
+          <div
+            class="vehicule-card-slot"
+            *ngFor="let vehicule of vehicules; let i = index"
+            [ngStyle]="getFanStyle(i)"
+          >
+            <div class="vehicule-card">
+              <span class="vehicule-annee" *ngIf="vehicule.annee">{{ vehicule.annee }}</span>
+
+              <div class="vehicule-teaser">
+                <div
+                  *ngIf="getPhotoVehicule(vehicule); else iconFallback"
+                  class="vehicule-photo-bg"
+                  [style.backgroundImage]="'url(' + getPhotoVehicule(vehicule) + ')'"
+                  (click)="ouvrirPhotoVehiculeEnGrand(vehicule)"
+                ></div>
+                <ng-template #iconFallback>
+                  <div class="vehicule-icon-fallback">🚗</div>
+                </ng-template>
+                <div class="vehicule-teaser-info">
+                  <div class="vehicule-teaser-name">{{ vehicule.marque }} {{ vehicule.modele }}</div>
+                  <div class="vehicule-teaser-sub">
+                    {{ vehicule.couleur }} · {{ vehicule.immatriculation }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="vehicule-details">
+                <div class="vehicule-details-header">
+                  <span>{{ vehicule.marque }} {{ vehicule.modele }}</span>
+                  <span>🚗</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Année</span>
+                  <span class="info-value">{{ vehicule.annee ?? '—' }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Marque</span>
+                  <span class="info-value">{{ vehicule.marque }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Couleur</span>
+                  <span class="info-value">{{ vehicule.couleur }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Immatriculation</span>
+                  <span class="info-value">{{ vehicule.immatriculation }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Places</span>
+                  <span class="info-value">{{ vehicule.nombrePlaces }}</span>
+                </div>
+
+                <div class="vehicule-actions">
+                  <button class="btn-modifier" (click)="ouvrirModifierVehicule(vehicule)">✏️ Modifier</button>
+                  <button class="btn-voir-3d" (click)="ouvrirVue3D(vehicule)">🕹️ 3D</button>
+                  <button class="btn-supprimer" (click)="supprimerVehicule(vehicule)">🗑️</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p *ngIf="vehicules.length === 0" class="no-vehicule">Aucun véhicule enregistré.</p>
+
+        <p class="hint-3d">🔄 Survolez une carte pour la faire pivoter en 3D</p>
+
+        <button class="btn-ajouter-vehicule" (click)="ouvrirAjoutVehicule()">
+          ➕ Ajouter un véhicule
+        </button>
+      </div>
+
+      <div class="loading-vehicules" *ngIf="showVehicules && loadingVehicules">
+        <p>Chargement des véhicules...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal édition profil -->
+<div class="modal-overlay" *ngIf="showEditModal" (click)="fermerEditModal()"></div>
+<div class="modal-card" *ngIf="showEditModal">
+  <div class="modal-header">
+    <h3>Modifier mon profil</h3>
+    <button class="modal-close" (click)="fermerEditModal()">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="form-group">
+      <label>Nom</label>
+      <input type="text" [(ngModel)]="utilisateurEnCours.nom" placeholder="Nom" />
+    </div>
+    <div class="form-group">
+      <label>Prénom</label>
+      <input type="text" [(ngModel)]="utilisateurEnCours.prenom" placeholder="Prénom" />
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" [(ngModel)]="utilisateurEnCours.email" placeholder="Email" />
+    </div>
+    <div class="form-group">
+      <label>Téléphone</label>
+      <input type="text" [(ngModel)]="utilisateurEnCours.telephone" placeholder="Téléphone" />
+    </div>
+    <div class="form-group">
+      <label>Bio</label>
+      <textarea [(ngModel)]="utilisateurEnCours.bio" rows="3" placeholder="Parlez un peu de vous..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Ville</label>
+      <input type="text" [(ngModel)]="utilisateurEnCours.ville" placeholder="Tunis" />
+    </div>
+    <div class="form-group">
+      <label>Adresse</label>
+      <input type="text" [(ngModel)]="utilisateurEnCours.adresse" placeholder="Rue, quartier..." />
+    </div>
+    <div class="form-group">
+      <label>Date de naissance</label>
+      <input type="date" [(ngModel)]="utilisateurEnCours.dateNaissance" name="dateNaissance" />
+    </div>
+    <div class="form-group">
+      <label>Genre</label>
+      <select [(ngModel)]="utilisateurEnCours.genre">
+        <option [ngValue]="undefined">Non précisé</option>
+        <option value="HOMME">Homme</option>
+        <option value="FEMME">Femme</option>
+        <option value="AUTRE">Autre</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Préférences de trajet</label>
+      <div class="preferences-checkboxes">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="utilisateurEnCours.accepteMusique" />
+          🎵 Musique acceptée
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="utilisateurEnCours.accepteAnimaux" />
+          🐾 Animaux acceptés
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="utilisateurEnCours.accepteFumeur" />
+          🚬 Fumeur toléré
+        </label>
+      </div>
+    </div>
+    <p class="edit-error" *ngIf="editError">{{ editError }}</p>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-annuler" (click)="fermerEditModal()">Annuler</button>
+    <button class="btn-valider" (click)="validerModificationUtilisateur()" [disabled]="editEnvoi">
+      {{ editEnvoi ? 'Enregistrement...' : 'Enregistrer' }}
+    </button>
+  </div>
+</div>
+
+<!-- Modal véhicule -->
+<div class="modal-overlay" *ngIf="showVehiculeModal" (click)="fermerVehiculeModal()"></div>
+<div class="modal-card" *ngIf="showVehiculeModal">
+  <div class="modal-header">
+    <h3>{{ modeEdition ? 'Modifier le véhicule' : 'Ajouter un véhicule' }}</h3>
+    <button class="modal-close" (click)="fermerVehiculeModal()">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="form-group">
+      <label>Photo du véhicule (optionnel)</label>
+      <input type="file" accept="image/*" (change)="onVehiculeFileSelected($event)" />
+      <img *ngIf="previewVehiculeUrl" [src]="previewVehiculeUrl" style="max-width: 100px; margin-top: 8px; border-radius: 8px" />
+    </div>
+    <div class="form-group">
+      <label>Marque</label>
+      <input type="text" [(ngModel)]="vehiculeEnCours.marque" name="marque" required />
+    </div>
+    <div class="form-group">
+      <label>Modèle</label>
+      <input type="text" [(ngModel)]="vehiculeEnCours.modele" name="modele" required />
+    </div>
+    <div class="form-group">
+      <label>Année</label>
+      <input type="number" [(ngModel)]="vehiculeEnCours.annee" name="annee" min="1980" [max]="currentYear" />
+    </div>
+    <div class="form-group">
+      <label>Couleur</label>
+      <input type="text" [(ngModel)]="vehiculeEnCours.couleur" name="couleur" required />
+    </div>
+    <div class="form-group">
+      <label>Immatriculation</label>
+      <input type="text" [(ngModel)]="vehiculeEnCours.immatriculation" name="immatriculation" required />
+    </div>
+    <div class="form-group">
+      <label>Nombre de places</label>
+      <input type="number" [(ngModel)]="vehiculeEnCours.nombrePlaces" name="nombrePlaces" min="1" required />
+    </div>
+    <p class="edit-error" *ngIf="vehiculeError">{{ vehiculeError }}</p>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-annuler" (click)="fermerVehiculeModal()">Annuler</button>
+    <button class="btn-valider" (click)="validerVehicule()" [disabled]="vehiculeEnvoi">
+      {{ vehiculeEnvoi ? 'Enregistrement...' : modeEdition ? 'Enregistrer les modifications' : 'Ajouter le véhicule' }}
+    </button>
+  </div>
+</div>
+
+<app-kart-3d-viewer
+  *ngIf="show3dViewer"
+  [bodyColor]="vehicule3dColor"
+  [title]="vehicule3dTitle"
+  (closed)="fermerVue3D()"
+></app-kart-3d-viewer>
+
+<div class="lightbox-overlay" *ngIf="showPhotoLightbox" (click)="fermerPhotoLightbox()">
+  <button class="lightbox-close" (click)="fermerPhotoLightbox()">✕</button>
+  <img class="lightbox-image" [src]="previewUrl || getPhotoAffichee()" (click)="$event.stopPropagation()" alt="Photo de profil" />
+</div>
+
+<div class="lightbox-overlay" *ngIf="showVehiculePhotoLightbox" (click)="fermerPhotoVehiculeLightbox()">
+  <button class="lightbox-close" (click)="fermerPhotoVehiculeLightbox()">✕</button>
+  <img class="lightbox-image" [src]="vehiculePhotoSelectionnee" (click)="$event.stopPropagation()" alt="Photo du véhicule" />
+</div>

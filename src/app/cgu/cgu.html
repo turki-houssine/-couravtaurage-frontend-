@@ -1,0 +1,60 @@
+<div class="cgu-page">
+
+    <div class="card header-card">
+      <div>
+        <span class="eyebrow">LÉGAL</span>
+        <h1>Conditions <span class="highlight">d'utilisation</span></h1>
+        <p class="subtitle">Version 2.1 — dernière mise à jour : août 2026. Temps de lecture estimé : 6 minutes.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-outline" (click)="imprimer()" [disabled]="chargementPdf">
+          🖨️ {{ chargementPdf ? 'Génération...' : 'Imprimer' }}
+        </button>
+        <button class="btn-retour" (click)="retour()"><span>←</span> Retour</button>
+      </div>
+    </div>
+  
+    <div class="body-layout">
+  
+      <aside class="sidebar">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" [(ngModel)]="recherche" placeholder="Rechercher un article" />
+        </div>
+        <nav class="toc">
+          <a *ngFor="let s of sections"
+             class="toc-item"
+             [class.active]="sectionActive === s.id"
+             (click)="allerASection(s.id)">
+            {{ s.numero }}. {{ s.titre }}
+          </a>
+        </nav>
+      </aside>
+  
+      <main class="content">
+        <div class="card section-card" *ngFor="let s of sectionsFiltrees" [id]="s.id" #sectionRef>
+          <div class="section-header">
+            <div class="icon-circle">{{ s.icone }}</div>
+            <h2>{{ s.numero }}. {{ s.titre }}</h2>
+          </div>
+          <p *ngFor="let p of s.paragraphes">{{ p }}</p>
+          <ul class="points" *ngIf="s.points.length">
+            <li *ngFor="let point of s.points"><span class="check">✓</span> {{ point }}</li>
+          </ul>
+        </div>
+  
+        <div class="card acceptation-card">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="caseAcceptee" [disabled]="dejaAccepte" />
+            <span>J'ai lu et j'accepte les conditions générales d'utilisation de Covoiturage TN.</span>
+          </label>
+          <button class="btn-accepter" [disabled]="!caseAcceptee || dejaAccepte || chargementAcceptation" (click)="validerAcceptation()">
+            {{ dejaAccepte ? '✓ Déjà accepté' : (chargementAcceptation ? 'Enregistrement...' : 'Valider mon acceptation') }}
+          </button>
+        </div>
+      </main>
+  
+    </div>
+  
+    <button class="scroll-top" (click)="scrollHaut()">↑</button>
+  </div>

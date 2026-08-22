@@ -1,0 +1,639 @@
+/* ===== LAYOUT GLOBAL ===== */
+.main {
+  background: #0a1929;
+  min-height: 100vh;
+}
+
+/* ===== TOPBAR (utilisée sur les autres vues : profil, messagerie, etc.) ===== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: #0f2a40;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.menu-btn {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.brand {
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.brand span {
+  color: #34d399;
+}
+
+.back-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: #cbd5e1;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.back-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+/* ===== HERO ===== */
+.hero-section {
+  position: relative;
+  background:
+    linear-gradient(135deg, rgba(10, 25, 41, 0.9) 0%, rgba(13, 36, 56, 0.8) 100%),
+    url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=1600');
+  background-size: cover;
+  background-position: center;
+  padding: 70px 0;
+  overflow: hidden;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(10, 25, 41, 0.9) 0%, rgba(10, 25, 41, 0.25) 65%);
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+}
+
+.hero-tag {
+  display: inline-block;
+  color: #34d399;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.hero-title {
+  color: #fff;
+  font-weight: 800;
+  font-size: 2.6rem;
+  line-height: 1.15;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.hero-subtitle {
+  color: #cbd5e1;
+  font-size: 0.95rem;
+  margin-top: 14px;
+  max-width: 480px;
+  line-height: 1.5;
+}
+
+.hero-search {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 8px;
+  backdrop-filter: blur(6px);
+  max-width: 560px;
+}
+
+.search-field {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+.form-control-plain {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+.form-control-plain::placeholder {
+  color: #94a3b8;
+}
+
+/* ===== STATS ===== */
+.stats-section {
+  background: #0a1929;
+  padding: 40px 0 20px;
+}
+
+.stat-card {
+  background: #0f2a40;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 20px;
+  height: 100%;
+}
+
+.stat-icon {
+  background: rgba(52, 211, 153, 0.15);
+  color: #34d399;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.stat-card h6 {
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.stat-sub {
+  color: #94a3b8;
+}
+
+/* ===== PROCHAINS TRAJETS ===== */
+.trajets-section {
+  background: #0a1929;
+  padding: 20px 0 60px;
+}
+
+.trajets-section h4 {
+  font-weight: 700;
+  color: #fff;
+}
+
+.tout-voir {
+  color: #34d399;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tout-voir:hover {
+  text-decoration: underline;
+}
+
+.trajet-card-dark {
+  background: #0f2a40;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 16px;
+  height: 100%;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.trajet-card-dark:hover {
+  transform: translateY(-2px);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.date-badge-dark {
+  color: #94a3b8;
+  font-size: 0.75rem;
+}
+
+.prix-badge-dark {
+  background: rgba(52, 211, 153, 0.15);
+  color: #34d399;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.villes-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ville-nom {
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.fleche {
+  color: #34d399;
+}
+
+.conducteur-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
+
+.avatar-mini {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #1e3a5f;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.conducteur-nom {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.note {
+  color: #fbbf24;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.places-txt {
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+
+.btn-voir-details {
+  background: rgba(52, 211, 153, 0.15);
+  color: #34d399;
+  border: none;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.btn-voir-details:hover {
+  background: #34d399;
+  color: #0a1929;
+}
+
+/* ===== FOOTER ===== */
+.footer-dark {
+  background: #081420;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+/* ===== AUTRES VUES (profil, trips, panier...) ===== */
+.profile-view,
+.trips-view {
+  background: #0a1929;
+  min-height: 100vh;
+  padding: 24px;
+  color: #fff;
+}
+
+.trips-view button {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: #cbd5e1;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 16px;
+}
+
+.trips-view h2 {
+  color: #fff;
+  font-weight: 700;
+}
+
+/* ===== NOTIFICATIONS (bas de page) ===== */
+.notif-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 1100;
+  max-width: 340px;
+}
+
+.notif-card {
+  background: #0f2a40;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+
+.notif-accent {
+  width: 4px;
+  border-radius: 4px;
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+.notif-body {
+  flex: 1;
+}
+
+.notif-top {
+  display: flex;
+  gap: 10px;
+  position: relative;
+}
+
+.notif-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #1e3a5f;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.notif-info {
+  flex: 1;
+}
+
+.notif-titre {
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 2px;
+}
+
+.notif-texte {
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  margin-bottom: 2px;
+}
+
+.notif-temps {
+  color: #64748b;
+  font-size: 0.7rem;
+}
+
+.notif-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.notif-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.btn-accepter,
+.btn-refuser {
+  flex: 1;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-accepter {
+  background: rgba(52, 211, 153, 0.15);
+  color: #34d399;
+}
+
+.btn-accepter:hover {
+  background: #34d399;
+  color: #0a1929;
+}
+
+.btn-refuser {
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+}
+
+.btn-refuser:hover {
+  background: #f87171;
+  color: #0a1929;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 767px) {
+  .hero-title {
+    font-size: 1.9rem;
+  }
+}
+/* 👇 À AJOUTER dans home-detaill.css */
+
+.topbar-auth {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto; /* pousse le bloc auth vers la droite si besoin */
+}
+
+.btn-login {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-login:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.btn-signup {
+  background: #34e2b0;
+  border: none;
+  color: #04201a;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.btn-signup:hover {
+  opacity: 0.9;
+}
+/* 👇 À AJOUTER dans home-detaill.css */
+
+.topbar .topbar-auth {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto; /* pousse le bloc auth vers la droite si besoin */
+}
+
+.topbar .btn-login,
+.topbar .btn-signup {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  min-width: fit-content;
+  line-height: normal;
+  box-shadow: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.topbar .btn-login {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff !important;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.topbar .btn-login:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.topbar .btn-signup {
+  background: #34e2b0 !important;
+  border: none;
+  color: #04201a !important;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: opacity 0.15s ease;
+}
+
+.topbar .btn-signup:hover {
+  opacity: 0.9;
+}
+.bienvenue-banner {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(90deg, #24a1de, #43e7d5);
+  color: #06251f;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(67, 231, 213, 0.35);
+  animation: bienvenueApparition 0.4s ease-out;
+  max-width: 90%;
+}
+
+.bienvenue-icon {
+  font-size: 18px;
+}
+
+.bienvenue-texte {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bienvenue-texte strong {
+  color: #06251f;
+}
+
+.bienvenue-close {
+  background: rgba(6, 37, 31, 0.15);
+  border: none;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #06251f;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 12px;
+  padding: 0; /* 👈 AJOUTÉ — évite le padding par défaut du <button> qui déforme le cercle */
+}
+
+.bienvenue-close:hover {
+  background: rgba(6, 37, 31, 0.25);
+}
+
+@keyframes bienvenueApparition {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .bienvenue-banner {
+    top: 10px;
+    font-size: 13px;
+    padding: 10px 14px;
+  }
+  .bienvenue-texte {
+    white-space: normal;
+  }
+}
+.topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;   /* 3 colonnes: gauche / centre / droite */
+  align-items: center;
+  padding: 16px 24px;
+  background: #0f2a40;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.menu-btn {
+  justify-self: start;   /* reste collé à gauche */
+}
+
+.brand {
+  grid-column: 2;
+  justify-self: center;  /* toujours au centre, peu importe ce qu'il y a à droite */
+}
+
+.topbar-auth {
+  justify-self: end;     /* reste collé à droite */
+  margin-left: 0;        /* supprime le margin-left: auto, plus nécessaire avec grid */
+}

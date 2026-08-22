@@ -1,0 +1,216 @@
+.panier-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    font-family: 'Segoe UI', Roboto, sans-serif;
+  }
+  
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+    color: #1a1a2e;
+  }
+  
+  .carte {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  }
+  
+  .message {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+  
+  .message-erreur {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+  }
+  
+  .message-succes {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+  }
+  
+  .chargement,
+  .liste-vide {
+    padding: 16px;
+    text-align: center;
+    color: #6b7280;
+    font-size: 0.9rem;
+  }
+  
+  /* ── Liste des réservations à payer ── */
+  .liste-panier {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .item-panier {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    transition: box-shadow 0.15s ease;
+  }
+  
+  .item-panier:hover {
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  }
+  
+  .item-panier__trajet {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 200px;
+  }
+  
+  .item-panier__villes {
+    font-weight: 600;
+    color: #1a1a2e;
+    font-size: 1rem;
+  }
+  
+  .item-panier__fleche {
+    color: #6366f1;
+    margin: 0 4px;
+  }
+  
+  .item-panier__date,
+  .item-panier__conducteur {
+    font-size: 0.8rem;
+    color: #6b7280;
+  }
+  
+  .item-panier__details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  
+  .item-panier__places {
+    font-size: 0.8rem;
+    color: #6b7280;
+  }
+  
+  .item-panier__prix {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1a1a2e;
+  }
+  
+  .item-panier__actions {
+    display: flex;
+    gap: 8px;
+  }
+  
+  /* ── Récapitulatif ── */
+  .champ {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  
+  .champ label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #374151;
+  }
+  
+  .champ select {
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  
+  .champ select:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  }
+  
+  .recapitulatif {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: sticky;
+    bottom: 16px;
+  }
+  
+  .recapitulatif__total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 1.1rem;
+    color: #1a1a2e;
+    padding-top: 8px;
+    border-top: 1px solid #e5e7eb;
+  }
+  
+  /* ── Boutons ── */
+  .bouton {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, opacity 0.15s ease;
+  }
+  
+  .bouton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  
+  .bouton-principal {
+    background: #6366f1;
+    color: #ffffff;
+  }
+  
+  .bouton-principal:hover:not(:disabled) {
+    background: #4f46e5;
+  }
+  
+  .bouton-secondaire {
+    background: #f3f4f6;
+    color: #374151;
+  }
+  
+  .bouton-secondaire:hover:not(:disabled) {
+    background: #e5e7eb;
+  }
+  
+  .bouton-large {
+    width: 100%;
+    padding: 12px;
+    font-size: 1rem;
+  }
+  
+  @media (max-width: 520px) {
+    .item-panier {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  
+    .item-panier__details {
+      align-items: flex-start;
+    }
+  }

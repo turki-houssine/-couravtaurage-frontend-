@@ -1,0 +1,278 @@
+<div class="page-trajet-details">
+  <!-- HEADER -->
+  <header class="td-header">
+    <div>
+      <p class="td-eyebrow">Étape 2 · Informations complémentaires</p>
+      <h2 class="td-title">Détails du <span>trajet</span></h2>
+    </div>
+    <button type="button" class="btn-pill btn-retour" (click)="retour()">
+      <span class="icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+      </span>
+      Retour
+    </button>
+  </header>
+
+  <!-- RÉCAP DU LIEU + DISTANCE / DURÉE -->
+  <div class="td-card recap-card">
+    <div class="recap-left">
+      <div class="recap-point">
+        <span class="recap-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+        </span>
+        <p class="recap-value">{{ villeDepart }}</p>
+      </div>
+      <div class="recap-line"></div>
+      <div class="recap-point">
+        <span class="recap-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+            <line x1="4" y1="22" x2="4" y2="15" />
+          </svg>
+        </span>
+        <p class="recap-value">{{ villeArrivee }}</p>
+      </div>
+    </div>
+
+    <div class="recap-stats" *ngIf="distanceKm || dureeMin">
+      <div class="stat-box">
+        <p class="stat-label">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="16 3 21 3 21 8" />
+            <line x1="4" y1="20" x2="21" y2="3" />
+            <polyline points="21 16 21 21 16 21" />
+            <line x1="15" y1="15" x2="21" y2="21" />
+            <line x1="4" y1="4" x2="9" y2="9" />
+          </svg>
+          Distance
+        </p>
+        <p class="stat-value">{{ distanceKm }} km</p>
+      </div>
+      <div class="stat-box">
+        <p class="stat-label">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          Durée
+        </p>
+        <p class="stat-value">{{ formatDuree(dureeMin) }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMULAIRE -->
+  <form class="form-trajet" (ngSubmit)="validerTrajet()">
+    <div class="td-card">
+      <div class="form-row">
+        <div class="form-group">
+          <label>
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            Date / heure de départ
+          </label>
+          <input
+            type="datetime-local"
+            [(ngModel)]="dateDepart"
+            name="dateDepart"
+            (change)="onDateDepartChange()"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label>
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            Date / heure d'arrivée
+          </label>
+          <input type="datetime-local" [(ngModel)]="dateArrivee" name="dateArrivee" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <line x1="2" y1="10" x2="22" y2="10" />
+            </svg>
+            Prix par place (DT)
+          </label>
+          <input
+            type="number"
+            [(ngModel)]="prixParPlace"
+            name="prixParPlace"
+            min="0"
+            step="0.5"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label>
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            Places disponibles
+          </label>
+          <input
+            type="number"
+            [(ngModel)]="placesDisponibles"
+            name="placesDisponibles"
+            min="1"
+            placeholder="..."
+            required
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M5 17h14M5 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm14 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM5 17V9l2-4h10l2 4v8"
+            />
+          </svg>
+          Véhicule
+        </label>
+        <select [(ngModel)]="vehiculeId" name="vehiculeId" required>
+          <option *ngFor="let v of vehicules" [value]="v.id">
+            {{ v.marque }} {{ v.modele }} — {{ v.immatriculation }}
+          </option>
+        </select>
+        <p class="no-vehicule-warning" *ngIf="vehicules.length === 0">
+          ⚠️ Aucun véhicule trouvé. Ajoute un véhicule dans ton profil avant de créer un trajet.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label>
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          Description
+        </label>
+        <textarea
+          [(ngModel)]="description"
+          name="description"
+          rows="3"
+          placeholder="Bagages acceptés, point de rendez-vous, pauses prévues..."
+        ></textarea>
+      </div>
+
+      <p class="error-msg" *ngIf="trajetError">⚠️ {{ trajetError }}</p>
+
+      <hr class="td-divider" />
+
+      <div class="form-actions">
+        <button type="button" class="btn-annuler" (click)="retour()">Retour</button>
+        <button
+          type="submit"
+          class="btn-valider"
+          [disabled]="trajetEnvoi || vehicules.length === 0"
+        >
+          {{ trajetEnvoi ? 'Enregistrement...' : 'Créer le trajet' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,220 @@
+<div class="min-vh-100" style="background: #0a1929">
+  <!-- Topbar -->
+  <div
+    class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom"
+    style="background: #0f2a40; border-color: rgba(255, 255, 255, 0.06) !important"
+  >
+    <div class="fw-bold fs-5 text-white">
+      Rechercher un <span style="color: #2dd4bf">Trajet</span>
+    </div>
+    <button
+      class="btn btn-sm text-light"
+      style="background: rgba(255, 255, 255, 0.08)"
+      routerLink="/home"
+    >
+      ← Accueil
+    </button>
+  </div>
+
+  <div class="container py-4" style="max-width: 1100px">
+    <!-- ══════════════ EN-TÊTE ══════════════ -->
+    <h1 class="fw-bold text-white mb-2" style="font-size: 2.1rem">
+      Rechercher un <span style="color: #2dd4bf">trajet</span>
+    </h1>
+    <p class="text-secondary mb-4" style="max-width: 640px">
+      Renseignez votre départ et votre destination, puis choisissez le conducteur qui vous
+      convient.
+    </p>
+
+    <!-- ══════════════ BARRE DE RECHERCHE ══════════════ -->
+    <!-- Tape n'importe où dans les deux champs -> recherche simple automatique (rapide, en direct).
+         Le bouton "Recherche" lance en plus une recherche IA (compréhension avancée des lieux). -->
+    <div
+      class="d-flex flex-wrap align-items-center gap-2 p-2 rounded-4 mb-4"
+      style="background: #0f2a40; border: 1px solid rgba(255, 255, 255, 0.08)"
+    >
+      <div
+        class="d-flex align-items-center gap-2 rounded-3 px-3 py-2 flex-fill"
+        style="background: rgba(255, 255, 255, 0.05); min-width: 220px"
+      >
+        <span style="color: #2dd4bf">📍</span>
+        <input
+          type="text"
+          class="form-control-plain border-0 bg-transparent text-white w-100"
+          [(ngModel)]="rechercheDepart"
+          (ngModelChange)="onChampRechercheChange()"
+          (keyup.enter)="rechercherAvecIABouton()"
+          placeholder="Départ (ex: Nabeul)"
+        />
+      </div>
+
+      <span class="text-secondary d-none d-md-inline px-1">→</span>
+
+      <div
+        class="d-flex align-items-center gap-2 rounded-3 px-3 py-2 flex-fill"
+        style="background: rgba(255, 255, 255, 0.05); min-width: 220px"
+      >
+        <span style="color: #2dd4bf">🚩</span>
+        <input
+          type="text"
+          class="form-control-plain border-0 bg-transparent text-white w-100"
+          [(ngModel)]="rechercheArrivee"
+          (ngModelChange)="onChampRechercheChange()"
+          (keyup.enter)="rechercherAvecIABouton()"
+          placeholder="Arrivée (ex: Tunis)"
+        />
+      </div>
+
+      <button
+        class="btn btn-sm fw-semibold px-3 d-flex align-items-center gap-1"
+        style="background: #2dd4bf; color: #04211d; white-space: nowrap"
+        (click)="rechercherAvecIABouton()"
+        [disabled]="!rechercheDepart.trim() || !rechercheArrivee.trim()"
+      >
+        <span *ngIf="!rechercheIAEnCours">✨ Recherche</span>
+        <span *ngIf="rechercheIAEnCours">Recherche...</span>
+      </button>
+    </div>
+
+    <div class="alert alert-danger py-2 px-3 small" *ngIf="erreurRechercheIA">
+      ⚠️ {{ erreurRechercheIA }}
+    </div>
+
+    <div
+      class="d-flex align-items-center gap-2 flex-wrap mb-3 small text-light"
+      *ngIf="modeIA && lieuDepartInterprete && lieuArriveeInterprete && !erreurRechercheIA"
+    >
+      📍 De <strong class="text-white">{{ lieuDepartInterprete }}</strong> à
+      <strong class="text-white">{{ lieuArriveeInterprete }}</strong>
+      <span
+        class="badge rounded-pill"
+        style="background: rgba(45, 212, 191, 0.15); color: #2dd4bf"
+        *ngIf="dernierModeRecherche === 'avec-ia'"
+        >✨ IA</span
+      >
+      <span
+        class="badge rounded-pill"
+        style="background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.6)"
+        *ngIf="dernierModeRecherche === 'sans-ia'"
+        >🔍 Rapide</span
+      >
+      <button
+        class="btn btn-sm text-secondary ms-2"
+        style="background: rgba(255, 255, 255, 0.06)"
+        (click)="rechercheDepart = ''; rechercheArrivee = ''; reinitialiserRechercheIA()"
+      >
+        ↺ Voir tous les trajets
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div class="text-center py-5 text-light" *ngIf="loading">
+      <div class="spinner-border mb-3" style="color: #2dd4bf" role="status"></div>
+      <p>Recherche des trajets disponibles sur le réseau...</p>
+    </div>
+
+    <!-- Error -->
+    <div class="text-center py-5" *ngIf="error && !loading">
+      <div class="fs-1 mb-2">⚠️</div>
+      <p class="text-danger">
+        Une erreur est survenue lors de la récupération des trajets. Vérifiez votre serveur Spring
+        Boot.
+      </p>
+    </div>
+
+    <!-- ══════════════ RÉSULTATS ══════════════ -->
+    <div *ngIf="!loading && !error">
+      <div
+        class="text-uppercase small fw-semibold text-secondary mb-3"
+        style="letter-spacing: 0.08em"
+        *ngIf="trajetsFiltres.length > 0"
+      >
+        {{ trajetsFiltres.length }} trajet{{ trajetsFiltres.length > 1 ? 's' : '' }} disponible{{
+          trajetsFiltres.length > 1 ? 's' : ''
+        }}
+      </div>
+
+      <div class="text-center py-5" *ngIf="trajetsFiltres.length === 0">
+        <div class="fs-1 mb-3">🚗💨</div>
+        <h5 class="text-white">Aucun trajet disponible</h5>
+        <p class="text-secondary">
+          Désolé, aucun conducteur ne propose de voyage pour ces destinations actuellement.
+        </p>
+      </div>
+
+      <div class="row g-3" *ngIf="trajetsFiltres.length > 0">
+        <div class="col-md-6 col-lg-4" *ngFor="let t of trajetsFiltres">
+          <div
+            class="p-3 rounded-4 h-100 d-flex flex-column gap-2"
+            style="background: #0f2a40; border: 1px solid rgba(255, 255, 255, 0.06)"
+          >
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="small text-secondary text-uppercase" style="letter-spacing: 0.03em"
+                >{{ t.dateDepart | date : 'dd MMM yyyy · HH:mm' }}</span
+              >
+              <span
+                class="badge rounded-pill fw-semibold px-3 py-2"
+                style="background: rgba(45, 212, 191, 0.15); color: #2dd4bf"
+              >
+                {{ modeIA ? (t.prixEstime | number : '1.2-2') : t.prixParPlace }} DT
+              </span>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+              <span class="text-white fw-bold fs-6">{{ t.villeDepart }}</span>
+              <span style="color: #2dd4bf">→</span>
+              <span class="text-white fw-bold fs-6">{{ t.villeArrivee }}</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 small text-light" *ngIf="t.conducteurNom">
+              <span
+                class="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                style="
+                  width: 22px;
+                  height: 22px;
+                  background: #1e3a5f;
+                  font-size: 11px;
+                  font-weight: 700;
+                "
+              >
+                {{ t.conducteurNom?.charAt(0) }}
+              </span>
+              <span class="text-truncate">{{ t.conducteurNom }}</span>
+              <span class="ms-auto text-warning" *ngIf="t.conducteurNote"
+                >★ {{ t.conducteurNote }}</span
+              >
+            </div>
+
+            <div
+              class="small text-secondary p-2 rounded-3"
+              style="background: rgba(255, 255, 255, 0.05)"
+              *ngIf="modeIA && t.distanceSegmentKm"
+            >
+              🚗 {{ t.distanceSegmentKm | number : '1.0-1' }} km sur votre trajet (trajet complet :
+              {{ t.distanceTotaleKm | number : '1.0-1' }} km)
+            </div>
+
+            <div
+              class="d-flex justify-content-between align-items-center pt-2 mt-auto border-top"
+              style="border-color: rgba(255, 255, 255, 0.06) !important"
+            >
+              <span class="small text-light"
+                >👥 <strong class="text-white">{{ t.placesDisponibles }}</strong> place{{
+                  t.placesDisponibles > 1 ? 's' : ''
+                }}
+                libre{{ t.placesDisponibles > 1 ? 's' : '' }}</span
+              >
+              <button
+                class="btn btn-sm fw-semibold px-3"
+                style="background: #2dd4bf; color: #04211d"
+                (click)="voirDetails(t)"
+              >
+                Voir détails
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

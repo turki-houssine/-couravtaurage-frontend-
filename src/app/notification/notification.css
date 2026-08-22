@@ -1,0 +1,810 @@
+/* ══════════════════════════════════════════
+   PAGE NOTIFICATIONS — style complet
+   ══════════════════════════════════════════ */
+
+   .notif-page {
+    min-height: 100vh;
+    background: var(--bg-main, #0a1929);
+    padding-bottom: 40px;
+  }
+  
+  /* ── HEADER (bandeau dégradé) ── */
+  .notif-header {
+    padding: 32px 28px 24px;
+    background: linear-gradient(135deg, #0f2a40 0%, #124a42 100%);
+    border-bottom: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+  }
+  
+  .notif-eyebrow {
+    color: var(--accent, #34d399);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin: 0 0 8px;
+  }
+  
+  .notif-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .notif-bell {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--accent-bg, rgba(52, 211, 153, 0.15));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+  }
+  
+  .notif-header-left h2 {
+    color: var(--text-white, #ffffff);
+    font-size: 2.1rem;
+    font-weight: 800;
+    margin: 0;
+  }
+  
+  .notif-subtitle {
+    color: var(--text-light, #cbd5e1);
+    font-size: 13.5px;
+    margin: 10px 0 0;
+  }
+  
+  /* ── TOOLBAR (filtres + actions) ── */
+  .notif-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 20px 28px 0;
+  }
+  
+  .notif-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  
+  .btn-tout-lire {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-light, #cbd5e1);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.12));
+    border-radius: 20px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    white-space: nowrap;
+  }
+  
+  .btn-tout-lire:hover {
+    background: var(--accent-bg, rgba(52, 211, 153, 0.15));
+    color: var(--accent, #34d399);
+  }
+  
+  /* ── DROPDOWN "VIDER" (custom, sans Bootstrap JS) ── */
+  .dropdown-wrapper {
+    position: relative;
+  }
+
+  .btn-vider-dropdown {
+    background: rgba(10, 25, 41, 0.9);
+    color: var(--text-white, #ffffff);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.15));
+    border-radius: 20px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  
+  .btn-vider-dropdown:hover {
+    background: rgba(10, 25, 41, 1);
+  }
+  
+  .notif-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 50;
+    background: #0f2a40;
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.1));
+    border-radius: 12px;
+    padding: 6px;
+    min-width: 250px;
+    margin: 0;
+    list-style: none;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  
+  .notif-dropdown-item {
+    color: var(--text-light, #cbd5e1);
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    text-align: left;
+    width: 100%;
+    display: block;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  
+  .notif-dropdown-item:hover,
+  .notif-dropdown-item:focus {
+    background: var(--accent, #34d399);
+    color: var(--bg-main, #0a1929);
+  }
+  
+  .notif-dropdown-item.item-danger {
+    color: var(--danger, #f87171);
+  }
+  
+  .notif-dropdown-item.item-danger:hover {
+    background: var(--danger, #f87171);
+    color: #ffffff;
+  }
+  
+  /* ── BARRE MODE SÉLECTION ── */
+  .btn-tout-select {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-light, #cbd5e1);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.15));
+    border-radius: 20px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  
+  .btn-supprimer-selection {
+    background: var(--danger, #f87171);
+    color: #ffffff;
+    border: none;
+    border-radius: 20px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.2s;
+  }
+  
+  .btn-supprimer-selection:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  
+  .btn-annuler-selection {
+    background: #0a1929;
+    color: var(--text-white, #ffffff);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.15));
+    border-radius: 20px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  
+  .select-circle {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    display: inline-block;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  
+  .select-circle.checked {
+    background: var(--accent, #34d399);
+    border-color: var(--accent, #34d399);
+    box-shadow: inset 0 0 0 3px #0f2a40;
+  }
+  
+  .notif-select-circle {
+    margin-right: 2px;
+    align-self: center;
+  }
+  
+  /* ── FILTRES ── */
+  .filtres {
+    display: flex;
+    gap: 8px;
+  }
+  
+  .filtres button {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-secondary, #94a3b8);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  
+  .filtres button.active {
+    background: var(--text-white, #ffffff);
+    color: var(--bg-main, #0a1929);
+    border-color: var(--text-white, #ffffff);
+  }
+  
+  .filtres .badge-sm {
+    background: rgba(0, 0, 0, 0.15);
+    color: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 1px 7px;
+  }
+  
+  .filtres button.active .badge-sm {
+    background: rgba(10, 25, 41, 0.15);
+  }
+  
+  /* ── LOADING / EMPTY ── */
+  .loading-state {
+    display: flex;
+    justify-content: center;
+    padding: 60px 0;
+  }
+  
+  .spinner {
+    width: 34px;
+    height: 34px;
+    border: 3px solid var(--border-soft, rgba(255, 255, 255, 0.15));
+    border-top-color: var(--accent, #34d399);
+    border-radius: 50%;
+    animation: notif-spin 0.8s linear infinite;
+  }
+  
+  @keyframes notif-spin {
+    to { transform: rotate(360deg); }
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 70px 20px;
+    color: var(--text-secondary, #94a3b8);
+  }
+  
+  .empty-icon {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    opacity: 0.6;
+  }
+  
+  .empty-title {
+    color: var(--text-white, #ffffff);
+    font-weight: 700;
+    font-size: 16px;
+    margin: 0 0 4px;
+  }
+  
+  .empty-sub {
+    font-size: 13px;
+    margin: 0;
+  }
+  
+  /* ── LISTE DE NOTIFICATIONS ── */
+  .notif-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+    padding: 20px 28px;
+    align-items: stretch;
+  }
+  
+  .notif-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--bg-card, #0f2a40);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+    border-radius: var(--radius-lg, 16px);
+    padding: 16px 18px;
+    overflow: hidden;
+    height: 100%;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.3s ease, border-color 0.25s ease;
+  }
+  
+  .notif-item.cliquable {
+    cursor: pointer;
+  }
+  
+  .notif-item.non-lue {
+    background: #133048;
+  }
+  
+  /* ── SURVOL : dégradé teal + agrandissement ── */
+  .notif-item:not(.mode-selection):hover {
+    background: linear-gradient(135deg, #2dd4a7 0%, #34d399 100%);
+    border-color: transparent;
+    transform: translateY(-3px) scale(1.01);
+    box-shadow: 0 16px 40px rgba(52, 211, 153, 0.25);
+    z-index: 2;
+  }
+  
+  .notif-item.mode-selection {
+    align-items: center;
+  }
+  
+  .notif-item.item-selectionne {
+    border-color: var(--accent, #34d399);
+    background: var(--accent-bg, rgba(52, 211, 153, 0.1));
+  }
+  
+  .unread-dot {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent, #34d399);
+  }
+  
+  .notif-item:hover .unread-dot {
+    background: #0a1929;
+  }
+  
+  /* ── VUE COMPACTE ── */
+  .notif-compact {
+    display: flex;
+    gap: 14px;
+    flex: 1;
+    min-width: 0;
+    transition: opacity 0.15s ease;
+  }
+  
+  .notif-item:hover .notif-compact {
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+  
+  .notif-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  
+  .notif-content {
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .notif-content-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  
+  .notif-type {
+    color: var(--text-white, #ffffff);
+    font-weight: 700;
+    font-size: 15px;
+  }
+  
+  .notif-time {
+    color: var(--text-secondary, #94a3b8);
+    font-size: 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  
+  .notif-message {
+    color: var(--text-light, #cbd5e1);
+    font-size: 13.5px;
+    line-height: 1.5;
+    margin: 6px 0 0;
+  }
+  
+  .notif-message-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  .notif-action-hint {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--accent, #34d399);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  
+  .notif-btn-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  
+  .btn-confirmer,
+  .btn-refuser {
+    border: none;
+    border-radius: var(--radius-sm, 8px);
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  
+  .btn-confirmer {
+    background: var(--accent, #34d399);
+    color: var(--bg-main, #0a1929);
+  }
+  
+  .btn-refuser {
+    background: rgba(248, 113, 113, 0.15);
+    color: var(--danger, #f87171);
+    border: 1px solid rgba(248, 113, 113, 0.3);
+  }
+  
+  /* ── FOOTER (tag + hint), visible en état normal ── */
+  .notif-footer {
+    position: absolute;
+    bottom: 14px;
+    left: 18px;
+    right: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: opacity 0.15s ease;
+  }
+  
+  .notif-item:hover .notif-footer {
+    opacity: 0;
+    pointer-events: none;
+  }
+  
+  .notif-tag {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-secondary, #94a3b8);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+  
+  .notif-hint {
+    color: var(--accent, #34d399);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  
+  /* On laisse de la place en bas de la carte pour le footer */
+  .notif-item:not(.mode-selection) {
+    padding-bottom: 42px;
+    min-height: 210px;
+  }
+  
+  /* ── VUE ÉTENDUE (au survol) ── */
+  .notif-expanded {
+    position: absolute;
+    inset: 0;
+    padding: 18px 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease 0.05s;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .notif-item:hover .notif-expanded {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  
+  .notif-expanded-tag {
+    color: rgba(10, 25, 41, 0.65);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+  
+  .notif-expanded-title {
+    color: #0a1929;
+    font-size: 17px;
+    font-weight: 800;
+    margin: 6px 0 8px;
+  }
+  
+  .notif-expanded-message {
+    color: rgba(10, 25, 41, 0.85);
+    font-size: 13.5px;
+    line-height: 1.5;
+    margin: 0;
+    flex: 1;
+  }
+  
+  .notif-expanded-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 10px;
+  }
+  
+  .btn-action-principale {
+    background: #0a1929;
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  
+  .btn-action-principale:hover {
+    background: #142e42;
+  }
+  
+  .btn-action-supprimer {
+    background: transparent;
+    color: rgba(10, 25, 41, 0.75);
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  
+  .btn-action-supprimer:hover {
+    color: #0a1929;
+    text-decoration: underline;
+  }
+  
+  /* ── MODAL AVIS ── */
+  .avis-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+  }
+  
+  .avis-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 92%;
+    max-width: 420px;
+    background: var(--bg-card, #0f2a40);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.1));
+    border-radius: var(--radius-lg, 16px);
+    padding: 22px;
+    z-index: 1001;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  }
+  
+  .avis-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  
+  .avis-modal-header h3 {
+    color: var(--text-white, #ffffff);
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  
+  .avis-close {
+    background: rgba(255, 255, 255, 0.06);
+    border: none;
+    color: var(--text-light, #cbd5e1);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  
+  .avis-trajet-info {
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: var(--radius-md, 12px);
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  
+  .avis-trajet-route {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-white, #ffffff);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  
+  .avis-arrow { color: var(--accent, #34d399); }
+  
+  .avis-conducteur {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  
+  .avis-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent-bg, rgba(52, 211, 153, 0.15));
+    color: var(--accent, #34d399);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  
+  .avis-conducteur span {
+    color: var(--text-light, #cbd5e1);
+    font-size: 13.5px;
+  }
+  
+  .avis-success {
+    text-align: center;
+    padding: 20px 0 6px;
+    color: var(--text-white, #ffffff);
+  }
+  
+  .btn-fermer-avis {
+    margin-top: 12px;
+    background: var(--accent, #34d399);
+    color: var(--bg-main, #0a1929);
+    border: none;
+    border-radius: var(--radius-sm, 8px);
+    padding: 9px 20px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  
+  .avis-note-section { text-align: center; margin-bottom: 16px; }
+  
+  .avis-note-label {
+    color: var(--text-secondary, #94a3b8);
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  
+  .etoiles { display: flex; justify-content: center; gap: 6px; }
+  
+  .etoile {
+    font-size: 1.8rem;
+    color: rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    transition: color 0.15s, transform 0.15s;
+  }
+  
+  .etoile.active {
+    color: #fbbf24;
+    transform: scale(1.1);
+  }
+  
+  .note-texte {
+    color: var(--accent, #34d399);
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  
+  .avis-commentaire-section { margin-bottom: 12px; }
+  
+  .avis-commentaire-section label {
+    display: block;
+    color: var(--text-secondary, #94a3b8);
+    font-size: 12.5px;
+    margin-bottom: 6px;
+  }
+  
+  .avis-commentaire-section textarea {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.1));
+    border-radius: var(--radius-sm, 8px);
+    color: var(--text-white, #ffffff);
+    padding: 10px 12px;
+    font-size: 13.5px;
+    resize: vertical;
+  }
+  
+  .avis-commentaire-section textarea:focus {
+    outline: none;
+    border-color: var(--accent, #34d399);
+  }
+  
+  .avis-error {
+    color: var(--danger, #f87171);
+    font-size: 12.5px;
+    margin: 0 0 10px;
+  }
+  
+  .avis-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  
+  .btn-annuler-avis {
+    background: transparent;
+    color: var(--text-light, #cbd5e1);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.15));
+    border-radius: var(--radius-sm, 8px);
+    padding: 9px 16px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  
+  .btn-envoyer-avis {
+    background: var(--accent, #34d399);
+    color: var(--bg-main, #0a1929);
+    border: none;
+    border-radius: var(--radius-sm, 8px);
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  
+  .btn-envoyer-avis:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .notif-header {
+      padding: 24px 18px 20px;
+    }
+    .notif-header-left h2 {
+      font-size: 1.5rem;
+    }
+    .notif-toolbar,
+    .notif-list {
+      padding-left: 18px;
+      padding-right: 18px;
+    }
+    .notif-list {
+      grid-template-columns: 1fr;
+    }
+    /* Le survol n'existe pas au tactile : on affiche direct la vue étendue au clic actif */
+    .notif-item:active .notif-compact,
+    .notif-item:active .notif-footer {
+      opacity: 1;
+    }
+  }

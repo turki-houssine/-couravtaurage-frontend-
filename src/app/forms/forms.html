@@ -1,0 +1,54 @@
+<!-- 🆕 Notification style pilule (même design que le message de bienvenue) -->
+<div class="notif-pilule" *ngIf="showNotifVerification">
+  <span class="notif-icon">{{ notifType === 'envoye' ? '📧' : '⏳' }}</span>
+  <span class="notif-text" *ngIf="notifType === 'envoye'">
+    Compte non vérifié. Un email de vérification a été envoyé à
+    <strong>{{ emailNonVerifie }}</strong> !
+  </span>
+  <span class="notif-text" *ngIf="notifType === 'dejaEnvoye'">
+    Un email a déjà été envoyé à <strong>{{ emailNonVerifie }}</strong
+    >, vérifiez votre boîte mail !
+  </span>
+  <button class="notif-close" (click)="fermerNotif()">✕</button>
+</div>
+
+<div class="login-container">
+  <video class="login-bg-video" [autoplay]="true" [muted]="true" [loop]="true" [playsInline]="true">
+    <source src="3.mp4" type="video/mp4" />
+  </video>
+
+  <div class="login-video-overlay"></div>
+
+  <a routerLink="/" class="btn-home"> ← Retour à l'accueil </a>
+
+  <h2>Connexion</h2>
+
+  <div class="error" *ngIf="message">
+    {{ message }}
+  </div>
+
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" formControlName="email" placeholder="Entrer votre email" />
+      <small *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+        Email invalide
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label>Mot de passe</label>
+      <input type="password" formControlName="password" placeholder="Entrer votre mot de passe" />
+      <small *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+        Mot de passe requis
+      </small>
+    </div>
+
+    <button type="submit" [disabled]="loginForm.invalid">Se connecter</button>
+    <p class="register-link">
+      Pas encore de compte ?
+      <a routerLink="/register">Créer un compte</a>
+    </p>
+    <p class="register-link"><a routerLink="/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
+  </form>
+</div>

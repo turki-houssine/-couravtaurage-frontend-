@@ -1,0 +1,353 @@
+.login-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #0a1118;
+  position: relative; /* 👈 AJOUTÉ — nécessaire pour positionner la vidéo en absolute par-dessus */
+  overflow: hidden;    /* 👈 AJOUTÉ — évite tout débordement de la vidéo */
+}
+
+/* 👇 AJOUTÉ — vidéo de fond en plein écran */
+.login-bg-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+/* 👇 AJOUTÉ — voile sombre par-dessus la vidéo pour garder le texte lisible */
+.login-video-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 17, 24, 0.75),
+    rgba(10, 17, 24, 0.9)
+  );
+  z-index: 1;
+}
+
+/* 👇 AJOUTÉ — s'assure que le contenu reste au-dessus de la vidéo/overlay */
+.login-container > .btn-home,
+.login-container > h2,
+.login-container > .error,
+.login-container > form {
+  position: relative;
+  z-index: 2;
+}
+
+.login-container h2 {
+  color: #43e7d5;
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* Card autour du formulaire */
+form {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 2.5rem;
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  width: 100%;
+  max-width: 400px;
+}
+
+/* Erreur globale */
+.error {
+  color: #ff6b6b;
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid rgba(255, 107, 107, 0.3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+
+/* Groupes de champs */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.2rem;
+}
+
+.form-group label {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.875rem;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.form-group input {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: #ffffff;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.form-group input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.form-group input:focus {
+  border-color: #43e7d5;
+  box-shadow: 0 0 0 3px rgba(67, 231, 213, 0.15);
+}
+
+/* Validation error messages */
+.form-group small {
+  color: #ff6b6b;
+  font-size: 0.78rem;
+  margin-top: 5px;
+}
+
+/* Bouton submit */
+button[type="submit"] {
+  width: 100%;
+  padding: 12px;
+  margin-top: 1rem;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(to right, #24a1de, #43e7d5);
+  color: white;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(67, 231, 213, 0.3);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+button[type="submit"]:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+button[type="submit"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+  font-size: 0.875rem;
+  margin-bottom: 1.5rem;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  transition: color 0.2s, border-color 0.2s;
+  background: rgba(0, 0, 0, 0.2); /* 👈 AJOUTÉ — meilleure lisibilité sur la vidéo */
+}
+
+.btn-home:hover {
+  color: #43e7d5;
+  border-color: #43e7d5;
+}
+
+.register-link {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.875rem;
+  margin-top: 1.2rem;
+  text-align: center;
+}
+
+.register-link a {
+  color: #43e7d5;
+  text-decoration: none;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+
+.register-link a:hover {
+  opacity: 0.75;
+  text-decoration: underline;
+}
+
+.btn-mute {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.btn-mute:hover {
+  border-color: #43e7d5;
+}
+.compte-non-verifie {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(0, 191, 165, 0.1);
+  border: 1px solid #00bfa5;
+  text-align: center;
+}
+
+.compte-non-verifie button {
+  background: #00bfa5;
+  color: #0a1929;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.compte-non-verifie button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.message-renvoi {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: #00bfa5;
+}
+.notif-verification-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px;
+  background: linear-gradient(90deg, #0a1929, #0f2942);
+  border-bottom: 2px solid #00bfa5;
+  color: #e0f7f4;
+  font-size: 0.95rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+
+.notif-icon {
+  font-size: 1.2rem;
+}
+
+.notif-text {
+  flex: 1;
+}
+
+.notif-text strong {
+  color: #00bfa5;
+}
+
+.notif-close {
+  background: transparent;
+  border: none;
+  color: #e0f7f4;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.notif-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.notif-pilule {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-radius: 50px;
+  background: linear-gradient(90deg, #2563eb, #14b8a6);
+  color: #ffffff;
+  font-size: 0.95rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  animation: slideDownFade 0.3s ease-out;
+  max-width: 90vw;
+}
+
+@keyframes slideDownFade {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.notif-icon {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.notif-text {
+  white-space: nowrap;
+}
+
+.notif-text strong {
+  font-weight: 700;
+}
+
+.notif-close {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: #ffffff;
+  font-size: 1rem;
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+.notif-close:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Responsive : sur mobile, le texte peut passer à la ligne */
+@media (max-width: 600px) {
+  .notif-text {
+    white-space: normal;
+  }
+}

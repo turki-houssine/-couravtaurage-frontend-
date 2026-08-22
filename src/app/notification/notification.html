@@ -1,0 +1,280 @@
+<div class="notif-page">
+  <!-- HEADER -->
+  <div class="notif-header">
+    <div class="notif-header-left">
+      <p class="notif-eyebrow">CENTRE D'ALERTES</p>
+      <div class="notif-title-row">
+        <span class="notif-bell">🔔</span>
+        <h2>Notifications</h2>
+      </div>
+      <p class="notif-subtitle" *ngIf="!modeSelection">
+        <span *ngIf="nonLuesCount > 0"
+          >{{ nonLuesCount }} notification{{ nonLuesCount > 1 ? 's' : '' }} non lue{{
+            nonLuesCount > 1 ? 's' : ''
+          }}
+          — survolez une carte pour voir le détail.</span
+        >
+        <span *ngIf="nonLuesCount === 0"
+          >Tout est à jour. Survolez une carte pour voir le détail.</span
+        >
+      </p>
+    </div>
+  </div>
+
+  <!-- BARRE FILTRES + ACTIONS -->
+  <div class="notif-toolbar">
+    <div class="filtres">
+      <button [class.active]="filtre === 'toutes'" (click)="filtre = 'toutes'">Toutes</button>
+      <button [class.active]="filtre === 'non-lues'" (click)="filtre = 'non-lues'">
+        Non lues
+        <span class="badge-sm" *ngIf="nonLuesCount > 0">{{ nonLuesCount }}</span>
+      </button>
+    </div>
+
+    <!-- ACTIONS NORMALES -->
+    <div class="notif-actions" *ngIf="!modeSelection">
+      <button class="btn-tout-lire" (click)="marquerToutesLues()" *ngIf="nonLuesCount > 0">
+        ✓ Tout marquer comme lu
+      </button>
+
+      <div
+        class="dropdown-wrapper"
+        *ngIf="notifications.length > 0"
+        (click)="$event.stopPropagation()"
+      >
+        <button class="btn-vider-dropdown" type="button" (click)="toggleViderDropdown($event)">
+          🗑 Vider
+        </button>
+        <ul class="notif-dropdown-menu" *ngIf="showViderDropdown">
+          <li>
+            <button
+              class="notif-dropdown-item item-danger"
+              type="button"
+              (click)="viderTout(); fermerViderDropdown()"
+            >
+              🗑 Vider tout
+            </button>
+          </li>
+          <li>
+            <button
+              class="notif-dropdown-item"
+              type="button"
+              (click)="activerModeSelection(); fermerViderDropdown()"
+            >
+              ✓ Sélectionner pour supprimer
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ACTIONS MODE SÉLECTION -->
+    <div class="notif-actions selection-bar" *ngIf="modeSelection">
+      <button class="btn-tout-lire" (click)="marquerToutesLues()" *ngIf="nonLuesCount > 0">
+        ✓ Tout marquer comme lu
+      </button>
+      <button class="btn-tout-select" (click)="toggleToutSelectionner()">
+        <span class="select-circle" [class.checked]="toutesSelectionnees"></span>
+        Tout sélectionner
+      </button>
+      <button
+        class="btn-supprimer-selection"
+        (click)="supprimerSelection()"
+        [disabled]="selectionnees.size === 0 || suppressionEnCours"
+      >
+        🗑 Supprimer ({{ selectionnees.size }})
+      </button>
+      <button class="btn-annuler-selection" (click)="annulerSelection()">✕ Annuler</button>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- ERREUR -->
+  <div class="empty-state" *ngIf="error && !loading">
+    <p>⚠️ Erreur lors du chargement.</p>
+  </div>
+
+  <!-- VIDE -->
+  <div class="empty-state" *ngIf="!loading && !error && notificationsFiltrees.length === 0">
+    <div class="empty-icon">🔔</div>
+    <p class="empty-title">Aucune notification</p>
+    <p class="empty-sub">Vos alertes de trajets et réservations apparaîtront ici.</p>
+  </div>
+
+  <!-- LISTE -->
+  <div class="notif-list" *ngIf="!loading && !error">
+    <div
+      class="notif-item"
+      *ngFor="let n of notificationsFiltrees"
+      [class.non-lue]="!n.lu"
+      [class.cliquable]="n.type === 'AVIS_A_DONNER' || n.type === 'DEMANDE_AVIS' || modeSelection"
+      [class.mode-selection]="modeSelection"
+      [class.item-selectionne]="modeSelection && estSelectionnee(n.id)"
+      (click)="clickNotification(n)"
+    >
+      <!-- CERCLE DE SÉLECTION -->
+      <span
+        class="select-circle notif-select-circle"
+        *ngIf="modeSelection"
+        [class.checked]="estSelectionnee(n.id)"
+        (click)="toggleSelection(n.id, $event)"
+      ></span>
+
+      <div class="unread-dot" *ngIf="!n.lu && !modeSelection"></div>
+
+      <!-- VUE COMPACTE (par défaut) -->
+      <div class="notif-compact">
+        <div class="notif-icon" [style.background]="getColor(n) + '20'" [style.color]="getColor(n)">
+          {{ getIcon(n) }}
+        </div>
+
+        <div class="notif-content">
+          <div class="notif-content-top">
+            <span class="notif-type">{{ getTitre(n) }}</span>
+            <span class="notif-time">{{ tempsRelatif(n.dateCreation) }}</span>
+          </div>
+          <p class="notif-message notif-message-clamp">{{ n.message }}</p>
+
+          <span
+            class="notif-action-hint"
+            *ngIf="
+              (n.type === 'AVIS_A_DONNER' || n.type === 'DEMANDE_AVIS') && !n.lu && !modeSelection
+            "
+          >
+            Cliquez pour donner votre avis →
+          </span>
+
+          <div
+            class="notif-btn-group"
+            *ngIf="
+              n.type === 'RESERVATION_DEMANDE' && n.reservationId && !n.traitee && !modeSelection
+            "
+          >
+            <button
+              class="btn-confirmer"
+              (click)="$event.stopPropagation(); confirmerReservation(n)"
+            >
+              ✓ Confirmer
+            </button>
+            <button class="btn-refuser" (click)="$event.stopPropagation(); refuserReservation(n)">
+              ✕ Refuser
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOTER : tag + "survolez pour le détail" -->
+      <div class="notif-footer" *ngIf="!modeSelection">
+        <span class="notif-tag">{{ getTag(n) }}</span>
+        <span class="notif-hint">Survolez pour le détail</span>
+      </div>
+
+      <!-- VUE ÉTENDUE (au survol) -->
+      <div class="notif-expanded" *ngIf="!modeSelection">
+        <span class="notif-expanded-tag">{{ getTag(n) }} · {{ tempsRelatif(n.dateCreation) }}</span>
+        <h4 class="notif-expanded-title">{{ getTitre(n) }}</h4>
+        <p class="notif-expanded-message">{{ n.message }}</p>
+
+        <div class="notif-expanded-actions">
+          <button
+            class="btn-action-principale"
+            *ngIf="getActionLabel(n)"
+            (click)="executerAction(n, $event)"
+          >
+            {{ getActionLabel(n) }}
+          </button>
+          <button class="btn-action-supprimer" (click)="supprimerUne(n.id, $event)">
+            🗑 Supprimer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AVIS -->
+  <div class="avis-overlay" *ngIf="showAvisModal" (click)="fermerModalAvis()"></div>
+
+  <div class="avis-modal" *ngIf="showAvisModal">
+    <div class="avis-modal-header">
+      <h3>Donner un avis</h3>
+      <button class="avis-close" (click)="fermerModalAvis()">✕</button>
+    </div>
+
+    <div class="avis-trajet-info" *ngIf="notifAvisSelectionnee?.trajet">
+      <div class="avis-trajet-route">
+        <span>{{ notifAvisSelectionnee.trajet.villeDepart }}</span>
+        <span class="avis-arrow">→</span>
+        <span>{{ notifAvisSelectionnee.trajet.villeArrivee }}</span>
+      </div>
+      <div class="avis-conducteur" *ngIf="notifAvisSelectionnee.trajet.conducteur">
+        <div class="avis-avatar">
+          {{ notifAvisSelectionnee.trajet.conducteur.prenom?.charAt(0) }}
+          {{ notifAvisSelectionnee.trajet.conducteur.nom?.charAt(0) }}
+        </div>
+        <span
+          >{{ notifAvisSelectionnee.trajet.conducteur.prenom }}
+          {{ notifAvisSelectionnee.trajet.conducteur.nom }}</span
+        >
+      </div>
+    </div>
+
+    <div class="avis-trajet-info" *ngIf="!notifAvisSelectionnee?.trajet">
+      <p>{{ notifAvisSelectionnee?.message }}</p>
+    </div>
+
+    <div class="avis-success" *ngIf="avisEnvoye">
+      <p>✅ Merci pour votre avis !</p>
+      <button class="btn-fermer-avis" (click)="fermerModalAvis()">Fermer</button>
+    </div>
+
+    <div *ngIf="!avisEnvoye">
+      <div class="avis-note-section">
+        <p class="avis-note-label">Votre note</p>
+        <div class="etoiles">
+          <span
+            *ngFor="let e of etoiles"
+            class="etoile"
+            [class.active]="e <= noteSelectionnee"
+            (click)="setNote(e)"
+            >★</span
+          >
+        </div>
+        <p class="note-texte" *ngIf="noteSelectionnee > 0">
+          {{
+            noteSelectionnee === 1
+              ? 'Très mauvais'
+              : noteSelectionnee === 2
+              ? 'Mauvais'
+              : noteSelectionnee === 3
+              ? 'Correct'
+              : noteSelectionnee === 4
+              ? 'Bien'
+              : 'Excellent'
+          }}
+        </p>
+      </div>
+
+      <div class="avis-commentaire-section">
+        <label>Commentaire (optionnel)</label>
+        <textarea
+          [(ngModel)]="commentaire"
+          rows="3"
+          placeholder="Décrivez votre expérience..."
+        ></textarea>
+      </div>
+
+      <p class="avis-error" *ngIf="avisError">⚠️ {{ avisError }}</p>
+
+      <div class="avis-footer">
+        <button class="btn-annuler-avis" (click)="fermerModalAvis()">Annuler</button>
+        <button class="btn-envoyer-avis" (click)="soumettreAvis()" [disabled]="avisEnvoi">
+          {{ avisEnvoi ? 'Envoi...' : "Envoyer l'avis" }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

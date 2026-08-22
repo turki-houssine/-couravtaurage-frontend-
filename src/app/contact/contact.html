@@ -1,0 +1,203 @@
+<app-navbar></app-navbar>
+
+<div class="contact-page">
+  <!-- HERO -->
+  <div class="contact-hero">
+    <div class="hero-text">
+      <p class="hero-eyebrow">SUPPORT COVOITURAGE</p>
+      <h1 class="hero-title">Contact<span>ez-nous</span></h1>
+      <p class="hero-subtitle">
+        Une question sur une réservation, un paiement ou un conducteur ? Écrivez-nous, nous répondons en moins de 24 heures.
+      </p>
+    </div>
+    <button class="btn-retour" (click)="retour()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      Retour
+    </button>
+  </div>
+
+  <div class="contact-grid">
+    <!-- FORMULAIRE -->
+    <div class="contact-form-card">
+      <div class="card-header">
+        <span class="card-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+        </span>
+        <h2>Envoyer un message</h2>
+      </div>
+
+      <div class="alert-info" *ngIf="!estConnecte">
+        🔒 Vous devez être connecté pour envoyer un message.
+        <a routerLink="/login">Se connecter</a>
+      </div>
+
+      <div class="alert-success" *ngIf="envoiReussi">
+        ✅ Votre message a bien été envoyé. Nous vous répondrons sous 24h.
+      </div>
+
+      <div class="alert-error" *ngIf="erreur">
+        ⚠️ {{ erreur }}
+      </div>
+
+      <form (ngSubmit)="envoyerFormulaire()" [class.form-disabled]="!estConnecte">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Prénom</label>
+            <input
+              type="text"
+              name="prenom"
+              [(ngModel)]="formulaire.prenom"
+              placeholder="Houssine"
+              [disabled]="!estConnecte"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Nom</label>
+            <input
+              type="text"
+              name="nom"
+              [(ngModel)]="formulaire.nom"
+              placeholder="Turki"
+              [disabled]="!estConnecte"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email</label>
+            <input
+              type="email"
+              name="email"
+              [(ngModel)]="formulaire.email"
+              placeholder="vous@example.com"
+              [disabled]="!estConnecte"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Téléphone</label>
+            <input
+              type="text"
+              name="telephone"
+              [(ngModel)]="formulaire.telephone"
+              placeholder="+216 ..."
+              [disabled]="!estConnecte"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Sujet</label>
+          <div class="sujet-pills">
+            <button
+              type="button"
+              *ngFor="let s of sujets"
+              class="pill"
+              [class.pill-active]="formulaire.sujet === s"
+              [disabled]="!estConnecte"
+              (click)="selectionnerSujet(s)"
+            >
+              {{ s }}
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Message</label>
+          <textarea
+            name="message"
+            [(ngModel)]="formulaire.message"
+            rows="5"
+            maxlength="3000"
+            placeholder="Décrivez votre demande..."
+            [disabled]="!estConnecte"
+            required
+          ></textarea>
+        </div>
+
+        <button type="submit" class="btn-envoyer" [disabled]="envoiEnCours || !estConnecte">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          {{ envoiEnCours ? 'Envoi en cours...' : 'Envoyer le message' }}
+        </button>
+      </form>
+    </div>
+
+    <!-- COLONNE DROITE -->
+    <div class="contact-side">
+      <!-- COORDONNÉES -->
+      <div class="contact-info-card">
+        <h2>Nos coordonnées</h2>
+
+        <div class="loading-state" *ngIf="loadingCoordonnees">
+          <div class="spinner"></div>
+        </div>
+
+        <ng-container *ngIf="!loadingCoordonnees && coordonnees">
+          <div class="info-item">
+            <span class="info-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            </span>
+            <div>
+              <div class="info-label">Adresse</div>
+              <div class="info-value">{{ coordonnees.adresse }}</div>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="info-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            </span>
+            <div>
+              <div class="info-label">Email</div>
+              <div class="info-value">
+                <a [href]="'mailto:' + coordonnees.email">{{ coordonnees.email }}</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="info-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            </span>
+            <div>
+              <div class="info-label">Téléphone</div>
+              <div class="info-value">
+                <a [href]="'tel:' + coordonnees.telephone">{{ coordonnees.telephone }}</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="info-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </span>
+            <div>
+              <div class="info-label">Horaires</div>
+              <div class="info-value">{{ coordonnees.horaires }}</div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+
+      <!-- ASSISTANCE -->
+      <div class="assistance-card" *ngIf="!loadingCoordonnees && coordonnees">
+        <h2>Assistance trajets</h2>
+        <p>Pour un problème pendant un trajet en cours, appelez notre ligne d'urgence disponible 7j/7.</p>
+
+        <a class="urgence-btn" [href]="'tel:' + coordonnees.telephoneUrgence">
+          <span class="urgence-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            {{ coordonnees.telephoneUrgence }}
+          </span>
+          <span class="badge-urgence" [class.badge-off]="!coordonnees.urgenceEnLigne">
+            <span class="dot"></span>
+            {{ coordonnees.urgenceEnLigne ? 'En ligne' : 'Hors ligne' }}
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

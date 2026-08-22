@@ -1,0 +1,117 @@
+:host {
+    --teal: #2dd4bf;
+  }
+  
+  .kart3d-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 10, 16, 0.75);
+    backdrop-filter: blur(4px);
+    z-index: 300;
+  }
+  
+  .kart3d-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(720px, 94vw);
+    height: min(560px, 82vh);
+    background: #0a1420;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    overflow: hidden;
+    z-index: 301;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .kart3d-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: #0d1b2a;
+  }
+  .kart3d-title {
+    color: #f4f7f8;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .kart3d-close {
+    background: transparent;
+    border: none;
+    color: #8a99a6;
+    font-size: 1.05rem;
+    cursor: pointer;
+  }
+  .kart3d-close:hover {
+    color: #ef4444;
+  }
+  
+  .kart3d-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  
+  .kart3d-canvas-host {
+    position: absolute;
+    inset: 0;
+  }
+  
+  .kart3d-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #8a99a6;
+    font-size: 0.85rem;
+    letter-spacing: 0.03em;
+  }
+  
+  .kart3d-angle {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 14px;
+    background: rgba(16, 31, 46, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    color: var(--teal);
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    backdrop-filter: blur(6px);
+  }
+  
+  .kart3d-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    background: rgba(16, 31, 46, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(6px);
+    border-radius: 999px;
+    color: #e6f4f2;
+    font-size: 0.8rem;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  .kart3d-hint svg {
+    width: 15px;
+    height: 15px;
+    color: var(--teal);
+  }
+  .kart3d-hint.hidden {
+    opacity: 0;
+  }

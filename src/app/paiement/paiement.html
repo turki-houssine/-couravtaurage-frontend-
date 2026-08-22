@@ -1,0 +1,166 @@
+<div class="paiement-container">
+  <h2>Paiement</h2>
+
+  <!-- Messages -->
+  <div class="message message-erreur" *ngIf="erreur">{{ erreur }}</div>
+  <div class="message message-succes" *ngIf="succes">{{ succes }}</div>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- Bloc checkout : affiché uniquement si on vient du panier    -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <section class="carte recap-checkout" *ngIf="modeCheckout && lignesAPayer.length > 0">
+    <h3>
+      {{
+        modeCheckout === 'groupe' ? 'Récapitulatif du panier' : 'Récapitulatif de la réservation'
+      }}
+    </h3>
+
+    <ul class="liste-checkout">
+      <li *ngFor="let ligne of lignesAPayer" class="ligne-checkout">
+        <div class="ligne-checkout__infos">
+          <span class="ligne-checkout__trajet">
+            {{ ligne.villeDepart }} <span class="ligne-checkout__fleche">→</span>
+            {{ ligne.villeArrivee }}
+          </span>
+          <span class="ligne-checkout__conducteur" *ngIf="ligne.nomConducteur">
+            Conducteur : {{ ligne.nomConducteur }}
+          </span>
+        </div>
+
+        <div class="ligne-checkout__montant">
+          <strong>{{ ligne.montant }} DT</strong>
+        </div>
+
+        <div class="ligne-checkout__statut" *ngIf="resultatPour(ligne.reservationId) as resultat">
+          <span [class.statut-ok]="resultat.ok" [class.statut-echec]="!resultat.ok">
+            {{ resultat.ok ? '✔ ' + resultat.message : '✘ ' + resultat.message }}
+          </span>
+        </div>
+      </li>
+    </ul>
+
+    <div class="champ">
+      <label for="methode-checkout">Méthode de paiement</label>
+      <select
+        id="methode-checkout"
+        [(ngModel)]="nouvelleMethode"
+        name="methode-checkout"
+        [disabled]="paiementEnCours"
+      >
+        <option *ngFor="let m of methodesDisponibles" [value]="m">
+          {{ libelleMethode(m) }}
+        </option>
+      </select>
+    </div>
+
+    <div class="recap-checkout__total">
+      <span>Total ({{ lignesAPayer.length }} réservation(s))</span>
+      <strong>{{ totalCheckout }} DT</strong>
+    </div>
+
+    <div class="recap-checkout__actions">
+      <button
+        type="button"
+        class="bouton bouton-secondaire"
+        [disabled]="paiementEnCours"
+        (click)="annulerCheckout()"
+      >
+        Annuler
+      </button>
+      <button
+        type="button"
+        class="bouton bouton-principal"
+        [disabled]="paiementEnCours"
+        (click)="confirmerCheckout()"
+      >
+        {{ paiementEnCours ? 'Paiement en cours…' : 'Confirmer le paiement' }}
+      </button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- Formulaire de paiement libre : masqué en mode checkout       -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <section class="carte formulaire-paiement" *ngIf="!modeCheckout">
+    <h3>Nouveau paiement</h3>
+
+    <div class="champ">
+      <label for="montant">Montant (DT)</label>
+      <input
+        id="montant"
+        type="number"
+        min="0"
+        step="0.01"
+        [(ngModel)]="nouveauMontant"
+        name="montant"
+      />
+    </div>
+
+    <div class="champ">
+      <label for="trajetId">Trajet (ID, optionnel)</label>
+      <input id="trajetId" type="number" [(ngModel)]="trajetIdPourPaiement" name="trajetId" />
+    </div>
+
+    <div class="champ">
+      <label for="methode-libre">Méthode de paiement</label>
+      <select id="methode-libre" [(ngModel)]="nouvelleMethode" name="methode-libre">
+        <option *ngFor="let m of methodesDisponibles" [value]="m">
+          {{ libelleMethode(m) }}
+        </option>
+      </select>
+    </div>
+
+    <button
+      type="button"
+      class="bouton bouton-principal"
+      [disabled]="chargement"
+      (click)="creerPaiement()"
+    >
+      {{ chargement ? 'Paiement…' : 'Payer' }}
+    </button>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- Historique des paiements                                    -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <section class="historique-paiements">
+    <h3>Historique des paiements</h3>
+
+    <div class="chargement" *ngIf="chargement && paiements.length === 0">
+      Chargement de l'historique…
+    </div>
+
+    <div class="liste-vide" *ngIf="!chargement && paiements.length === 0">
+      Aucun paiement pour le moment.
+    </div>
+
+    <ul class="liste-paiements" *ngIf="paiements.length > 0">
+      <li class="carte item-paiement" *ngFor="let paiement of paiements">
+        <div class="item-paiement__infos">
+          <span class="item-paiement__montant">{{ paiement.montant }} DT</span>
+          <span class="item-paiement__methode">{{ libelleMethode(paiement.methode) }}</span>
+          <span class="item-paiement__date">{{
+            paiement.datePaiement | date : 'dd/MM/yyyy HH:mm'
+          }}</span>
+        </div>
+
+        <div class="item-paiement__statut">
+          <span class="badge-statut" [ngClass]="classeStatut(paiement.statut)">
+            {{ libelleStatut(paiement.statut) }}
+          </span>
+        </div>
+
+        <div class="item-paiement__actions" *ngIf="paiement.statut === 'REUSSI'">
+          <button
+            type="button"
+            class="bouton bouton-secondaire"
+            [disabled]="chargement"
+            (click)="demanderRemboursement(paiement)"
+          >
+            Demander un remboursement
+          </button>
+        </div>
+      </li>
+    </ul>
+  </section>
+</div>

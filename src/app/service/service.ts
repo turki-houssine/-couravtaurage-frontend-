@@ -1,0 +1,919 @@
+import { Injectable } from '@angular/core';
+import { PageResponse } from '../page-response';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { Observable, BehaviorSubject, of } from 'rxjs';
+import { Utilisateur } from '../utilisateur';
+import { DataLogin } from '../data-login';
+import { DemandeAmi } from '../demande-ami';
+import { TrajetUpdateRequest } from '../trajet-update-request';
+import { TrajetCreateRequest } from '../trajet-create-request';
+import { DemandeAmiRequest } from '../demande-ami-request';
+import { NotificationApp } from '../notification-app';
+import { Reservation } from '../reservation';
+import { ReservationRequest } from '../reservation-request';
+import { ConversationDto } from '../conversation-dto';
+import { MessageDto } from '../message-dto';
+import { Router } from '@angular/router';
+import { environment } from '../../environments/environment';
+import { PaiementRequest, Paiement } from '../paiement';
+import { RechercheLangageTrajetResult } from '../recherche-langage-result';
+import { ContactRequest } from '../contact-request';
+import { ContactInfoResponse } from '../contact-info-response';
+import { ContactMessageResponse } from '../contact-message-response';
+import { AssistantChatRequest } from '../assistant-chat-request';
+import { AssistantChatResponse } from '../assistant-chat-response';
+import { AssistantConfirmRequest } from '../assistant-confirm-request';
+import { map, catchError } from 'rxjs/operators';
+import { SegmentRecherche } from '../segment-recherche';
+
+export interface RechercheInitiale {
+  texteDepart: string;
+  texteArrivee: string;
+  avecIA: boolean;
+}
+
+export interface Vehicule {
+  id: number;
+  marque: string;
+  modele: string;
+  couleur: string;
+  immatriculation: string;
+  nombrePlaces: number;
+  proprietaireId: number;
+  proprietaireNom: string;
+  photoUrl?: string;
+  annee?: number;
+}
+
+export interface LigneCheckout {
+  reservationId: number;
+  trajetId: number;
+  montant: number;
+  villeDepart?: string;
+  villeArrivee?: string;
+  nomConducteur?: string;
+}
+
+export interface CheckoutData {
+  mode: 'unique' | 'groupe';
+  methode: string;
+  utilisateurId: number;
+  items: LigneCheckout[];
+}
+
+// 👇 AJOUTÉ — type exporté pour être réutilisable dans les composants (home-detaill.ts etc.)
+export type VueActive =
+  | 'accueil'
+  | 'search'
+  | 'profile'
+  | 'panier'
+  | 'paiement'
+  | 'detail'
+  | 'trips'
+  | 'messanger'
+  | 'notifications'
+  | 'admin'
+  | 'frends'
+  | 'reservations'
+  |'carte'
+  |'donnees'   // 👈 nouveau
+  | 'contact'            // 👈 nouveau
+  | 'cookies'            // 👈 nouveau
+  | 'cgu'
+  |'assistant'; 
+  
+
+@Injectable({
+  providedIn: 'root'
+})
+export class Service {
+  private dernierReset = 0;
+  private timerRefresh: any;
+  private timerInactivite: any;
+  private readonly DUREE_INACTIVITE_MS = 15 * 60 * 1000;
+  private apiUrl = 'http://localhost:8082';
+
+  // Subjects
+  private sidebarOpenSubject = new BehaviorSubject<boolean>(false);
+  sidebarOpen$ = this.sidebarOpenSubject.asObservable();
+
+  // 👇 MODIFIÉ — 'accueil' ajouté au type + valeur par défaut = 'accueil'
+  private activeViewSubject = new BehaviorSubject<VueActive>('accueil');
+  activeView$ = this.activeViewSubject.asObservable();
+
+  private selectedTrajetIdSubject = new BehaviorSubject<number | null>(null);
+  selectedTrajetId$ = this.selectedTrajetIdSubject.asObservable();
+
+  constructor(private http: HttpClient, private router: Router) {}
+
+  // ── 💡 METHODE CENTRALISÉE POUR LE TOKEN JWT ──
+  private getAuthHeaders(): { headers: HttpHeaders } {
+    const token = localStorage.getItem('token');
+    return {
+      headers: new HttpHeaders({
+        'Authorization': `Bearer ${token}`
+      })
+    };
+  }
+
+  // ── MÉTHODES HTTP COMPTE / AUTH ──
+
+  getVehiculesByUtilisateur(utilisateurId: number): Observable<Vehicule[]> {
+    return this.http.get<Vehicule[]>(`${this.apiUrl}/vehicules/utilisateur/${utilisateurId}`);
+  }
+
+ 
+
+  user_dataill(email: string): Observable<Utilisateur> {
+    return this.http.post<Utilisateur>(`${this.apiUrl}/user/utulisateurDetaille`, { email });
+  }
+
+  getTrajetById(id: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/trajets/${id}`);
+  }
+
+  getVehiculeById(id: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/vehicules/${id}`);
+  }
+
+  getAllTrajets(excludeConducteurId?: number): Observable<any> {
+    let params = new HttpParams();
+    if (excludeConducteurId != null) {
+      params = params.set('excludeConducteurId', excludeConducteurId.toString());
+    }
+    return this.http.get(`${this.apiUrl}/trajets`, { params });
+  }
+
+  // ── MÉTHODES SIDEBAR & VUES ──
+  openSidebar(): void { this.sidebarOpenSubject.next(true); }
+  closeSidebar(): void { this.sidebarOpenSubject.next(false); }
+
+  // 👇 AJOUTÉ — bascule vers la vue accueil (utilisé par navbar.goToHome())
+  showAccueil(): void {
+    this.activeViewSubject.next('accueil');
+    this.closeSidebar();
+  }
+
+  showProfile(): void {
+    this.activeViewSubject.next('profile');
+    this.closeSidebar();
+  }
+
+  showSearch(): void {
+    this.activeViewSubject.next('search');
+    this.selectedTrajetIdSubject.next(null);
+  }
+
+  showTrips(): void {
+    this.activeViewSubject.next('trips');
+    this.closeSidebar();
+  }
+
+  // ── DEMANDES D'AMI & AMITIÉS ──
+  envoyerDemandeAmi(request: DemandeAmiRequest): Observable<DemandeAmi> {
+    return this.http.post<DemandeAmi>(`${this.apiUrl}/api/demandes-amis`, request);
+  }
+
+  getDemandesRecues(utilisateurId: number): Observable<DemandeAmi[]> {
+    return this.http.get<DemandeAmi[]>(`${this.apiUrl}/api/demandes-amis/recues/${utilisateurId}`);
+  }
+
+  repondreDemandeAmi(demandeId: number, accepter: boolean): Observable<DemandeAmi> {
+    return this.http.put<DemandeAmi>(`${this.apiUrl}/api/demandes-amis/${demandeId}/repondre?accepter=${accepter}`, {});
+  }
+
+  // ── NOTIFICATIONS ──
+  getNotificationsNonLues(userId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/api/notifications/utilisateur/${userId}/non-lues`);
+  }
+
+  marquerNotifLue(id: number): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/api/notifications/${id}/marquer-lue`, {});
+  }
+
+  creerNotification(dto: { destinataireId: number; trajetId: number; type: string; message: string; }): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/api/notifications`, dto);
+  }
+
+  getReservationsByTrajet(trajetId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/api/reservations/trajet/${trajetId}`);
+  }
+
+  supprimerReservation(id: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/api/reservations/${id}`);
+  }
+
+  confirmerReservation(id: number): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/api/reservations/${id}/confirmer`, {});
+  }
+
+  refuserReservation(id: number): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/api/reservations/${id}/refuser`, {});
+  }
+
+  getAllNotifications(userId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/api/notifications/utilisateur/${userId}`);
+  }
+
+  showNotifications(): void {
+    this.activeViewSubject.next('notifications');
+    this.closeSidebar();
+  }
+
+  confirmerNotification(notificationId: number): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/api/notifications/${notificationId}/confirmer`, {});
+  }
+
+  supprimerNotification(notificationId: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/api/notifications/${notificationId}`);
+  }
+
+  // ── AMIS ──
+  getAmis(userId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/user/${userId}/amis`, this.getAuthHeaders());
+  }
+
+  ajouterAmi(userId: number, amiId: number): Observable<any> {
+    return this.http.post(`${this.apiUrl}/user/amie/${userId}/${amiId}`, {});
+  }
+
+  supprimerAmitie(userId1: number, userId2: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/api/demandes-amis/amitie/${userId1}/${userId2}`);
+  }
+
+  getDemandesEnvoyees(userId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/api/demandes-amis/envoyees/${userId}`);
+  }
+
+  supprimerDemandeAmi(demandeId: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/api/demandes-amis/${demandeId}`);
+  }
+
+  // ── MESSAGERIE ──
+  envoyerMessage(dto: { expediteurId: number; destinataireId: number; contenu: string; }): Observable<MessageDto> {
+    return this.http.post<MessageDto>(`${this.apiUrl}/api/messages`, dto, this.getAuthHeaders());
+  }
+
+  getConversation(userId1: number, userId2: number): Observable<MessageDto[]> {
+    return this.http.get<MessageDto[]>(`${this.apiUrl}/api/messages/conversation/${userId1}/${userId2}`, this.getAuthHeaders());
+  }
+
+ 
+
+  getTotalMessagesNonLus(userId: number): Observable<{ total: number }> {
+    return this.http.get<{ total: number }>(`${this.apiUrl}/api/messages/non-lus/${userId}`, this.getAuthHeaders());
+  }
+
+  modifierMessage(messageId: number, utilisateurId: number, contenu: string): Observable<MessageDto> {
+    return this.http.put<MessageDto>(`${this.apiUrl}/api/messages/${messageId}?utilisateurId=${utilisateurId}`, { contenu }, this.getAuthHeaders());
+  }
+
+  supprimerMessage(messageId: number, utilisateurId: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/api/messages/${messageId}?utilisateurId=${utilisateurId}`, this.getAuthHeaders());
+  }
+
+  // 👇 MODIFIÉ — typé avec VueActive au lieu de any
+  setActiveView(view: VueActive) {
+    this.activeViewSubject.next(view);
+  }
+
+  // ── 🛡️ SECTION ADMIN ──
+  getTousLesUtilisateursPourAdmin(): Observable<Utilisateur[]> {
+    return this.http.get<Utilisateur[]>(`${this.apiUrl}/user/admin/utilisateurs`, this.getAuthHeaders());
+  }
+
+  changerRoleUtilisateurParAdmin(id: number, nouveauRole: string): Observable<Utilisateur> {
+    const params = new HttpParams().set('role', nouveauRole);
+    return this.http.put<Utilisateur>(
+      `${this.apiUrl}/user/admin/modifier-role/${id}`,
+      null,
+      {
+        params: params,
+        ...this.getAuthHeaders()
+      }
+    );
+  }
+
+  supprimerUtilisateurParAdmin(id: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/user/admin/utilisateur/${id}`, this.getAuthHeaders());
+  }
+
+  creerCompte(dto: Utilisateur): Observable<Utilisateur> {
+    return this.http.post<Utilisateur>(`${this.apiUrl}/user/creerCompte`, dto);
+  }
+
+  modifierUtilisateur(id: number, utilisateur: Partial<Utilisateur>): Observable<Utilisateur> {
+    return this.http.put<Utilisateur>(`${this.apiUrl}/user/modifier/${id}`, utilisateur, this.getAuthHeaders());
+  }
+
+  creerTrajet(trajet: TrajetCreateRequest): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/trajets`, trajet, this.getAuthHeaders());
+  }
+
+  modifierTrajet(id: number, trajet: TrajetUpdateRequest): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/trajets/${id}`, trajet, this.getAuthHeaders());
+  }
+
+  supprimerTrajet(id: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/trajets/${id}`, this.getAuthHeaders());
+  }
+
+  creerVehicule(vehicule: Partial<Vehicule>): Observable<Vehicule> {
+    return this.http.post<Vehicule>(`${this.apiUrl}/vehicules`, vehicule, this.getAuthHeaders());
+  }
+
+  modifierVehicule(id: number, vehicule: Partial<Vehicule>): Observable<Vehicule> {
+    return this.http.put<Vehicule>(`${this.apiUrl}/vehicules/${id}`, vehicule, this.getAuthHeaders());
+  }
+
+  supprimerVehicule(id: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/vehicules/${id}`, this.getAuthHeaders());
+  }
+
+  createReservation(reservation: ReservationRequest): Observable<Reservation> {
+    return this.http.post<Reservation>(`${this.apiUrl}/api/reservations`, reservation, this.getAuthHeaders());
+  }
+
+  demanderResetPassword(email: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/user/mot-de-passe-oublie`, { email });
+  }
+
+  reinitialiserMotDePasse(token: string, nouveauMotDePasse: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/user/reinitialiser-mot-de-passe`, { token, nouveauMotDePasse });
+  }
+
+  saveTokens(accessToken: string, refreshToken: string, expiresIn: number): void {
+    localStorage.setItem('token', accessToken);
+    localStorage.setItem('refreshToken', refreshToken);
+    const expirationDate = Date.now() + expiresIn;
+    localStorage.setItem('expirationDate', expirationDate.toString());
+    console.log('✅ Tokens sauvegardés. Access token expire dans (ms):', expiresIn);
+    this.planifierRefresh(expiresIn);
+    this.reinitialiserTimerInactivite();
+  }
+
+  planifierRefresh(expiresIn: number): void {
+    clearTimeout(this.timerRefresh);
+    const delai = expiresIn - 30000;
+
+    console.log('🕐 Refresh programmé dans (ms):', delai > 0 ? delai : 0);
+
+    this.timerRefresh = setTimeout(() => {
+      console.log('🔄 Déclenchement automatique du refresh...');
+      this.rafraichirToken();
+    }, delai > 0 ? delai : 0);
+  }
+
+  rafraichirToken(): void {
+    const refreshToken = localStorage.getItem('refreshToken');
+    if (!refreshToken) {
+      console.warn('⚠️ Pas de refreshToken en storage -> déconnexion');
+      this.deconnexionForcee();
+      return;
+    }
+
+    this.http.post<any>('http://localhost:8082/user/refresh-token', { refreshToken })
+      .subscribe({
+        next: (res) => {
+          console.log('✅ Nouveau accessToken reçu via refresh');
+          this.saveTokens(res.accessToken, res.refreshToken, res.expiresIn);
+        },
+        error: (err) => {
+          console.error('❌ Échec du refresh -> déconnexion forcée', err);
+          this.deconnexionForcee();
+        }
+      });
+  }
+
+  deconnexionForcee(): void {
+    clearTimeout(this.timerRefresh);
+    clearTimeout(this.timerInactivite);
+    localStorage.clear();
+    console.warn('🚪 Déconnexion forcée, redirection vers /login');
+    this.router.navigate(['/login']);
+  }
+
+  demarrerSurveillanceInactivite(): void {
+    this.reinitialiserTimerInactivite();
+
+    ['click', 'mousemove', 'keydown', 'scroll', 'touchstart'].forEach(event => {
+      window.addEventListener(event, () => this.reinitialiserTimerInactivite());
+    });
+  }
+
+  private reinitialiserTimerInactivite(): void {
+    const maintenant = Date.now();
+    if (maintenant - this.dernierReset < 5000) return;
+    this.dernierReset = maintenant;
+
+    if (!localStorage.getItem('token')) return;
+
+    clearTimeout(this.timerInactivite);
+    this.timerInactivite = setTimeout(() => {
+      console.warn('⏰ Inactivité détectée (15 min) -> déconnexion automatique');
+      this.deconnexionPourInactivite();
+    }, this.DUREE_INACTIVITE_MS);
+  }
+
+  private deconnexionPourInactivite(): void {
+    const refreshToken = localStorage.getItem('refreshToken');
+
+    if (refreshToken) {
+      this.http.post(`${this.apiUrl}/user/logout`, { refreshToken }).subscribe({
+        complete: () => this.deconnexionForcee(),
+        error: () => this.deconnexionForcee()
+      });
+    } else {
+      this.deconnexionForcee();
+    }
+  }
+
+  uploaderPhotoProfil(userId: number, fichier: File): Observable<{ photoUrl: string }> {
+    const formData = new FormData();
+    formData.append('photo', fichier);
+
+    const token = localStorage.getItem('token');
+    const headers = new HttpHeaders({ 'Authorization': `Bearer ${token}` });
+
+    return this.http.post<{ photoUrl: string }>(
+      `${this.apiUrl}/user/${userId}/photo`,
+      formData,
+      { headers }
+    );
+  }
+
+  getPhotoUrl(photoUrl: string | null | undefined): string {
+    if (!photoUrl) return 'user.png';
+
+    if (photoUrl.startsWith('http://') || photoUrl.startsWith('https://')) {
+      return photoUrl;
+    }
+
+    const base = this.apiUrl.endsWith('/') ? this.apiUrl.slice(0, -1) : this.apiUrl;
+    const path = photoUrl.startsWith('/') ? photoUrl : `/${photoUrl}`;
+
+    return `${base}${path}`;
+  }
+
+  uploaderPhotoVehicule(vehiculeId: number, fichier: File): Observable<{ photoUrl: string }> {
+    const formData = new FormData();
+    formData.append('photo', fichier);
+
+    const token = localStorage.getItem('token');
+    const headers = new HttpHeaders({ 'Authorization': `Bearer ${token}` });
+
+    return this.http.post<{ photoUrl: string }>(
+      `${this.apiUrl}/vehicules/${vehiculeId}/photo`,
+      formData,
+      { headers }
+    );
+  }
+
+  getSuggestions(userId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/user/${userId}/suggestions`, this.getAuthHeaders());
+  }
+
+  rechercherUtilisateurs(motCle: string, page: number = 0, taille: number = 10): Observable<PageResponse<Utilisateur>> {
+    const params = new HttpParams()
+      .set('q', motCle)
+      .set('page', page.toString())
+      .set('taille', taille.toString());
+
+    const token = localStorage.getItem('token');
+    const headers = new HttpHeaders({ 'Authorization': `Bearer ${token}` });
+
+    return this.http.get<PageResponse<Utilisateur>>(`${this.apiUrl}/user/recherche`, { params, headers });
+  }
+
+  geocoderVille(query: string): Observable<any[]> {
+    if (!query || query.trim().length < 2) {
+      return of([]);
+    }
+
+    const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json` +
+      `?access_token=${environment.mapboxToken}&country=TN&language=fr&limit=6` +
+      `&types=poi,address,place,locality,neighborhood` +
+      `&proximity=10.1815,36.8065` +
+      `&autocomplete=true` +
+      `&fuzzyMatch=true`;
+
+    return this.http.get<any>(url).pipe(
+      map(res => res.features || []),
+      catchError(() => of([]))
+    );
+  }
+
+  reverseGeocoder(lat: number, lng: number): Observable<string> {
+    const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json` +
+      `?access_token=${environment.mapboxToken}&language=fr&types=poi,address,place`;
+
+    return this.http.get<any>(url).pipe(
+      map(res => {
+        const feature = res.features?.[0];
+        return feature ? feature.place_name : `Position (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+      }),
+      catchError(() => of(`Position (${lat.toFixed(4)}, ${lng.toFixed(4)})`))
+    );
+  }
+
+  creerPaiement(paiement: PaiementRequest): Observable<Paiement> {
+    return this.http.post<Paiement>(`${this.apiUrl}/api/paiements`, paiement, this.getAuthHeaders());
+  }
+
+  getPaiementById(id: number): Observable<Paiement> {
+    return this.http.get<Paiement>(`${this.apiUrl}/api/paiements/${id}`, this.getAuthHeaders());
+  }
+
+  getPaiementsByUtilisateur(utilisateurId: number): Observable<Paiement[]> {
+    return this.http.get<Paiement[]>(`${this.apiUrl}/api/paiements/utilisateur/${utilisateurId}`, this.getAuthHeaders());
+  }
+
+  rembourserPaiement(id: number): Observable<Paiement> {
+    return this.http.put<Paiement>(`${this.apiUrl}/api/paiements/${id}/rembourser`, {}, this.getAuthHeaders());
+  }
+
+  showReservations(): void {
+    this.activeViewSubject.next('reservations');
+    this.closeSidebar();
+  }
+
+  annulerReservationEnAttente(passagerId: number, reservationId: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/api/reservations/passager/${passagerId}/${reservationId}`, this.getAuthHeaders());
+  }
+
+  
+
+  getUserById(id: number): Observable<Utilisateur> {
+    return this.http.get<Utilisateur>(`${this.apiUrl}/user/chercher/${id}`, this.getAuthHeaders());
+  }
+
+  getTrajetsByConducteur(conducteurId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/trajets/conducteur/${conducteurId}`, this.getAuthHeaders());
+  }
+
+  showPanier(): void {
+    this.setActiveView('panier');
+  }
+
+  getReservationsByPassager(passagerId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/api/reservations/passager/${passagerId}`, this.getAuthHeaders());
+  }
+
+  private checkoutDataSubject = new BehaviorSubject<CheckoutData | null>(null);
+  checkoutData$ = this.checkoutDataSubject.asObservable();
+
+  getCheckoutData(): CheckoutData | null {
+    return this.checkoutDataSubject.value;
+  }
+
+  clearCheckoutData(): void {
+    this.checkoutDataSubject.next(null);
+  }
+
+  lancerCheckout(data: CheckoutData): void {
+    this.checkoutDataSubject.next(data);
+    this.activeViewSubject.next('paiement');
+  }
+
+  private utilisateurConnecteSubject = new BehaviorSubject<Utilisateur | null>(null);
+  utilisateurConnecte$ = this.utilisateurConnecteSubject.asObservable();
+
+  setUtilisateurConnecte(u: Utilisateur): void {
+    this.utilisateurConnecteSubject.next(u);
+  }
+
+  getUtilisateurConnecte(): Utilisateur | null {
+    return this.utilisateurConnecteSubject.value;
+  }
+
+  rechercherParLangageNaturelAvecDestination(
+    texteDepart: string,
+    texteArrivee: string,
+    maxDeviationKm: number = 5
+  ): Observable<RechercheLangageTrajetResult> {
+    const body = {
+      texteDepart,
+      texteArrivee,
+      maxDeviationKm: maxDeviationKm.toString()
+    };
+    return this.http.post<RechercheLangageTrajetResult>(
+      `${this.apiUrl}/trajets/recherche-langage-naturel-trajet`,
+      body
+    );
+  }
+
+  private segmentSelectionneSubject = new BehaviorSubject<SegmentRecherche | null>(null);
+  segmentSelectionne$ = this.segmentSelectionneSubject.asObservable();
+
+  setSegmentSelectionne(segment: SegmentRecherche | null): void {
+    this.segmentSelectionneSubject.next(segment);
+  }
+
+  getSegmentSelectionne(): SegmentRecherche | null {
+    return this.segmentSelectionneSubject.value;
+  }
+
+  rechercherSansIA(
+    texteDepart: string,
+    texteArrivee: string,
+    maxDeviationKm: number = 5
+  ): Observable<RechercheLangageTrajetResult> {
+    const body = {
+      texteDepart,
+      texteArrivee,
+      maxDeviationKm: maxDeviationKm.toString()
+    };
+    return this.http.post<RechercheLangageTrajetResult>(
+      `${this.apiUrl}/trajets/recherche-sans-ia`,
+      body
+    );
+  }
+
+  rechercherAvecIA(
+    texteDepart: string,
+    texteArrivee: string,
+    maxDeviationKm: number = 5
+  ): Observable<RechercheLangageTrajetResult> {
+    const body = {
+      texteDepart,
+      texteArrivee,
+      maxDeviationKm: maxDeviationKm.toString()
+    };
+    return this.http.post<RechercheLangageTrajetResult>(
+      `${this.apiUrl}/trajets/recherche-avec-ia`,
+      body
+    );
+  }
+
+  private rechercheInitialeSubject = new BehaviorSubject<RechercheInitiale | null>(null);
+  rechercheInitiale$ = this.rechercheInitialeSubject.asObservable();
+
+  lancerRechercheDepuisAccueil(texteDepart: string, texteArrivee: string, avecIA: boolean = false): void {
+    this.rechercheInitialeSubject.next({ texteDepart, texteArrivee, avecIA });
+    this.activeViewSubject.next('search');
+  }
+
+  clearRechercheInitiale(): void {
+    this.rechercheInitialeSubject.next(null);
+  }
+
+  showTrajetDetail(id: number, rechercheInfo?: SegmentRecherche | null): void {
+    this.setSegmentSelectionne(rechercheInfo ?? null);
+    this.selectedTrajetIdSubject.next(id);
+    this.activeViewSubject.next('detail');
+  }
+  // ── Recherche de conversations ──
+
+getConversations(userId: number) {
+  return this.http.get<ConversationDto[]>(`${this.apiUrl}/api/messages/conversations/${userId}`);
+}
+rechercherConversations(userId: number, motCle: string) {
+  let params = new HttpParams();
+  if (motCle && motCle.trim().length > 0) {
+    params = params.set('motCle', motCle.trim());
+  }
+
+  return this.http.get<ConversationDto[]>(
+    `${this.apiUrl}/api/messages/conversations/${userId}/recherche`,
+    { params }
+  );
+}
+showCarteInteractive(): void {
+  this.activeViewSubject.next('carte');
+  this.closeSidebar();
+}
+modifierAvis(avisId: number, dto: { note: number; commentaire: string }): Observable<any> {
+  return this.http.put<any>(`${this.apiUrl}/api/avis/${avisId}`, dto, this.getAuthHeaders());
+}
+creerAvis(dto: { auteurId: number; destinataireId: number; trajetId?: number; note: number; commentaire: string; }): Observable<any> {
+  return this.http.post<any>(`${this.apiUrl}/api/avis`, dto, this.getAuthHeaders());
+}
+// 🆕 Vérifier l'email via le token reçu par lien (GET avec query param)
+verifierEmail(token: string): Observable<any> {
+  return this.http.get(`${this.apiUrl}/user/verifier-email`, {
+    params: { token }
+  });
+}
+
+// 🆕 Renvoyer l'email de vérification (si lien expiré ou perdu)
+renvoyerVerification(email: string, options: any = {}): Observable<any> {
+  return this.http.post(`${this.apiUrl}/user/renvoyer-verification`, { email }, options);
+}
+login(dto: DataLogin): Observable<any> {
+  return this.http.post(`${this.apiUrl}/user/existe`, dto);
+} 
+verifierStatutEmail(email: string): Observable<{ estVerifie: boolean }> {
+  return this.http.get<{ estVerifie: boolean }>(`${this.apiUrl}/user/statut-verification`, {
+    params: { email }
+  });
+}
+
+
+envoyerMessageContact(dto: ContactRequest): Observable<ContactMessageResponse> {
+  return this.http.post<ContactMessageResponse>(`${this.apiUrl}/api/contact`, dto, this.getAuthHeaders());
+}
+
+// 🆕 GET /api/contact/coordonnees — public, pas besoin de token
+getCoordonneesContact(): Observable<ContactInfoResponse> {
+  return this.http.get<ContactInfoResponse>(`${this.apiUrl}/api/contact/coordonnees`);
+}
+// ── MESSAGERIE VOCALE ──
+
+envoyerMessageVocal(
+  expediteurId: number,
+  destinataireId: number,
+  audio: Blob,
+  dureeSecondes: number
+): Observable<MessageDto> {
+  const formData = new FormData();
+  formData.append('audio', audio, `vocal-${Date.now()}.webm`);
+
+  const token = localStorage.getItem('token');
+  const headers = new HttpHeaders({ 'Authorization': `Bearer ${token}` });
+
+  const params = new HttpParams()
+    .set('expediteurId', expediteurId.toString())
+    .set('destinataireId', destinataireId.toString())
+    .set('duree', dureeSecondes.toString());
+
+  return this.http.post<MessageDto>(
+    `${this.apiUrl}/api/messages/vocal`,
+    formData,
+    { headers, params }
+  );
+}
+
+envoyerMessageVocalGroupe(
+  groupeId: number,
+  auteurId: number,
+  audio: Blob,
+  dureeSecondes: number
+): Observable<any> {
+  const formData = new FormData();
+  formData.append('audio', audio, `vocal-${Date.now()}.webm`);
+
+  const token = localStorage.getItem('token');
+  const headers = new HttpHeaders({ 'Authorization': `Bearer ${token}` });
+
+  const params = new HttpParams()
+    .set('groupeId', groupeId.toString())
+    .set('auteurId', auteurId.toString())
+    .set('duree', dureeSecondes.toString());
+
+  return this.http.post<any>(
+    `${this.apiUrl}/api/messages/groupe/vocal`,
+    formData,
+    { headers, params }
+  );
+}
+
+getAudioUrl(audioUrl: string | null | undefined): string {
+  if (!audioUrl) return '';
+  if (audioUrl.startsWith('http://') || audioUrl.startsWith('https://')) {
+    return audioUrl;
+  }
+  const base = this.apiUrl.endsWith('/') ? this.apiUrl.slice(0, -1) : this.apiUrl;
+  const path = audioUrl.startsWith('/') ? audioUrl : `/${audioUrl}`;
+  return `${base}${path}`;
+}
+getCookiePreferences(anonymousId: string): Observable<any> {
+  return this.http.get<any>(`${this.apiUrl}/api/cookies/preferences`, {
+    params: { anonymousId },
+    withCredentials: true
+  }).pipe(
+    catchError(() => of(null))
+  );
+}
+
+saveCookiePreferences(prefs: any): Observable<any> {
+  return this.http.post<any>(`${this.apiUrl}/api/cookies/preferences`, prefs, {
+    withCredentials: true
+  });
+}
+getStatutCgu(anonymousId: string): Observable<any> {
+  return this.http.get<any>(`${this.apiUrl}/api/cgu/statut`, {
+    params: { anonymousId },
+    withCredentials: true
+  }).pipe(catchError(() => of(null)));
+}
+
+accepterCgu(anonymousId: string): Observable<any> {
+  return this.http.post<any>(`${this.apiUrl}/api/cgu/accepter`, { anonymousId }, { withCredentials: true });
+}
+
+telechargerCguPdf(): Observable<Blob> {
+  return this.http.get(`${this.apiUrl}/api/cgu/pdf`, {
+    withCredentials: true,
+    responseType: 'blob'
+  });
+}
+showDonnees(): void {
+  this.activeViewSubject.next('donnees');
+  this.closeSidebar();
+}
+
+showContact(): void {
+  this.activeViewSubject.next('contact');
+  this.closeSidebar();
+}
+
+showCookies(): void {
+  this.activeViewSubject.next('cookies');
+  this.closeSidebar();
+}
+
+showConditions(): void {
+  this.activeViewSubject.next('cgu');
+  this.closeSidebar();
+}
+getMesDonnees(): Observable<any> {
+  return this.http.get<any>(`${this.apiUrl}/api/user/mes-donnees`, this.getAuthHeaders());
+}
+
+exporterMesDonnees(): Observable<Blob> {
+  const token = localStorage.getItem('token');
+  const headers = new HttpHeaders({ 'Authorization': `Bearer ${token}` });
+  return this.http.get(`${this.apiUrl}/api/user/export`, {
+    headers,
+    responseType: 'blob'
+  });
+}
+
+supprimerMonCompte(): Observable<any> {
+  return this.http.post<any>(`${this.apiUrl}/api/user/supprimer-compte`, {}, this.getAuthHeaders());
+}
+  // ── ASSISTANT IA (Rafik) ──
+
+  private conversationIdAssistantSubject = new BehaviorSubject<number | null>(null);
+  conversationIdAssistant$ = this.conversationIdAssistantSubject.asObservable();
+
+  getConversationIdAssistant(): number | null {
+    return this.conversationIdAssistantSubject.value;
+  }
+
+  setConversationIdAssistant(id: number | null): void {
+    this.conversationIdAssistantSubject.next(id);
+  }
+
+ 
+  showAssistant(): void {
+    this.activeViewSubject.next('assistant');
+    this.closeSidebar();
+  }
+
+  reinitialiserConversationAssistant(): void {
+    this.conversationIdAssistantSubject.next(null);
+  }
+  envoyerMessageAssistant(message: string, conversationId: number | null = null): Observable<AssistantChatResponse> {
+    const body: AssistantChatRequest = { conversationId, message };
+    return this.http.post<AssistantChatResponse>(
+      `${this.apiUrl}/api/assistant/chat`,
+      body,
+      this.getAuthHeaders()   
+    );
+  } 
+  
+  confirmerActionAssistant(conversationId: number, actionId: string, confirmer: boolean): Observable<AssistantChatResponse> {
+    const body: AssistantConfirmRequest = { conversationId, actionId, confirmer };
+    return this.http.post<AssistantChatResponse>(
+      `${this.apiUrl}/api/assistant/confirm`,
+      body,
+      this.getAuthHeaders()   
+    );
+  }
+  envoyerMessageVocalAssistant(
+    audio: Blob,
+    conversationId: number | null = null
+  ): Observable<AssistantChatResponse> {
+    const formData = new FormData();
+    formData.append('audio', audio, `vocal-assistant-${Date.now()}.webm`);
+
+    const token = localStorage.getItem('token');
+    const headers = new HttpHeaders({ 'Authorization': `Bearer ${token}` });
+
+    let params = new HttpParams();
+    if (conversationId != null) {
+      params = params.set('conversationId', conversationId.toString());
+    }
+
+    return this.http.post<AssistantChatResponse>(
+      `${this.apiUrl}/api/assistant/chat-audio`,
+      formData,
+      { headers, params }
+    );
+  }
+  listerConversationsAssistant() {
+    return this.http.get<{id: number, titre: string}[]>(
+      `${this.apiUrl}/api/assistant/conversations`,
+      this.getAuthHeaders()
+    );
+  }
+  
+  obtenirMessagesConversation(conversationId: number) {
+    return this.http.get<any[]>(
+      `${this.apiUrl}/api/assistant/conversations/${conversationId}/messages`,
+      this.getAuthHeaders()
+    );
+  }
+  
+}

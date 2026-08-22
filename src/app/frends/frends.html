@@ -1,0 +1,422 @@
+<div class="frends-page">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <button class="sidebar-back" (click)="retour()">
+      <span class="back-arrow">←</span> COVOITURAGE
+    </button>
+
+    <h2 class="sidebar-title">Ami<span class="accent">(e)</span>s</h2>
+
+    <nav class="sidebar-nav">
+      <button
+        class="nav-item"
+        [class.active]="activeTab === 'accueil'"
+        (click)="activeTab = 'accueil'"
+      >
+        <span class="nav-icon">🏠</span>
+        <span>Accueil</span>
+      </button>
+
+      <button
+        class="nav-item"
+        [class.active]="activeTab === 'demandes'"
+        (click)="activeTab = 'demandes'"
+      >
+        <span class="nav-icon">✉️</span>
+        <span>Invitations</span>
+        <span class="nav-badge" *ngIf="demandesRecues.length > 0">{{ demandesRecues.length }}</span>
+      </button>
+
+      <button
+        class="nav-item"
+        [class.active]="activeTab === 'recherche'"
+        (click)="activeTab = 'recherche'"
+      >
+        <span class="nav-icon">🔍</span>
+        <span>Rechercher</span>
+      </button>
+
+      <button class="nav-item" [class.active]="activeTab === 'amis'" (click)="activeTab = 'amis'">
+        <span class="nav-icon">👤</span>
+        <span>Tou(te)s les ami(e)s</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- CONTENU -->
+  <main class="content">
+    <!-- ACCUEIL = SUGGESTIONS -->
+    <section *ngIf="activeTab === 'accueil' || activeTab === 'suggestions'">
+      <h1 class="page-title">Vous connaissez <span class="accent">peut-être</span></h1>
+      <p class="page-subtitle">
+        Des covoitureurs proches de vos trajets habituels. Ajoutez-les pour réserver plus vite.
+      </p>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">AMI(E)S</div>
+          <div class="stat-value">{{ amis.length }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">INVITATIONS</div>
+          <div class="stat-value">{{ demandesRecues.length }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">SUGGESTIONS</div>
+          <div class="stat-value">{{ suggestions.length }}</div>
+        </div>
+      </div>
+
+      <div class="loading-state" *ngIf="loading">
+        <div class="spinner"></div>
+      </div>
+
+      <div class="empty-state" *ngIf="!loading && suggestions.length === 0">
+        <p>Aucune suggestion pour le moment.</p>
+      </div>
+
+      <div class="users-grid" *ngIf="!loading && suggestions.length > 0">
+        <div class="user-card" *ngFor="let u of suggestions">
+          <div class="user-clickable" (click)="voirProfil(u)">
+            <div class="avatar-ring">
+              <div class="user-avatar" *ngIf="!u.photoUrl">{{ initiales(u) }}</div>
+              <img
+                *ngIf="u.photoUrl"
+                [src]="photoUrl(u)"
+                class="user-avatar-img"
+                alt="photo de profil"
+              />
+            </div>
+            <div class="user-name">{{ u.prenom }} {{ u.nom }}</div>
+            <div class="user-sub" *ngIf="u.email">{{ u.email }}</div>
+
+            <div class="badges-row" *ngIf="u.ville || u.noteMoyenneConducteur">
+              <span class="pill" *ngIf="u.ville">📍 {{ u.ville }}</span>
+              <span class="pill pill-note" *ngIf="u.noteMoyenneConducteur"
+                >⭐ {{ u.noteMoyenneConducteur | number : '1.1-1' }}</span
+              >
+            </div>
+          </div>
+
+          <button
+            class="btn-primary"
+            *ngIf="!dejaEnvoye(u.id)"
+            (click)="$event.stopPropagation(); envoyerDemande(u)"
+          >
+            <span>+</span> Ajouter ami(e)
+          </button>
+
+          <button class="btn-sent" *ngIf="dejaEnvoye(u.id)" disabled>✓ Demande envoyée</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEMANDES REÇUES -->
+    <section *ngIf="activeTab === 'demandes'">
+      <h1 class="page-title">Invitations <span class="accent">reçues</span></h1>
+      <p class="page-subtitle">{{ demandesRecues.length }} demande(s) en attente.</p>
+
+      <div class="demandes-envoyees-link" (click)="ouvrirDemandesEnvoyees()">
+        Voir mes demandes envoyées
+      </div>
+
+      <div class="empty-state" *ngIf="demandesRecues.length === 0">
+        <p>Aucune invitation en attente.</p>
+      </div>
+
+      <div class="users-grid" *ngIf="demandesRecues.length > 0">
+        <div class="user-card" *ngFor="let d of demandesRecues">
+          <div class="user-clickable" (click)="voirProfil(d.expediteur)">
+            <div class="avatar-ring">
+              <div class="user-avatar" *ngIf="!d.expediteur.photoUrl">
+                {{ initiales(d.expediteur) }}
+              </div>
+              <img
+                *ngIf="d.expediteur.photoUrl"
+                [src]="photoUrl(d.expediteur)"
+                class="user-avatar-img"
+                alt="photo de profil"
+              />
+            </div>
+            <div class="user-name">{{ d.expediteur.prenom }} {{ d.expediteur.nom }}</div>
+            <div class="user-sub" *ngIf="d.expediteur.email">{{ d.expediteur.email }}</div>
+
+            <div
+              class="badges-row"
+              *ngIf="d.expediteur.ville || d.expediteur.noteMoyenneConducteur"
+            >
+              <span class="pill" *ngIf="d.expediteur.ville">📍 {{ d.expediteur.ville }}</span>
+              <span class="pill pill-note" *ngIf="d.expediteur.noteMoyenneConducteur"
+                >⭐ {{ d.expediteur.noteMoyenneConducteur | number : '1.1-1' }}</span
+              >
+            </div>
+          </div>
+
+          <div class="demande-actions">
+            <button class="btn-accepter" (click)="accepterDemande(d)">✓ Accepter</button>
+            <button class="btn-refuser" (click)="refuserDemande(d)">✕ Refuser</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECHERCHE -->
+    <section *ngIf="activeTab === 'recherche'">
+      <h1 class="page-title">Rechercher <span class="accent">un utilisateur</span></h1>
+
+      <div class="search-box">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Tapez un nom ou prénom..."
+          [(ngModel)]="rechercheTerme"
+          (ngModelChange)="onRechercheInput()"
+        />
+        <button class="search-clear-btn" *ngIf="rechercheTerme" (click)="viderRecherche()">
+          ✕
+        </button>
+      </div>
+
+      <div class="loading-state" *ngIf="rechercheLoading">
+        <div class="spinner"></div>
+      </div>
+
+      <div
+        class="empty-state"
+        *ngIf="!rechercheLoading && rechercheEffectuee && resultatsRecherche.length === 0"
+      >
+        <p>Aucun utilisateur trouvé pour "{{ rechercheTerme }}".</p>
+      </div>
+
+      <div class="empty-state" *ngIf="!rechercheEffectuee && rechercheTerme.length === 0">
+        <p>Commencez à taper pour rechercher un(e) ami(e).</p>
+      </div>
+
+      <div class="users-grid" *ngIf="!rechercheLoading && resultatsRecherche.length > 0">
+        <div class="user-card" *ngFor="let u of resultatsRecherche">
+          <div class="user-clickable" (click)="voirProfil(u)">
+            <div class="avatar-ring">
+              <div class="user-avatar" *ngIf="!u.photoUrl">{{ initiales(u) }}</div>
+              <img
+                *ngIf="u.photoUrl"
+                [src]="photoUrl(u)"
+                class="user-avatar-img"
+                alt="photo de profil"
+              />
+            </div>
+            <div class="user-name">{{ u.prenom }} {{ u.nom }}</div>
+            <div class="user-sub" *ngIf="u.email">{{ u.email }}</div>
+
+            <div class="badges-row" *ngIf="u.ville || u.noteMoyenneConducteur">
+              <span class="pill" *ngIf="u.ville">📍 {{ u.ville }}</span>
+              <span class="pill pill-note" *ngIf="u.noteMoyenneConducteur"
+                >⭐ {{ u.noteMoyenneConducteur | number : '1.1-1' }}</span
+              >
+            </div>
+          </div>
+
+          <button
+            class="btn-primary"
+            *ngIf="!dejaEnvoye(u.id)"
+            (click)="$event.stopPropagation(); envoyerDemande(u)"
+          >
+            <span>+</span> Ajouter ami(e)
+          </button>
+
+          <button class="btn-sent" *ngIf="dejaEnvoye(u.id)" disabled>✓ Demande envoyée</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOUS LES AMIS -->
+    <section *ngIf="activeTab === 'amis'">
+      <div class="page-title-row">
+        <h1 class="page-title">Tou(te)s les <span class="accent">ami(e)s</span></h1>
+        <span class="count-pill">{{ amis.length }} ami(e)s</span>
+      </div>
+
+      <div class="empty-state" *ngIf="amis.length === 0">
+        <p>Vous n'avez pas encore d'amis.</p>
+      </div>
+
+      <div class="users-grid" *ngIf="amis.length > 0">
+        <div class="user-card" *ngFor="let a of amis">
+          <div class="user-clickable" (click)="voirProfil(a)">
+            <div class="avatar-ring avatar-ring-alt">
+              <div class="user-avatar" *ngIf="!a.photoUrl">{{ initiales(a) }}</div>
+              <img
+                *ngIf="a.photoUrl"
+                [src]="photoUrl(a)"
+                class="user-avatar-img"
+                alt="photo de profil"
+              />
+            </div>
+            <div class="user-name">{{ a.prenom }} {{ a.nom }}</div>
+            <div class="user-sub">{{ a.email }}</div>
+
+            <div class="badges-row" *ngIf="a.ville || a.noteMoyenneConducteur">
+              <span class="pill" *ngIf="a.ville">📍 {{ a.ville }}</span>
+              <span class="pill pill-note" *ngIf="a.noteMoyenneConducteur"
+                >⭐ {{ a.noteMoyenneConducteur | number : '1.1-1' }}</span
+              >
+            </div>
+          </div>
+
+          <button class="btn-supprimer-ami" (click)="$event.stopPropagation(); supprimerAmi(a)">
+            Retirer ami(e)
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL PROFIL -->
+  <div class="modal-overlay" *ngIf="showProfilModal" (click)="fermerProfilModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button class="modal-close" (click)="fermerProfilModal()">✕</button>
+
+      <div class="modal-header">
+        <div class="avatar-ring avatar-ring-lg">
+          <div class="avatar-large" *ngIf="!profilSelectionne?.photoUrl">
+            {{ initiales(profilSelectionne) }}
+          </div>
+          <img
+            *ngIf="profilSelectionne?.photoUrl"
+            [src]="photoUrl(profilSelectionne)"
+            class="avatar-large-img"
+            alt="photo de profil"
+          />
+        </div>
+        <h3>{{ profilSelectionne?.prenom }} {{ profilSelectionne?.nom }}</h3>
+        <p>{{ profilSelectionne?.email }}</p>
+        <span class="badge-verifie" *ngIf="profilSelectionne?.estVerifie">✓ Vérifié</span>
+      </div>
+
+      <!-- 🆕 STATISTIQUES -->
+      <div class="modal-section">
+        <h4>Statistiques</h4>
+        <div class="profil-stats-row">
+          <div class="stat-item">
+            <span class="stat-icon">🚗</span>
+            <span class="stat-value">{{ profilSelectionne?.nombreTrajets ?? 0 }}</span>
+            <span class="stat-label">Trajets publiés</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icon">👥</span>
+            <span class="stat-value">{{ profilSelectionne?.nombrePassagers ?? 0 }}</span>
+            <span class="stat-label">Passagers</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icon">⭐</span>
+            <span class="stat-value">
+              {{
+                profilSelectionne?.noteMoyenneConducteur != null
+                  ? (profilSelectionne?.noteMoyenneConducteur | number : '1.1-1')
+                  : '—'
+              }}
+            </span>
+            <span class="stat-label">Note moyenne</span>
+          </div>
+          <div class="stat-item" *ngIf="profilSelectionne?.nombreAvisConducteur">
+            <span class="stat-icon">📝</span>
+            <span class="stat-value">{{ profilSelectionne?.nombreAvisConducteur }}</span>
+            <span class="stat-label">Avis</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-section" *ngIf="profilSelectionne?.bio">
+        <h4>À propos</h4>
+        <p class="bio-text">{{ profilSelectionne?.bio }}</p>
+      </div>
+
+      <div class="modal-section">
+        <h4>Coordonnées</h4>
+        <p *ngIf="profilSelectionne?.telephone">📞 {{ profilSelectionne?.telephone }}</p>
+        <p *ngIf="profilSelectionne?.ville">📍 {{ profilSelectionne?.ville }}</p>
+        <p *ngIf="profilSelectionne?.adresse">🏠 {{ profilSelectionne?.adresse }}</p>
+        <p *ngIf="profilSelectionne?.dateNaissance">
+          🎂 {{ profilSelectionne?.dateNaissance | date : 'dd MMMM yyyy' }}
+        </p>
+        <p *ngIf="profilSelectionne?.genre">
+          ⚧
+          {{
+            profilSelectionne?.genre === 'HOMME'
+              ? 'Homme'
+              : profilSelectionne?.genre === 'FEMME'
+              ? 'Femme'
+              : 'Autre'
+          }}
+        </p>
+        <p *ngIf="profilSelectionne?.dateInscription">
+          📅 Membre depuis {{ profilSelectionne?.dateInscription | date : 'MMMM yyyy' }}
+        </p>
+      </div>
+
+      <div class="modal-section">
+        <h4>Préférences de voyage</h4>
+        <div class="preferences-row">
+          <span class="pref-badge" [class.pref-active]="profilSelectionne?.accepteMusique">
+            🎵 Musique {{ profilSelectionne?.accepteMusique ? 'OK' : 'Non' }}
+          </span>
+          <span class="pref-badge" [class.pref-active]="profilSelectionne?.accepteAnimaux">
+            🐾 Animaux {{ profilSelectionne?.accepteAnimaux ? 'OK' : 'Non' }}
+          </span>
+          <span class="pref-badge" [class.pref-active]="profilSelectionne?.accepteFumeur">
+            🚬 Fumeur {{ profilSelectionne?.accepteFumeur ? 'OK' : 'Non' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="modal-section" *ngIf="vehiculesProfil.length > 0">
+        <h4>Véhicules</h4>
+        <div class="vehicule-item" *ngFor="let v of vehiculesProfil">
+          <p>🚗 {{ v.marque }} {{ v.modele }}</p>
+          <p>🎨 {{ v.couleur }}</p>
+          <p>🔢 {{ v.immatriculation }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DEMANDES ENVOYÉES -->
+  <div
+    class="modal-overlay"
+    *ngIf="showDemandesEnvoyeesModal"
+    (click)="fermerDemandesEnvoyeesModal()"
+  >
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button class="modal-close" (click)="fermerDemandesEnvoyeesModal()">✕</button>
+
+      <h3 class="modal-title">Mes demandes envoyées</h3>
+
+      <div class="empty-state" *ngIf="demandesEnvoyeesListe.length === 0">
+        <p>Aucune demande en attente.</p>
+      </div>
+
+      <div class="demande-envoyee-list" *ngIf="demandesEnvoyeesListe.length > 0">
+        <div class="demande-envoyee-item" *ngFor="let d of demandesEnvoyeesListe">
+          <div class="demande-envoyee-info">
+            <div class="avatar-ring avatar-ring-sm">
+              <div class="user-avatar" *ngIf="!d.destinataire.photoUrl">
+                {{ initiales(d.destinataire) }}
+              </div>
+              <img
+                *ngIf="d.destinataire.photoUrl"
+                [src]="photoUrl(d.destinataire)"
+                class="user-avatar-img"
+                alt="photo de profil"
+              />
+            </div>
+            <div>
+              <div class="user-name">{{ d.destinataire.prenom }} {{ d.destinataire.nom }}</div>
+              <div class="user-sub" *ngIf="d.destinataire.email">{{ d.destinataire.email }}</div>
+            </div>
+          </div>
+
+          <button class="btn-annuler" (click)="annulerDemande(d)">Annuler la demande</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,82 @@
+/* ══════════════ Champs de recherche "plain" (sans bordure Bootstrap) ══════════════ */
+.form-control-plain {
+  outline: none;
+  font-size: 0.95rem;
+  padding: 0;
+}
+
+.form-control-plain::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.form-control-plain:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Halo léger sur le conteneur du champ quand on tape dedans */
+.d-flex.align-items-center.gap-2.rounded-3:has(.form-control-plain:focus) {
+  background: rgba(255, 255, 255, 0.09) !important;
+  transition: background 0.15s ease;
+}
+
+/* ══════════════ Bouton "Recherche" (IA) ══════════════ */
+button[style*="background: #2dd4bf"] {
+  border: none;
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+button[style*="background: #2dd4bf"]:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+button[style*="background: #2dd4bf"]:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+button[style*="background: #2dd4bf"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ══════════════ Cartes de trajet ══════════════ */
+.row.g-3 > div > div.rounded-4 {
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.row.g-3 > div > div.rounded-4:hover {
+  transform: translateY(-3px);
+  border-color: rgba(45, 212, 191, 0.35) !important;
+}
+
+/* ══════════════ Bouton "Voir détails" ══════════════ */
+.rounded-4 .btn[style*="background: #2dd4bf"] {
+  transition: filter 0.15s ease;
+}
+
+.rounded-4 .btn[style*="background: #2dd4bf"]:hover {
+  filter: brightness(1.08);
+}
+
+/* ══════════════ Spinner de chargement ══════════════ */
+.spinner-border {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+/* ══════════════ Responsive ══════════════ */
+@media (max-width: 767px) {
+  h1.fw-bold {
+    font-size: 1.6rem !important;
+  }
+
+  .rounded-4.mb-4 {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+
+  .rounded-4.mb-4 button {
+    width: 100%;
+    justify-content: center;
+  }
+}-

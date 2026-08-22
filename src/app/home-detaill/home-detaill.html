@@ -1,0 +1,134 @@
+<app-navbar></app-navbar>
+<router-outlet></router-outlet>
+<div class="bienvenue-banner" *ngIf="afficherBienvenue">
+  <span class="bienvenue-icon">👋</span>
+  <span class="bienvenue-texte">
+    Bonjour <strong>{{ utilisateur?.prenom }} {{ utilisateur?.nom }}</strong
+    >, bienvenue dans votre compte de covoiturage !
+  </span>
+  <button class="bienvenue-close" (click)="fermerBienvenue()">✕</button>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <button class="menu-btn" (click)="openSidebar()">☰</button>
+    <div class="brand">Covo<span>iturage</span></div>
+
+    <!-- 👇 AJOUTÉ — boutons Connexion / Créer un compte, visibles si l'utilisateur n'est pas connecté -->
+    <div class="topbar-auth" *ngIf="!utilisateur">
+      <button type="button" class="btn-login" routerLink="/login">Connexion</button>
+      <button type="button" class="btn-signup" routerLink="/register">Créer un compte</button>
+    </div>
+  </div>
+  <app-accueil *ngIf="activeView === 'accueil'"></app-accueil>
+
+  <!-- Vue Recherche -->
+  <app-trajet-recherche *ngIf="activeView === 'search'"></app-trajet-recherche>
+  <app-messanger *ngIf="activeView === 'messanger'"></app-messanger>
+  <app-frends *ngIf="activeView === 'frends'"></app-frends>
+  <app-admin-users *ngIf="activeView === 'admin'"></app-admin-users>
+  <app-carte-interactive *ngIf="activeView === 'carte'"></app-carte-interactive>
+  <app-assistant *ngIf="activeView === 'assistant'"></app-assistant>
+  <!-- Vue Détail Trajet -->
+  <app-trajet-detaill
+    *ngIf="activeView === 'detail' && selectedTrajetId"
+    [trajetId]="selectedTrajetId"
+  ></app-trajet-detaill>
+
+  <!-- Vue Profil -->
+  <div class="profile-view" *ngIf="activeView === 'profile'">
+    <app-myprofile></app-myprofile>
+  </div>
+  <div *ngIf="activeView === 'notifications'">
+    <app-notification></app-notification>
+  </div>
+
+  <!-- 👇 Vue Mes Réservations -->
+  <app-mes-reservations
+    *ngIf="activeView === 'reservations'"
+    [passagerId]="utilisateur?.id ?? null"
+  ></app-mes-reservations>
+
+  <!-- Vue My Trips -->
+  <div class="trips-view" *ngIf="activeView === 'trips'">
+    <button (click)="showSearch()">← Retour</button>
+    <h2>Mes Trajets</h2>
+
+    <app-mytrajet
+      *ngIf="!afficherNouveauTrajet"
+      [mesTrajets]="mesTrajets"
+      (trajetsChanged)="chargerMesTrajets()"
+      (ajouterTrajetDemande)="afficherNouveauTrajet = true"
+    ></app-mytrajet>
+
+    <app-newtrajet
+      *ngIf="afficherNouveauTrajet"
+      (trajetCree)="onTrajetCree()"
+      (annulerForm)="onAnnulerNouveauTrajet()"
+    ></app-newtrajet>
+  </div>
+
+  <!-- Vue Panier -->
+  <app-panier *ngIf="activeView === 'panier'" [utilisateur]="utilisateur"></app-panier>
+
+  <!-- 👇 AJOUTÉ — Vue Paiement, s'affiche quand on clique sur "Payer" dans le panier -->
+  <app-paiement *ngIf="activeView === 'paiement'"></app-paiement>
+  <div *ngIf="activeView === 'contact'"><app-contact></app-contact></div>
+  <div *ngIf="activeView === 'cookies'"><app-cookies></app-cookies></div>
+  <div *ngIf="activeView === 'cgu'"><app-cgu></app-cgu></div>
+  <div *ngIf="activeView === 'donnees'"><app-donnees></app-donnees></div>
+</div>
+
+<!-- 👇 NOTIFICATIONS EN BAS DE PAGE -->
+<div class="notif-container" *ngIf="notifVisible">
+  <div class="notif-card" *ngFor="let d of demandesNotif">
+    <div class="notif-top">
+      <div class="notif-avatar">
+        {{ d.expediteur.nom?.charAt(0) }}{{ d.expediteur.prenom?.charAt(0) }}
+      </div>
+      <div class="notif-info">
+        <p class="notif-titre">Demande d'ami</p>
+        <p class="notif-texte">
+          <strong>{{ d.expediteur.prenom }} {{ d.expediteur.nom }}</strong>
+          vous a envoyé une demande d'ami
+        </p>
+        <p class="notif-temps">{{ tempsRelatif(d.dateEnvoi) }}</p>
+      </div>
+      <button class="notif-close" (click)="fermerNotif(d)">✕</button>
+    </div>
+    <div class="notif-actions">
+      <button class="btn-accepter" (click)="accepterDemande(d)">✓ Accepter</button>
+      <button class="btn-refuser" (click)="refuserDemande(d)">✕ Refuser</button>
+    </div>
+  </div>
+</div>
+
+<!-- 👇 APRÈS le bloc notif demandes d'ami -->
+<div class="notif-container notif-trajets" *ngIf="notifsTrajetVisible">
+  <div class="notif-card" *ngFor="let n of notifsTrajets">
+    <div class="notif-accent" [style.background]="getAccentColor(n.type)"></div>
+    <div class="notif-body">
+      <div class="notif-top">
+        <div
+          class="notif-avatar"
+          [style.background]="getAvatarBg(n.type)"
+          [style.color]="getAvatarColor(n.type)"
+        >
+          {{ getIcon(n.type) }}
+        </div>
+        <div class="notif-info">
+          <p class="notif-titre">{{ getTitre(n.type) }}</p>
+          <p class="notif-texte">{{ n.message }}</p>
+          <p class="notif-temps">{{ tempsRelatif(n.dateCreation) }}</p>
+          <button class="notif-close" (click)="fermerNotifTrajet(n)">✕</button>
+
+          <div class="notif-actions" *ngIf="n.type === 'RESERVATION_DEMANDE' && n.reservationId">
+            <button class="btn-accepter" (click)="confirmerReservation(n)">✓ Confirmer</button>
+            <button class="btn-refuser" (click)="refuserReservation(n)">✕ Refuser</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-footer></app-footer>

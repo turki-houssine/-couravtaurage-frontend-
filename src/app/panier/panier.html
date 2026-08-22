@@ -1,0 +1,69 @@
+<div class="panier-container">
+  <h2>Mon panier</h2>
+
+  <!-- Messages -->
+  <div class="message message-erreur" *ngIf="erreur">{{ erreur }}</div>
+  <div class="message message-succes" *ngIf="succes">{{ succes }}</div>
+
+  <div class="chargement" *ngIf="chargement">Chargement de votre panier…</div>
+
+  <div class="liste-vide" *ngIf="!chargement && items.length === 0 && !erreur">
+    Votre panier est vide. Dès qu'un conducteur confirme une réservation, elle apparaît ici pour le
+    paiement.
+  </div>
+
+  <ng-container *ngIf="!chargement && items.length > 0">
+    <!-- Liste des réservations confirmées à payer -->
+    <ul class="liste-panier">
+      <li class="carte item-panier" *ngFor="let item of items">
+        <div class="item-panier__trajet">
+          <span class="item-panier__villes">
+            {{ villeDepart(item) }} <span class="item-panier__fleche">→</span>
+            {{ villeArrivee(item) }}
+          </span>
+          <span class="item-panier__date" *ngIf="item.dateDepart">
+            {{ item.dateDepart | date : 'dd/MM/yyyy HH:mm' }}
+          </span>
+          <span class="item-panier__conducteur" *ngIf="nomConducteur(item)">
+            Conducteur : {{ nomConducteur(item) }}
+          </span>
+        </div>
+
+        <div class="item-panier__details">
+          <span class="item-panier__places">{{ item.nombrePlaces }} place(s)</span>
+          <span class="item-panier__prix">{{ item.prixTotal }} DT</span>
+        </div>
+
+        <div class="item-panier__actions">
+          <button type="button" class="bouton bouton-secondaire" (click)="retirerDuPanier(item)">
+            Retirer
+          </button>
+          <button type="button" class="bouton bouton-principal" (click)="payerItem(item)">
+            Payer
+          </button>
+        </div>
+      </li>
+    </ul>
+
+    <!-- Récapitulatif + accès au paiement groupé -->
+    <section class="carte recapitulatif">
+      <div class="champ">
+        <label for="methode">Méthode de paiement</label>
+        <select id="methode" [(ngModel)]="methode" name="methode">
+          <option *ngFor="let m of methodesDisponibles" [value]="m">
+            {{ libelleMethode(m) }}
+          </option>
+        </select>
+      </div>
+
+      <div class="recapitulatif__total">
+        <span>Total ({{ items.length }} réservation(s))</span>
+        <strong>{{ total }} DT</strong>
+      </div>
+
+      <button type="button" class="bouton bouton-principal bouton-large" (click)="payerTout()">
+        Payer tout le panier
+      </button>
+    </section>
+  </ng-container>
+</div>

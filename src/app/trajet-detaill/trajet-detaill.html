@@ -1,0 +1,274 @@
+<div class="main">
+  <div class="orb-2"></div>
+
+  <!-- LOADING -->
+  <div class="loading" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Chargement du trajet...</p>
+  </div>
+
+  <!-- ERREUR -->
+  <div class="error-state" *ngIf="error && !loading">
+    <div class="error-icon">⚠️</div>
+    <p>Impossible de charger ce trajet. Vérifiez votre connexion.</p>
+  </div>
+
+  <!-- CONTENU -->
+  <div class="content" *ngIf="!loading && !error">
+    <div class="topbar">
+      <div class="brand">
+        <span class="eyebrow">Réservation</span>
+        Détails du <span class="brand-accent">Trajet</span>
+      </div>
+      <button class="back-btn" (click)="retour()">← Retour</button>
+    </div>
+
+    <!-- 👇 Bandeau segment demandé (si venant d'une recherche IA) -->
+    <div class="segment-banner" *ngIf="segment">
+      🧭 Vous réservez pour le trajet de <strong>{{ segment.lieuDepartTexte }}</strong> à
+      <strong>{{ segment.lieuArriveeTexte }}</strong> — le prix ci-dessous sera ajusté sur ce
+      segment.
+    </div>
+
+    <div class="detail-layout">
+      <!-- COLONNE GAUCHE -->
+      <div class="left-col">
+        <!-- ITINÉRAIRE -->
+        <div class="detail-card route-card">
+          <div class="card-label">Itinéraire</div>
+
+          <div class="big-route">
+            <div class="big-city">
+              <div class="city-time">{{ trajet?.dateDepart | date : 'HH:mm' }}</div>
+              <div class="city-name">{{ trajet?.villeDepart }}</div>
+              <div class="city-sub">Départ</div>
+            </div>
+
+            <div class="route-middle">
+              <div class="route-arrow">
+                <div class="arrow-dot start"></div>
+                <div class="arrow-line"></div>
+                <div class="arrow-dot end"></div>
+              </div>
+
+              <div class="duration" *ngIf="trajet?.dateArrivee">
+                🕐 {{ trajet?.dateDepart | date : 'HH:mm' }} →
+                {{ trajet?.dateArrivee | date : 'HH:mm' }}
+              </div>
+            </div>
+
+            <div class="big-city right">
+              <div class="city-time">{{ trajet?.dateArrivee | date : 'HH:mm' }}</div>
+              <div class="city-name">{{ trajet?.villeArrivee }}</div>
+              <div class="city-sub">Arrivée</div>
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <div class="meta-item">
+              <span class="meta-icon">📅</span>
+              <span>{{ trajet?.dateDepart | date : 'EEEE dd MMMM yyyy' }}</span>
+            </div>
+
+            <div class="meta-item">
+              <span class="meta-icon">🪑</span>
+              <span>
+                <strong>{{ trajet?.placesDisponibles }}</strong> places disponibles
+              </span>
+            </div>
+
+            <div class="meta-item">
+              <span class="meta-icon">💰</span>
+              <span>
+                <span class="price-big">{{ trajet?.prixParPlace }} DT</span>
+                <span class="per-person">/ personne (trajet complet)</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- 👇 Détail du segment demandé, si présent -->
+          <div class="meta-row" *ngIf="segment">
+            <div class="meta-item">
+              <span class="meta-icon">🧭</span>
+              <span>
+                Segment demandé : <strong>{{ segment.lieuDepartTexte }}</strong> →
+                <strong>{{ segment.lieuArriveeTexte }}</strong>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- APERÇU DU PARCOURS -->
+        <div class="detail-card map-card" *ngIf="trajet && trajet.latDepart && trajet.latArrivee">
+          <div class="card-label">Aperçu du parcours</div>
+
+          <app-trajet-map
+            [latDepart]="trajet.latDepart"
+            [lngDepart]="trajet.lngDepart"
+            [latArrivee]="trajet.latArrivee"
+            [lngArrivee]="trajet.lngArrivee"
+          ></app-trajet-map>
+
+          <div class="route-footer" *ngIf="trajet?.villeDepart && trajet?.villeArrivee">
+            {{ trajet.villeDepart }}
+            <span class="route-footer-arrow">→</span>
+            {{ trajet.villeArrivee }}
+          </div>
+        </div>
+      </div>
+
+      <!-- COLONNE DROITE -->
+      <div class="side-cards">
+        <!-- CONDUCTEUR -->
+        <div class="detail-card" *ngIf="conducteur">
+          <div class="card-label">Conducteur</div>
+
+          <div class="user-row">
+            <img [src]="getConducteurPhoto()" alt="Photo du conducteur" class="conducteur-photo" />
+            <div class="user-info">
+              <div class="user-name">{{ conducteur?.prenom }} {{ conducteur?.nom }}</div>
+              <div class="user-sub">{{ conducteur?.email }}</div>
+            </div>
+          </div>
+
+          <div class="info-rows" *ngIf="conducteur?.telephone">
+            <div class="info-row">
+              <span class="info-label">📞 Téléphone</span>
+              <span class="info-val">{{ conducteur?.telephone }}</span>
+            </div>
+          </div>
+
+          <button class="voir-profil-btn" (click)="ouvrirProfilModal()">
+            Voir le profil complet
+          </button>
+        </div>
+
+        <!-- VÉHICULE -->
+        <div class="detail-card" *ngIf="vehicule">
+          <div class="card-label">Véhicule</div>
+
+          <div class="user-row">
+            <img [src]="getVehiculePhoto()" alt="Photo du véhicule" class="conducteur-photo" />
+            <div class="user-info">
+              <div class="user-name">{{ vehicule?.marque }} {{ vehicule?.modele }}</div>
+              <div class="user-sub">{{ vehicule?.couleur }}</div>
+            </div>
+          </div>
+
+          <div class="info-rows">
+            <div class="info-row">
+              <span class="info-label">🔢 Immatriculation</span>
+              <span class="info-val mono">{{ vehicule?.immatriculation }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RÉSERVATION -->
+        <div class="detail-card reservation-card">
+          <div class="card-label">Demande de réservation</div>
+
+          <div class="success-msg" *ngIf="reservationSuccess">
+            ⏳ Demande envoyée !
+            <p style="font-size: 13px; margin-top: 6px; opacity: 0.85">
+              Votre réservation est en attente de confirmation du conducteur. Vous recevrez une
+              notification dès qu'il aura répondu.
+            </p>
+          </div>
+
+          <ng-container *ngIf="!reservationSuccess">
+            <div class="places-selector">
+              <span class="info-label">Nombre de places</span>
+
+              <div class="counter">
+                <button
+                  type="button"
+                  class="counter-btn"
+                  (click)="nombrePlaces = nombrePlaces > 1 ? nombrePlaces - 1 : 1"
+                >
+                  −
+                </button>
+
+                <span class="counter-val">{{ nombrePlaces }}</span>
+
+                <button
+                  type="button"
+                  class="counter-btn"
+                  (click)="
+                    nombrePlaces =
+                      nombrePlaces < trajet?.placesDisponibles ? nombrePlaces + 1 : nombrePlaces
+                  "
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <!-- 👇 Note explicative si segment actif -->
+            <div class="segment-note" *ngIf="segment">
+              💡 Le prix sera calculé selon la distance réelle de votre segment, pas le trajet
+              complet.
+            </div>
+
+            <div class="total-row">
+              <span>Total</span>
+              <span class="price-big">{{ calculerPrixTotal() }} DT</span>
+            </div>
+
+            <div class="error-msg" *ngIf="reservationError">⚠️ {{ reservationError }}</div>
+
+            <button
+              type="button"
+              class="reserve-btn"
+              (click)="reserver()"
+              [disabled]="reservationEnCours"
+            >
+              <span *ngIf="!reservationEnCours">Confirmer la réservation</span>
+              <span *ngIf="reservationEnCours">Réservation en cours...</span>
+            </button>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PROFIL CONDUCTEUR -->
+  <div class="modal-overlay" *ngIf="showProfilModal" (click)="fermerProfilModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button type="button" class="modal-close" (click)="fermerProfilModal()" aria-label="Fermer">
+        ✕
+      </button>
+
+      <div class="modal-header">
+        <div class="avatar-large">
+          {{ conducteur?.prenom?.charAt(0) }}{{ conducteur?.nom?.charAt(0) }}
+        </div>
+        <h3>{{ conducteur?.prenom }} {{ conducteur?.nom }}</h3>
+        <p>{{ conducteur?.email }}</p>
+      </div>
+
+      <div class="modal-section">
+        <h4>Coordonnées</h4>
+        <p>📞 {{ conducteur?.telephone }}</p>
+        <p>📅 Membre depuis {{ conducteur?.dateInscription | date : 'MMMM yyyy' }}</p>
+      </div>
+
+      <div class="modal-section" *ngIf="vehicule">
+        <h4>Véhicule</h4>
+        <p>🚗 {{ vehicule?.marque }} {{ vehicule?.modele }}</p>
+        <p>🎨 {{ vehicule?.couleur }}</p>
+        <p>🔢 {{ vehicule?.immatriculation }}</p>
+      </div>
+
+      <div class="modal-section" *ngIf="!demandeEnvoyee">
+        <button type="button" class="ajouter-ami-btn" (click)="envoyerDemandeAmi()">
+          ➕ Ajouter en ami
+        </button>
+        <p class="error-msg" *ngIf="demandeError">⚠️ {{ demandeError }}</p>
+      </div>
+
+      <div class="modal-section" *ngIf="demandeEnvoyee">
+        <p class="success-msg">✅ Demande envoyée !</p>
+      </div>
+    </div>
+  </div>
+</div>

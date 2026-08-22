@@ -1,0 +1,633 @@
+/* ============================================
+   COVOITURAGE – DARK PRO NAVBAR + SIDEBAR
+   Compatible Bootstrap 5 + Angular
+   ============================================ */
+
+/* ---------- VARIABLES DARK ---------- */
+*{color: #e5e7eb;}
+:root {
+  --nav-bg: #0f0f14;
+  --nav-bg-glass: rgba(15, 15, 20, 0.92);
+  --nav-border: rgba(255, 255, 255, 0.06);
+  --nav-text: #e5e7eb;
+  --nav-text-muted: #9ca3af;
+  --nav-text-hover: #ffffff;
+  --nav-accent: #10b981;          /* vert menthe (match logo) */
+  --nav-accent-hover: #059669;
+  --nav-accent-glow: rgba(16, 185, 129, 0.25);
+  --nav-red: #ef4444;
+  --nav-red-glow: rgba(239, 68, 68, 0.25);
+  --nav-card: #1a1a22;
+  --nav-card-hover: #20202a;
+  --nav-input-bg: #12121a;
+  --nav-overlay: rgba(0, 0, 0, 0.65);
+  --nav-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+  --nav-radius: 16px;
+  --nav-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================
+   1. NAVBAR PRINCIPALE
+   ============================================ */
+
+.navbar {
+  background: var(--nav-bg-glass) !important;
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  border-bottom: 1px solid var(--nav-border) !important;
+  box-shadow: var(--nav-shadow);
+  padding: 0.75rem 1.5rem !important;
+  transition: var(--nav-transition);
+}
+
+.navbar.sticky-top {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
+/* --- Logo / Brand --- */
+.navbar-brand {
+  gap: 0.6rem !important;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  text-decoration: none !important;
+  transition: var(--nav-transition);
+}
+
+.navbar-brand:hover {
+  opacity: 0.9;
+  transform: scale(1.02);
+}
+
+.logo-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 50% !important;       /* ovale arrondi comme l'image */
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  font-size: 1.1rem;
+  box-shadow: 0 0 15px var(--nav-accent-glow);
+  transition: var(--nav-transition);
+  flex-shrink: 0;
+}
+
+.navbar-brand:hover .logo-badge {
+  transform: rotate(-10deg) scale(1.08);
+  box-shadow: 0 0 25px var(--nav-accent-glow);
+}
+
+.navbar-brand .text-dark {
+  color: var(--nav-text) !important;
+  font-weight: 700;
+}
+
+.navbar-brand .text-success {
+  color: var(--nav-accent) !important;
+  font-weight: 700;
+}
+
+/* --- Liens de navigation (centre) --- */
+.navbar-nav {
+  gap: 0.5rem !important;
+  align-items: center;
+}
+
+.navbar-nav .nav-item {
+  position: relative;
+}
+
+.navbar-nav .nav-link {
+  color: var(--nav-text-muted) !important;
+  font-weight: 500;
+  font-size: 0.95rem;
+  padding: 0.5rem 1rem !important;
+  border-radius: 10px;
+  transition: var(--nav-transition);
+  position: relative;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link:focus {
+  color: var(--nav-text-hover) !important;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.navbar-nav .nav-link.active,
+.navbar-nav .nav-link[aria-current="page"] {
+  color: var(--nav-accent) !important;
+  background: rgba(16, 185, 129, 0.08);
+}
+
+/* --- Soulignement animé au hover --- */
+.navbar-nav .nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: var(--nav-accent);
+  border-radius: 1px;
+  transition: var(--nav-transition);
+  transform: translateX(-50%);
+}
+
+.navbar-nav .nav-link:hover::after,
+.navbar-nav .nav-link.active::after {
+  width: 60%;
+}
+
+/* --- Zone droite (boutons) --- */
+.navbar .btn {
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  padding: 0.55rem 1.2rem;
+  transition: var(--nav-transition);
+  letter-spacing: 0.01em;
+}
+
+/* Bouton Connexion (outline) */
+/* 👇 MODIFIÉ — couleur/bordure plus visibles sur fond sombre */
+.btn-outline-secondary {
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.btn-outline-secondary:hover {
+  color: #ffffff !important;
+  border-color: var(--nav-accent) !important;
+  background: rgba(16, 185, 129, 0.12) !important;
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+}
+
+/* Bouton S'inscrire (vert menthe – style pilule) */
+.btn-success {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  border: none !important;
+  color: #fff !important;
+  box-shadow: 0 4px 15px var(--nav-accent-glow);
+  border-radius: 50px !important;       /* pilule */
+  padding: 0.55rem 1.4rem !important;
+}
+
+.btn-success:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px var(--nav-accent-glow);
+  filter: brightness(1.1);
+}
+
+/* Bouton notification (connecté) */
+.btn-light {
+  background: var(--nav-card) !important;
+  border: 1px solid var(--nav-border) !important;
+  color: var(--nav-text) !important;
+  transition: var(--nav-transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.btn-light:hover {
+  background: var(--nav-card-hover) !important;
+  border-color: var(--nav-accent) !important;
+  box-shadow: 0 0 15px var(--nav-accent-glow);
+  transform: scale(1.05);
+}
+
+/* --- Menu utilisateur (connecté) --- */
+.user-menu {
+  background: var(--nav-card);
+  border: 1px solid var(--nav-border);
+  border-radius: 50px !important;
+  padding: 0.25rem 0.75rem 0.25rem 0.35rem !important;
+  transition: var(--nav-transition);
+  cursor: pointer;
+}
+
+.user-menu:hover {
+  background: var(--nav-card-hover);
+  border-color: var(--nav-accent);
+  box-shadow: 0 0 15px var(--nav-accent-glow);
+}
+
+.user-menu img {
+  border: 2px solid transparent;
+  transition: var(--nav-transition);
+}
+
+.user-menu:hover img {
+  border-color: var(--nav-accent);
+}
+
+.user-menu span.fw-medium {
+  color: var(--nav-text) !important;
+}
+
+.user-menu span.small {
+  color: var(--nav-text-muted) !important;
+  transition: var(--nav-transition);
+}
+
+.user-menu:hover span.small {
+  color: var(--nav-accent) !important;
+  transform: rotate(180deg);
+  display: inline-block;
+}
+
+/* ============================================
+   2. TOGGLER MOBILE (hamburger)
+   ============================================ */
+
+.navbar-toggler {
+  border: 1px solid var(--nav-border) !important;
+  border-radius: 12px !important;
+  padding: 0.5rem 0.6rem !important;
+  background: var(--nav-card) !important;
+  transition: var(--nav-transition);
+}
+
+.navbar-toggler:hover {
+  border-color: var(--nav-accent) !important;
+  box-shadow: 0 0 15px var(--nav-accent-glow);
+}
+
+/* Icône hamburger personnalisée */
+.navbar-toggler-icon {
+  background-image: none !important;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.navbar-toggler-icon::before,
+.navbar-toggler-icon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--nav-text);
+  border-radius: 2px;
+  transition: var(--nav-transition);
+}
+
+.navbar-toggler-icon::before {
+  top: 6px;
+  box-shadow: 0 7px 0 var(--nav-text); /* middle bar */
+}
+
+.navbar-toggler-icon::after {
+  bottom: 6px;
+}
+
+/* Open state (X) */
+.navbar-toggler[aria-expanded="true"] .navbar-toggler-icon::before {
+  top: 11px;
+  transform: rotate(45deg);
+  box-shadow: none;
+}
+
+.navbar-toggler[aria-expanded="true"] .navbar-toggler-icon::after {
+  bottom: 11px;
+  transform: rotate(-45deg);
+}
+
+/* ============================================
+   3. COLLAPSE MOBILE (menu déroulant)
+   ============================================ */
+
+@media (max-width: 991.98px) {
+  .navbar-collapse {
+    background: var(--nav-bg-glass);
+    backdrop-filter: blur(20px) saturate(1.2);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    border: 1px solid var(--nav-border);
+    border-radius: var(--nav-radius);
+    margin-top: 0.75rem;
+    padding: 1rem 1.25rem;
+    box-shadow: var(--nav-shadow);
+  }
+
+  .navbar-nav {
+    gap: 0.25rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  .navbar-nav .nav-link {
+    padding: 0.75rem 1rem !important;
+    border-radius: 12px;
+  }
+
+  .navbar-nav .nav-link:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .navbar-nav .nav-link::after {
+    display: none; /* pas de soulignement sur mobile */
+  }
+
+  .navbar .d-flex.align-items-center.gap-2 {
+    flex-direction: column;
+    width: 100%;
+    gap: 0.5rem !important;
+  }
+
+  .navbar .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ============================================
+   4. OVERLAY (fond derrière sidebar)
+   ============================================ */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--nav-overlay);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1040;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ============================================
+   5. SIDEBAR (panneau latéral)
+   ============================================ */
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 320px;
+  max-width: 90vw;
+  height: 100vh;
+  background: var(--nav-bg-glass);
+  backdrop-filter: blur(30px) saturate(1.3);
+  -webkit-backdrop-filter: blur(30px) saturate(1.3);
+  border-left: 1px solid var(--nav-border);
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.5);
+  z-index: 1050;
+  transform: translateX(100%);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar.open {
+  transform: translateX(0);
+}
+
+/* Scrollbar sidebar */
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar::-webkit-scrollbar-thumb {
+  background: var(--nav-border);
+  border-radius: 3px;
+}
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background: var(--nav-text-muted);
+}
+
+/* --- Bouton fermeture sidebar --- */
+.sidebar-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--nav-card);
+  border: 1px solid var(--nav-border);
+  color: var(--nav-text-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: var(--nav-transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  padding: 0;
+  line-height: 1;
+}
+
+.sidebar-close:hover {
+  background: var(--nav-red);
+  border-color: var(--nav-red);
+  color: #fff;
+  box-shadow: 0 0 15px var(--nav-red-glow);
+  transform: rotate(90deg);
+}
+
+/* --- Profil header sidebar --- */
+.sidebar .profile {
+  padding: 2rem 1.25rem 1.25rem;
+  border-bottom: 1px solid var(--nav-border);
+  margin-bottom: 0.5rem;
+  position: relative;
+  margin-top: 0.5rem;
+}
+
+.sidebar .profile img {
+  border: 3px solid var(--nav-accent);
+  box-shadow: 0 0 15px var(--nav-accent-glow);
+  transition: var(--nav-transition);
+}
+
+.sidebar .profile img:hover {
+  transform: scale(1.05);
+}
+
+.sidebar .profile h6 {
+  color: var(--nav-text);
+  font-size: 1.05rem;
+}
+
+.sidebar .profile p {
+  color: var(--nav-text-muted);
+  font-size: 0.82rem;
+  margin-top: 0.15rem;
+}
+
+/* --- Titres de section --- */
+.sidebar .section h6,
+.sidebar .px-3 h6 {
+  color: var(--nav-text-muted) !important;
+  font-size: 0.7rem !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase;
+  margin-top: 0.75rem !important;
+  margin-bottom: 0.5rem !important;
+  padding-left: 0.75rem;
+  font-weight: 700 !important;
+}
+
+/* Section admin en rouge */
+.sidebar .px-3 h6[style*="ff4d4d"] {
+  color: #ff6b6b !important;
+  text-shadow: 0 0 10px rgba(255, 77, 77, 0.3);
+}
+
+/* --- Liens sidebar --- */
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  margin: 0.15rem 0.75rem;
+  border-radius: 12px;
+  color: var(--nav-text-muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: var(--nav-transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.sidebar-link::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--nav-accent);
+  border-radius: 0 2px 2px 0;
+  transform: scaleY(0);
+  transition: transform 0.3s ease;
+}
+
+.sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--nav-text-hover);
+  transform: translateX(4px);
+}
+
+.sidebar-link:hover::before {
+  transform: scaleY(1);
+}
+
+.sidebar-link:active {
+  transform: translateX(2px);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+/* --- Bouton Logout --- */
+.sidebar .btn-outline-danger {
+  background: transparent !important;
+  border: 1px solid rgba(239, 68, 68, 0.4) !important;
+  color: #ff6b6b !important;
+  border-radius: 12px !important;
+  font-weight: 600;
+  padding: 0.65rem;
+  transition: var(--nav-transition);
+}
+
+.sidebar .btn-outline-danger:hover {
+  background: rgba(239, 68, 68, 0.1) !important;
+  border-color: var(--nav-red) !important;
+  box-shadow: 0 0 20px var(--nav-red-glow);
+  transform: translateY(-2px);
+}
+
+/* ============================================
+   6. ANIMATIONS / UTILITAIRES
+   ============================================ */
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.navbar-collapse.show {
+  animation: fadeInDown 0.25s ease-out;
+}
+
+/* ============================================
+   7. RESPONSIVE ADJUSTMENTS
+   ============================================ */
+
+@media (max-width: 991.98px) {
+  .navbar {
+    padding: 0.65rem 1rem !important;
+  }
+
+  .navbar-brand {
+    font-size: 1.15rem;
+  }
+
+  .logo-badge {
+    width: 34px;
+    height: 34px;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .sidebar {
+    width: 100vw;
+    border-left: none;
+  }
+
+  .btn-success {
+    padding: 0.5rem 1.1rem !important;
+    font-size: 0.82rem;
+  }
+}
+
+/* ============================================
+   8. BADGE NOTIFICATION (optionnel)
+   ============================================ */
+
+.badge-notif {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 18px;
+  height: 18px;
+  background: var(--nav-red);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 10px var(--nav-red-glow);
+  animation: pulse-notif 2s infinite;
+}
+
+@keyframes pulse-notif {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+.sidebar-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+  vertical-align: middle;
+}

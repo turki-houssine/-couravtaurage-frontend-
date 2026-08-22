@@ -1,0 +1,235 @@
+.hero {
+    position: relative;
+    min-height: 640px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  
+  .hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+  
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(10,25,41,0.85) 0%, rgba(10,25,41,0.6) 50%, var(--bg-primary, #0a1929) 100%);
+    z-index: 1;
+  }
+  
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 640px;
+    padding: 0 64px;
+  }
+  
+  .hero-tag {
+    color: var(--accent, #34d399);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+  }
+  
+  .hero-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 56px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.1;
+    margin: 16px 0;
+  }
+  
+  .hero-subtitle {
+    color: #b8c4d0;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+  
+  .search-bar {
+    display: flex;
+    align-items: center;
+    background: rgba(15, 42, 64, 0.9);
+    border: 1px solid rgba(52, 211, 153, 0.2);
+    border-radius: 50px;
+    padding: 6px;
+    gap: 4px;
+    backdrop-filter: blur(8px);
+  }
+  
+  .search-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    padding: 10px 16px;
+  }
+  
+  .search-field input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #fff;
+    font-size: 14px;
+    width: 100%;
+  }
+  
+  .search-field input::placeholder {
+    color: #6b7f8f;
+  }
+  
+  .btn-rechercher {
+    background: var(--accent, #34d399);
+    color: #0a1929;
+    font-weight: 600;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 28px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  
+  .btn-rechercher:hover { opacity: 0.9; }
+  
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    padding: 40px 64px;
+  }
+  
+  .feature-card {
+    background: var(--bg-secondary, #0f2a40);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  
+  .feature-icon { font-size: 24px; }
+  .feature-card h3 { color: #fff; margin: 12px 0 4px; font-size: 16px; }
+  .feature-card p { color: #8fa3b3; font-size: 14px; margin: 0; }
+  
+  .prochains-trajets { padding: 0 64px 64px; }
+  
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  
+  .section-header h2 { color: #fff; font-size: 24px; margin: 0; }
+  
+  .btn-tout-voir {
+    background: #16324a;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 8px 18px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  
+  .trajets-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  
+  .trajet-card {
+    background: var(--bg-secondary, #0f2a40);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  
+  .trajet-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .trajet-date { color: #8fa3b3; font-size: 12px; letter-spacing: 0.5px; }
+  
+  .trajet-prix {
+    background: rgba(52, 211, 153, 0.15);
+    color: var(--accent, #34d399);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 50px;
+  }
+  
+  .trajet-villes {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  
+  .fleche { color: var(--accent, #34d399); }
+  
+  .trajet-conducteur {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  
+  .avatar-initiales {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1e3a52;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  
+  .conducteur-nom { color: #d0dae2; font-size: 14px; }
+  .note { color: var(--accent, #34d399); font-size: 14px; margin-left: auto; }
+  
+  .trajet-card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  
+  .places { color: #8fa3b3; font-size: 13px; }
+  
+  .btn-detail {
+    background: transparent;
+    border: 1px solid var(--accent, #34d399);
+    color: var(--accent, #34d399);
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  
+  .btn-detail:hover { background: var(--accent, #34d399); color: #0a1929; }
+  
+  .etat-vide { color: #8fa3b3; text-align: center; padding: 40px 0; }
+  
+  @media (max-width: 900px) {
+    .features, .trajets-grid { grid-template-columns: 1fr; }
+    .hero-content { padding: 0 24px; }
+    .hero-title { font-size: 36px; }
+  }

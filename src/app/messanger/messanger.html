@@ -1,0 +1,589 @@
+<div class="messanger-wrapper">
+  <!-- ══════════════ NAVIGATION ONGLETS ══════════════ -->
+  <div class="onglets-nav" *ngIf="!conversationActive && !groupeActif">
+    <button
+      type="button"
+      class="onglet-btn"
+      [class.onglet-btn--actif]="ongletActif === 'messages'"
+      (click)="changerOnglet('messages')"
+    >
+      Messages
+    </button>
+    <button
+      type="button"
+      class="onglet-btn"
+      [class.onglet-btn--actif]="ongletActif === 'groupes'"
+      (click)="changerOnglet('groupes')"
+    >
+      Groupes
+    </button>
+  </div>
+
+  <!-- ══════════════ GAUCHE — LISTE D'AMIS ══════════════ -->
+  <aside
+    class="amis-panel"
+    *ngIf="ongletActif === 'messages'"
+    [class.amis-panel--hidden]="conversationActive"
+  >
+    <header class="amis-panel__header">
+      <h2 class="amis-panel__titre">Vos amis</h2>
+      <p class="amis-panel__sous-titre">Cliquez sur un ami pour lui écrire</p>
+    </header>
+
+    <div class="state-block" *ngIf="loadingAmis">
+      <div class="spinner"></div>
+      <p>Chargement de vos amis…</p>
+    </div>
+
+    <div class="state-block state-block--error" *ngIf="!loadingAmis && errorAmis">
+      <p>Impossible de charger votre liste d'amis.</p>
+    </div>
+
+    <div class="state-block" *ngIf="!loadingAmis && !errorAmis && amis.length === 0">
+      <p>Vous n'avez pas encore d'amis.</p>
+    </div>
+
+    <ul class="amis-panel__liste" *ngIf="!loadingAmis && amis.length > 0">
+      <li
+        class="ami-item"
+        *ngFor="let ami of amis"
+        [class.ami-item--active]="conversationActive?.utilisateurId === ami.id"
+        (click)="demarrerConversationAvecAmi(ami)"
+      >
+        <div class="ami-item__avatar">
+          <img
+            *ngIf="ami.photoUrl"
+            [src]="photoUrl(ami.photoUrl)"
+            [alt]="ami.prenom + ' ' + ami.nom"
+            (error)="onImageError(ami)"
+          />
+          <span *ngIf="!ami.photoUrl">{{ initiales(ami.nom, ami.prenom) }}</span>
+        </div>
+        <span class="ami-item__nom">{{ ami.prenom }} {{ ami.nom }}</span>
+        <span class="ami-item__fleche">→</span>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- ══════════════ DROITE — CONVERSATIONS ══════════════ -->
+  <section
+    class="conv-panel"
+    *ngIf="ongletActif === 'messages'"
+    [class.conv-panel--visible]="conversationActive"
+  >
+    <div class="conv-list-vide" *ngIf="!conversationActive">
+      <header class="conv-list__header">
+        <h1 class="conv-list__title">Messages</h1>
+
+        <!-- ── Barre de recherche des conversations ── -->
+        <div class="conv-search">
+          <input
+            type="text"
+            class="conv-search__input"
+            placeholder="Rechercher une conversation…"
+            [(ngModel)]="rechercheConversation"
+            (ngModelChange)="onRechercheChange()"
+            name="rechercheConversation"
+            autocomplete="off"
+          />
+          <button
+            type="button"
+            class="conv-search__clear"
+            *ngIf="rechercheConversation"
+            (click)="effacerRecherche()"
+            aria-label="Effacer la recherche"
+          >
+            ✕
+          </button>
+        </div>
+      </header>
+
+      <div class="state-block" *ngIf="loadingConversations">
+        <div class="spinner"></div>
+        <p>Chargement des conversations…</p>
+      </div>
+
+      <div
+        class="state-block state-block--error"
+        *ngIf="!loadingConversations && errorConversations"
+      >
+        <p>Impossible de charger vos conversations.</p>
+      </div>
+
+      <div
+        class="state-block"
+        *ngIf="!loadingConversations && !errorConversations && conversations.length === 0"
+      >
+        <ng-container *ngIf="!rechercheConversation">
+          <p>Vous n'avez encore aucune conversation.</p>
+          <p class="state-block__hint">Choisissez un ami à gauche pour démarrer.</p>
+        </ng-container>
+        <ng-container *ngIf="rechercheConversation">
+          <p>Aucune conversation ne correspond à « {{ rechercheConversation }} ».</p>
+        </ng-container>
+      </div>
+
+      <ul class="conv-list__items" *ngIf="!loadingConversations && conversations.length > 0">
+        <li class="conv-item" *ngFor="let conv of conversations" (click)="ouvrirConversation(conv)">
+          <div class="conv-item__avatar">
+            <img
+              *ngIf="conv.photoUrl"
+              [src]="photoUrl(conv.photoUrl)"
+              [alt]="conv.prenom + ' ' + conv.nom"
+              (error)="onImageError(conv)"
+            />
+            <span *ngIf="!conv.photoUrl">{{ initiales(conv.nom, conv.prenom) }}</span>
+          </div>
+          <div class="conv-item__body">
+            <div class="conv-item__top">
+              <span class="conv-item__nom">{{ conv.prenom }} {{ conv.nom }}</span>
+              <span class="conv-item__temps" *ngIf="conv.dateDernierMessage">
+                {{ tempsRelatif(conv.dateDernierMessage) }}
+              </span>
+            </div>
+            <div class="conv-item__bottom">
+              <span class="conv-item__apercu">
+                <ng-container *ngIf="conv.dernierMessage; else vide">
+                  {{ conv.dernierMessage }}
+                </ng-container>
+                <ng-template #vide>Démarrer la conversation</ng-template>
+              </span>
+              <span class="conv-item__badge" *ngIf="conv.nombreNonLus > 0">{{
+                conv.nombreNonLus
+              }}</span>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <ng-container *ngIf="conversationActive">
+      <header class="conv-panel__header">
+        <button class="btn-retour" type="button" (click)="fermerConversation()" aria-label="Retour">
+          ←
+        </button>
+        <div class="conv-panel__avatar">
+          <img
+            *ngIf="conversationActive.photoUrl"
+            [src]="photoUrl(conversationActive.photoUrl)"
+            [alt]="conversationActive.prenom + ' ' + conversationActive.nom"
+            (error)="onImageError(conversationActive)"
+          />
+          <span *ngIf="!conversationActive.photoUrl">
+            {{ initiales(conversationActive.nom, conversationActive.prenom) }}
+          </span>
+        </div>
+        <span class="conv-panel__nom">
+          {{ conversationActive.prenom }} {{ conversationActive.nom }}
+        </span>
+      </header>
+
+      <div class="messages">
+        <div class="state-block" *ngIf="loadingMessages">
+          <div class="spinner"></div>
+          <p>Chargement des messages…</p>
+        </div>
+        <div class="state-block" *ngIf="!loadingMessages && messages.length === 0">
+          <p>Aucun message. Dites bonjour 👋</p>
+        </div>
+        <div
+          class="message"
+          *ngFor="let msg of messages; trackBy: trackByMessageId"
+          [class.message--moi]="estDeMoi(msg)"
+          [class.message--autre]="!estDeMoi(msg)"
+        >
+          <div class="message__bulle">
+            <ng-container *ngIf="messageEnEdition?.id === msg.id; else lecture">
+              <textarea
+                class="message__edition-input"
+                [(ngModel)]="contenuEdition"
+                rows="2"
+              ></textarea>
+              <div class="message__edition-actions">
+                <button type="button" class="btn-lien" (click)="validerEdition()">
+                  Enregistrer
+                </button>
+                <button type="button" class="btn-lien btn-lien--muted" (click)="annulerEdition()">
+                  Annuler
+                </button>
+              </div>
+            </ng-container>
+            <ng-template #lecture>
+              <!-- Message texte -->
+              <p class="message__texte" *ngIf="msg.typeMessage !== 'VOCAL'">{{ msg.contenu }}</p>
+
+              <!-- Message vocal — lecteur custom -->
+              <div class="message__audio" *ngIf="msg.typeMessage === 'VOCAL'">
+                <button type="button" class="audio-play" (click)="toggleLecture(msg, audioEl)">
+                  <span *ngIf="!estEnLecture(msg)">▶</span>
+                  <span *ngIf="estEnLecture(msg)">❚❚</span>
+                </button>
+
+                <div class="audio-waveform">
+                  <span
+                    class="audio-waveform__bar"
+                    *ngFor="let hauteur of barresWaveform(msg.id)"
+                    [style.height.%]="hauteur"
+                  ></span>
+                </div>
+
+                <span class="audio-duree">
+                  <span class="audio-duree__icon">🎤</span>{{ formatDuree(msg.dureeAudio || 0) }}
+                </span>
+
+                <audio
+                  #audioEl
+                  [src]="audioUrl(msg.audioUrl)"
+                  (ended)="onAudioEnded(msg.id)"
+                  (error)="onAudioError($event)"
+                  preload="metadata"
+                  style="display: none"
+                ></audio>
+              </div>
+
+              <span class="message__heure">{{ tempsRelatif(msg.dateEnvoi) }}</span>
+              <div class="message__actions" *ngIf="estDeMoi(msg)">
+                <button
+                  type="button"
+                  class="btn-icone"
+                  *ngIf="msg.typeMessage !== 'VOCAL'"
+                  (click)="commencerEdition(msg)"
+                  aria-label="Modifier"
+                >
+                  ✎
+                </button>
+                <button
+                  type="button"
+                  class="btn-icone"
+                  (click)="supprimerMessage(msg)"
+                  aria-label="Supprimer"
+                >
+                  🗑
+                </button>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulaire d'envoi (masqué pendant un enregistrement pour cette conversation) -->
+      <form
+        class="message-form"
+        (ngSubmit)="envoyerMessage()"
+        *ngIf="!enregistrementActif || cibleEnregistrement !== 'conversation'"
+      >
+        <input
+          type="text"
+          class="message-form__input"
+          placeholder="Écrire un message..."
+          [(ngModel)]="nouveauMessage"
+          name="nouveauMessage"
+          [disabled]="envoiEnCours || envoiVocalEnCours"
+          autocomplete="off"
+        />
+
+        <button
+          type="button"
+          class="message-form__micro"
+          (click)="demarrerEnregistrement('conversation')"
+          [disabled]="envoiEnCours || envoiVocalEnCours"
+          aria-label="Enregistrer un message vocal"
+        >
+          🎤
+        </button>
+
+        <button
+          type="submit"
+          class="message-form__envoyer message-form__envoyer--rond"
+          [disabled]="envoiEnCours || !nouveauMessage.trim()"
+        >
+          ➤
+        </button>
+      </form>
+
+      <p
+        class="message-form__hint"
+        *ngIf="!enregistrementActif || cibleEnregistrement !== 'conversation'"
+      >
+        Appuyez sur le micro pour envoyer un message vocal.
+      </p>
+
+      <!-- Barre d'enregistrement en cours -->
+      <div
+        class="message-form message-form--enregistrement"
+        *ngIf="enregistrementActif && cibleEnregistrement === 'conversation'"
+      >
+        <span class="enregistrement__point">●</span>
+        <span class="enregistrement__label">Enregistrement…</span>
+        <span class="enregistrement__duree">{{ formatDuree(dureeEnregistrement) }}</span>
+
+        <div class="enregistrement__waveform">
+          <span
+            class="enregistrement__bar"
+            *ngFor="
+              let i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+            "
+          ></span>
+        </div>
+
+        <button type="button" class="enregistrement__annuler" (click)="annulerEnregistrement()">
+          Annuler
+        </button>
+        <button
+          type="button"
+          class="enregistrement__envoyer"
+          (click)="arreterEtEnvoyer()"
+          [disabled]="envoiVocalEnCours"
+        >
+          ■
+        </button>
+      </div>
+    </ng-container>
+  </section>
+
+  <!-- ══════════════ DROITE — GROUPES ══════════════ -->
+  <section
+    class="conv-panel"
+    *ngIf="ongletActif === 'groupes'"
+    [class.conv-panel--visible]="groupeActif"
+  >
+    <!-- Liste des groupes -->
+    <div class="conv-list-vide" *ngIf="!groupeActif">
+      <header class="conv-list__header">
+        <h1 class="conv-list__title">Vos groupes de trajet</h1>
+      </header>
+
+      <div class="state-block" *ngIf="loadingGroupes">
+        <div class="spinner"></div>
+        <p>Chargement des groupes…</p>
+      </div>
+
+      <div class="state-block state-block--error" *ngIf="!loadingGroupes && errorGroupes">
+        <p>Impossible de charger vos groupes.</p>
+      </div>
+
+      <div class="state-block" *ngIf="!loadingGroupes && !errorGroupes && groupes.length === 0">
+        <p>Vous ne faites partie d'aucun groupe pour le moment.</p>
+        <p class="state-block__hint">Un groupe est créé automatiquement à chaque trajet.</p>
+      </div>
+
+      <ul class="conv-list__items" *ngIf="!loadingGroupes && groupes.length > 0">
+        <li class="conv-item" *ngFor="let groupe of groupes" (click)="ouvrirGroupe(groupe)">
+          <div class="conv-item__avatar">🚗</div>
+          <div class="conv-item__body">
+            <div class="conv-item__top">
+              <span class="conv-item__nom">{{ groupe.nom }}</span>
+            </div>
+            <div class="conv-item__bottom">
+              <span class="conv-item__apercu">{{ groupe.membres.length }} membre(s)</span>
+              <span
+                class="conv-item__badge conv-item__badge--admin"
+                *ngIf="estAdminDuGroupe(groupe)"
+                >Admin</span
+              >
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Groupe actif : header + sous-onglets Chat / Membres -->
+    <ng-container *ngIf="groupeActif">
+      <header class="conv-panel__header">
+        <button class="btn-retour" type="button" (click)="fermerGroupe()" aria-label="Retour">
+          ←
+        </button>
+        <div class="conv-panel__avatar">🚗</div>
+        <span class="conv-panel__nom">{{ groupeActif.nom }}</span>
+      </header>
+
+      <div class="onglets-nav onglets-nav--sous">
+        <button
+          type="button"
+          class="onglet-btn"
+          [class.onglet-btn--actif]="vueGroupe === 'chat'"
+          (click)="changerVueGroupe('chat')"
+        >
+          Discussion
+        </button>
+        <button
+          type="button"
+          class="onglet-btn"
+          [class.onglet-btn--actif]="vueGroupe === 'membres'"
+          (click)="changerVueGroupe('membres')"
+        >
+          Membres ({{ groupeActif.membres.length }})
+        </button>
+      </div>
+
+      <!-- Vue Chat -->
+      <ng-container *ngIf="vueGroupe === 'chat'">
+        <div class="messages">
+          <div class="state-block" *ngIf="loadingMessagesGroupe">
+            <div class="spinner"></div>
+            <p>Chargement des messages…</p>
+          </div>
+          <div class="state-block" *ngIf="!loadingMessagesGroupe && messagesGroupe.length === 0">
+            <p>Aucun message. Lancez la discussion 👋</p>
+          </div>
+          <div
+            class="message"
+            *ngFor="let msg of messagesGroupe; trackBy: trackByMessageGroupeId"
+            [class.message--moi]="estAuteurGroupe(msg)"
+            [class.message--autre]="!estAuteurGroupe(msg)"
+          >
+            <div class="message__bulle">
+              <span class="message__auteur" *ngIf="!estAuteurGroupe(msg)">
+                {{ msg.auteurPrenom }} {{ msg.auteurNom }}
+              </span>
+
+              <!-- Message texte -->
+              <p class="message__texte" *ngIf="msg.typeMessage !== 'VOCAL'">{{ msg.contenu }}</p>
+
+              <!-- Message vocal — lecteur custom -->
+              <div class="message__audio" *ngIf="msg.typeMessage === 'VOCAL'">
+                <button
+                  type="button"
+                  class="audio-play"
+                  (click)="toggleLecture(msg, audioElGroupe)"
+                >
+                  <span *ngIf="!estEnLecture(msg)">▶</span>
+                  <span *ngIf="estEnLecture(msg)">❚❚</span>
+                </button>
+
+                <div class="audio-waveform">
+                  <span
+                    class="audio-waveform__bar"
+                    *ngFor="let hauteur of barresWaveform(msg.id)"
+                    [style.height.%]="hauteur"
+                  ></span>
+                </div>
+
+                <span class="audio-duree">
+                  <span class="audio-duree__icon">🎤</span>{{ formatDuree(msg.dureeAudio || 0) }}
+                </span>
+
+                <audio
+                  #audioElGroupe
+                  [src]="audioUrl(msg.audioUrl)"
+                  (ended)="onAudioEnded(msg.id)"
+                  preload="metadata"
+                  style="display: none"
+                ></audio>
+              </div>
+
+              <span class="message__heure">{{ tempsRelatif(msg.dateEnvoi) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <form
+          class="message-form"
+          (ngSubmit)="envoyerMessageGroupe()"
+          *ngIf="!enregistrementActif || cibleEnregistrement !== 'groupe'"
+        >
+          <input
+            type="text"
+            class="message-form__input"
+            placeholder="Écrire au groupe..."
+            [(ngModel)]="nouveauMessageGroupe"
+            name="nouveauMessageGroupe"
+            [disabled]="envoiGroupeEnCours || envoiVocalEnCours"
+            autocomplete="off"
+          />
+
+          <button
+            type="button"
+            class="message-form__micro"
+            (click)="demarrerEnregistrement('groupe')"
+            [disabled]="envoiGroupeEnCours || envoiVocalEnCours"
+            aria-label="Enregistrer un message vocal"
+          >
+            🎤
+          </button>
+
+          <button
+            type="submit"
+            class="message-form__envoyer message-form__envoyer--rond"
+            [disabled]="envoiGroupeEnCours || !nouveauMessageGroupe.trim()"
+          >
+            ➤
+          </button>
+        </form>
+
+        <p
+          class="message-form__hint"
+          *ngIf="!enregistrementActif || cibleEnregistrement !== 'groupe'"
+        >
+          Appuyez sur le micro pour envoyer un message vocal.
+        </p>
+
+        <div
+          class="message-form message-form--enregistrement"
+          *ngIf="enregistrementActif && cibleEnregistrement === 'groupe'"
+        >
+          <span class="enregistrement__point">●</span>
+          <span class="enregistrement__label">Enregistrement…</span>
+          <span class="enregistrement__duree">{{ formatDuree(dureeEnregistrement) }}</span>
+
+          <div class="enregistrement__waveform">
+            <span
+              class="enregistrement__bar"
+              *ngFor="
+                let i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+              "
+            ></span>
+          </div>
+
+          <button type="button" class="enregistrement__annuler" (click)="annulerEnregistrement()">
+            Annuler
+          </button>
+          <button
+            type="button"
+            class="enregistrement__envoyer"
+            (click)="arreterEtEnvoyer()"
+            [disabled]="envoiVocalEnCours"
+          >
+            ■
+          </button>
+        </div>
+      </ng-container>
+
+      <!-- Vue Membres -->
+      <ng-container *ngIf="vueGroupe === 'membres'">
+        <div class="messages">
+          <p class="state-block__hint" style="text-align: center; margin: 12px 0">
+            Admin : {{ groupeActif.adminNom }} {{ groupeActif.adminPrenom }}
+          </p>
+
+          <div class="state-block" *ngIf="groupeActif.membres.length === 0">
+            <p>Aucun membre dans ce groupe pour le moment.</p>
+          </div>
+
+          <div class="ami-item" *ngFor="let membre of groupeActif.membres">
+            <div class="ami-item__avatar">
+              <img
+                *ngIf="membre.photoUrl"
+                [src]="photoUrl(membre.photoUrl)"
+                [alt]="membre.prenom + ' ' + membre.nom"
+                (error)="onImageError(membre)"
+              />
+              <span *ngIf="!membre.photoUrl">{{ initiales(membre.nom, membre.prenom) }}</span>
+            </div>
+            <span class="ami-item__nom">{{ membre.prenom }} {{ membre.nom }}</span>
+
+            <button
+              *ngIf="estAdminDuGroupe(groupeActif) && membre.id !== groupeActif.adminId"
+              type="button"
+              class="btn-icone"
+              (click)="retirerMembre(membre)"
+              aria-label="Retirer du groupe"
+            >
+              🗑
+            </button>
+          </div>
+        </div>
+      </ng-container>
+    </ng-container>
+  </section>
+</div>

@@ -1,0 +1,79 @@
+<div class="cookies-page">
+  <div class="cookies-card header-card">
+    <div class="header-content">
+      <span class="eyebrow">CONFIDENTIALITÉ</span>
+      <h1>Politique <span class="highlight">de cookies</span></h1>
+      <p class="subtitle">
+        Dernière mise à jour : août 2026. Vous gardez le contrôle : activez ou désactivez chaque
+        catégorie ci-dessous.
+      </p>
+    </div>
+    <button class="btn-retour" (click)="retour()"><span class="arrow">←</span> Retour</button>
+  </div>
+
+  <div class="cookies-card info-card">
+    <div class="icon-circle">🍪</div>
+    <div>
+      <h3>Qu'est-ce qu'un cookie ?</h3>
+      <p>
+        Un cookie est un petit fichier déposé sur votre appareil lorsque vous visitez Covoiturage
+        TN. Il nous permet de vous reconnaître, de garder votre session ouverte entre deux
+        réservations et d'améliorer la recherche de trajets. Nous ne vendons jamais vos données
+        personnelles.
+      </p>
+    </div>
+  </div>
+
+  <div class="cookies-card pref-card">
+    <div class="icon-circle">🛡️</div>
+    <div class="pref-content">
+      <h3>Cookies essentiels</h3>
+      <p>
+        Nécessaires à la connexion, à la sécurité et à la gestion de vos réservations. Ils ne
+        peuvent pas être désactivés.
+      </p>
+    </div>
+    <label class="switch disabled">
+      <input type="checkbox" [checked]="true" disabled />
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="cookies-card pref-card">
+    <div class="icon-circle">📊</div>
+    <div class="pref-content">
+      <h3>Mesure d'audience</h3>
+      <p>
+        Nous aident à comprendre quelles pages et quels trajets sont les plus consultés, de façon
+        agrégée et anonyme.
+      </p>
+    </div>
+    <label class="switch">
+      <input type="checkbox" [checked]="prefs.analytics" (change)="toggleAnalytics()" />
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="cookies-card pref-card">
+    <div class="icon-circle">📣</div>
+    <div class="pref-content">
+      <h3>Marketing</h3>
+      <p>
+        Permettent de vous proposer des offres de trajets pertinentes sur nos partenaires
+        publicitaires.
+      </p>
+    </div>
+    <label class="switch">
+      <input type="checkbox" [checked]="prefs.marketing" (change)="toggleMarketing()" />
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="cookies-card footer-card">
+    <p>Vos préférences sont conservées 6 mois et modifiables à tout moment.</p>
+    <div class="footer-actions">
+      <button class="btn-refuser" (click)="toutRefuser()">Tout refuser</button>
+      <button class="btn-accepter" (click)="toutAccepter()">Tout accepter</button>
+    </div>
+  </div>
+</div>

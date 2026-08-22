@@ -1,0 +1,152 @@
+<div class="donnees-page">
+  <div class="card header-card">
+    <div>
+      <span class="eyebrow">CONFIDENTIALITÉ</span>
+      <h1>Vos données, <span class="highlight">vos règles</span></h1>
+      <p class="subtitle">
+        Dernière mise à jour : août 2026. Voici précisément ce que nous collectons, pourquoi, et
+        comment reprendre la main à tout moment.
+      </p>
+    </div>
+    <button class="btn-retour" (click)="retour()"><span>←</span> Retour</button>
+  </div>
+
+  <div class="highlights-grid">
+    <div class="card highlight-card">
+      <div class="icon-circle">🔒</div>
+      <h3>Chiffrement</h3>
+      <p>Connexions et sauvegardes chiffrées</p>
+    </div>
+    <div class="card highlight-card">
+      <div class="icon-circle">🛡️</div>
+      <h3>Aucune revente</h3>
+      <p>Vos données ne sont pas vendues</p>
+    </div>
+    <div class="card highlight-card">
+      <div class="icon-circle">⏱️</div>
+      <h3>Durées limitées</h3>
+      <p>Conservation strictement nécessaire</p>
+    </div>
+  </div>
+
+  <div class="card section-card">
+    <h2>Données collectées et conservation</h2>
+    <p class="section-desc">
+      Chaque donnée a une finalité précise : sécuriser les trajets, gérer vos réservations et
+      respecter nos obligations légales.
+    </p>
+
+    <div class="data-grid">
+      <div class="data-item">
+        <div class="icon-circle">👤</div>
+        <div>
+          <h4>Identité et compte</h4>
+          <p>
+            Nom, prénom, email, téléphone et photo de profil pour vous identifier auprès des autres
+            membres.
+          </p>
+          <span class="badge">⏱ Durée du compte</span>
+        </div>
+      </div>
+      <div class="data-item">
+        <div class="icon-circle">📍</div>
+        <div>
+          <h4>Trajets et réservations</h4>
+          <p>
+            Villes de départ et d'arrivée, dates, nombre de places et historique de vos
+            réservations.
+          </p>
+          <span class="badge">⏱ 36 mois</span>
+        </div>
+      </div>
+      <div class="data-item">
+        <div class="icon-circle">🗄️</div>
+        <div>
+          <h4>Paiement et participation aux frais</h4>
+          <p>
+            Montants partagés entre membres. Les données bancaires complètes ne sont jamais stockées
+            chez nous.
+          </p>
+          <span class="badge">⏱ 10 ans (obligation comptable)</span>
+        </div>
+      </div>
+      <div class="data-item">
+        <div class="icon-circle">🔔</div>
+        <div>
+          <h4>Communication et avis</h4>
+          <p>Messages liés à un trajet, notes et avis publiés après un voyage effectué.</p>
+          <span class="badge">⏱ 24 mois</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rights-grid">
+    <div class="card right-card">
+      <div class="icon-circle">👁️</div>
+      <h3>Droit d'accès</h3>
+      <p>Consultez à tout moment l'ensemble des informations associées à votre compte.</p>
+      <button class="btn-outline" (click)="voirMesDonnees()" [disabled]="chargementDonnees">
+        {{ chargementDonnees ? 'Chargement...' : 'Voir mes données' }}
+      </button>
+    </div>
+    <div class="card right-card">
+      <div class="icon-circle">⬇️</div>
+      <h3>Droit à la portabilité</h3>
+      <p>Exportez vos réservations et votre profil dans un fichier lisible et réutilisable.</p>
+      <button class="btn-outline" (click)="exporterJson()" [disabled]="chargementExport">
+        {{ chargementExport ? 'Export...' : 'Exporter (JSON)' }}
+      </button>
+    </div>
+    <div class="card right-card">
+      <div class="icon-circle">🗑️</div>
+      <h3>Droit à l'effacement</h3>
+      <p>
+        Supprimez votre compte et vos données, hors informations à conservation légale obligatoire.
+      </p>
+      <button class="btn-danger" (click)="supprimerCompte()" [disabled]="chargementSuppression">
+        {{ chargementSuppression ? 'Suppression...' : 'Supprimer mon compte' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="card section-card">
+    <h2>Questions fréquentes</h2>
+    <div class="faq-list">
+      <div class="faq-item" *ngFor="let item of faq; let i = index">
+        <div class="faq-question" (click)="toggleFaq(i)" [class.open]="faqOuverte === i">
+          <span>{{ item.question }}</span>
+          <span class="chevron">{{ faqOuverte === i ? '▲' : '▼' }}</span>
+        </div>
+        <div class="faq-reponse" *ngIf="faqOuverte === i">
+          <p>{{ item.reponse }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card footer-card">
+    <div class="footer-left">
+      <div class="icon-circle">✉️</div>
+      <div>
+        <h4>Une question sur vos données ?</h4>
+        <p>Notre délégué à la protection des données répond sous 30 jours.</p>
+      </div>
+    </div>
+    <div class="footer-actions">
+      <button class="btn-outline" (click)="gererCookies()">Gérer les cookies</button>
+      <button class="btn-accepter" (click)="contacter()">Nous contacter</button>
+    </div>
+  </div>
+
+  <!-- Modal "Voir mes données" -->
+  <div class="modal-overlay" *ngIf="afficherModalDonnees" (click)="fermerModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Mes données</h3>
+        <button class="btn-close" (click)="fermerModal()">✕</button>
+      </div>
+      <pre class="modal-body">{{ donneesUtilisateur | json }}</pre>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,96 @@
+<!-- ================= SIDEBAR ================= -->
+<div class="overlay" [class.open]="sidebarOpen" (click)="close()"></div>
+
+<div class="sidebar" [class.open]="sidebarOpen">
+  <button class="btn-close sidebar-close" (click)="close()"></button>
+
+  <!-- Profil visible uniquement si connecté -->
+  <div class="profile d-flex align-items-center gap-3 p-3" *ngIf="estConnecte">
+    <img
+      [src]="getPhotoUrl(utilisateur?.photoUrl)"
+      alt="Photo de profil"
+      class="rounded-circle"
+      style="width: 56px; height: 56px; object-fit: cover"
+      (error)="onImageError($event)"
+    />
+    <div *ngIf="utilisateur">
+      <h6 class="mb-0 fw-bold">{{ utilisateur.nom }} {{ utilisateur.prenom }}</h6>
+      <p class="mb-0 small">{{ utilisateur.email }}</p>
+    </div>
+  </div>
+
+  <!-- message visiteur non connecté -->
+  <div class="profile p-3" *ngIf="!estConnecte">
+    <h6 class="mb-1 fw-bold">Bienvenue 👋</h6>
+    <p class="mb-2 small">Connectez-vous pour accéder à toutes les fonctionnalités.</p>
+    <button class="btn btn-sm btn-outline-light" (click)="goToLogin()">Se connecter</button>
+  </div>
+
+  <!-- Toujours visible, connecté ou non -->
+  <div class="section px-3 py-2">
+    <h6 class="text-uppercase small fw-bold mt-2 mb-2">Main navigation</h6>
+    <a class="sidebar-link" role="button" (click)="goToHome()">
+      <img src="/home.png" class="sidebar-icon" alt="" /> Home
+    </a>
+    <a class="sidebar-link" role="button" (click)="goToDiscover()">
+      <img src="/recherche.png" class="sidebar-icon" alt="" /> Discover Travelers
+    </a>
+    <a class="sidebar-link" role="button" (click)="goToCarte()">
+      <img src="/map.png" class="sidebar-icon" alt="" /> Interactive Map
+    </a>
+    <a class="sidebar-link" role="button" (click)="goToAssistant()" *ngIf="estConnecte">
+      <img src="/assustant.png" class="sidebar-icon" alt="" /> Assistant IA
+    </a>
+  </div>
+
+  <!-- Visible UNIQUEMENT si connecté -->
+  <ng-container *ngIf="estConnecte">
+    <div class="section px-3 py-2">
+      <h6 class="text-uppercase small fw-bold mt-2 mb-2">Social</h6>
+      <a class="sidebar-link" role="button" (click)="goToFrends()">
+        <img src="/frend.png" class="sidebar-icon" alt="" /> Friends
+      </a>
+      <a class="sidebar-link" role="button" (click)="goToMessanger()">
+        <img src="/message.png" class="sidebar-icon" alt="" /> Messages
+      </a>
+      <a class="sidebar-link" role="button" (click)="goToNotifications()">
+        <img src="/notificaion.png" class="sidebar-icon" alt="" /> Notifications
+      </a>
+    </div>
+
+    <div class="section px-3 py-2">
+      <h6 class="text-uppercase small fw-bold mt-2 mb-2">Account</h6>
+      <a class="sidebar-link" role="button" (click)="goToProfile()">
+        <img src="/acount.png" class="sidebar-icon" alt="" /> My Profile
+      </a>
+      <a class="sidebar-link" role="button" (click)="goToTrips()">
+        <img src="/trajet.png" class="sidebar-icon" alt="" /> My Trips
+      </a>
+      <a class="sidebar-link" role="button" (click)="goToReservations()">
+        <img src="/booking.png" class="sidebar-icon" alt="" /> Mes réservations
+      </a>
+      <a class="sidebar-link" role="button" (click)="goToPanier()">
+        <img src="/panier.png" class="sidebar-icon" alt="" /> Panier
+      </a>
+    </div>
+
+    <div class="px-3 py-2" *ngIf="role === 'ADMIN' || role === 'SUPER_ADMIN'">
+      <h6
+        class="text-uppercase small fw-bold mt-2 mb-2"
+        style="color: #ff4d4d; letter-spacing: 1px"
+      >
+        Administration
+      </h6>
+      <a class="sidebar-link" role="button" (click)="goToAdmin()">🛠️ Admin Dashboard</a>
+    </div>
+
+    <div class="p-3 mt-auto">
+      <button class="btn btn-outline-danger w-100" (click)="logout()">Logout</button>
+    </div>
+  </ng-container>
+
+  <!-- Bouton login visible en bas si NON connecté -->
+  <div class="p-3 mt-auto" *ngIf="!estConnecte">
+    <button class="btn btn-primary w-100" (click)="goToLogin()">Se connecter</button>
+  </div>
+</div>

@@ -1,0 +1,194 @@
+:host {
+    display: block;
+    --bg: #0a0e1a;
+    --panel: #111827;
+    --panel-2: #151d30;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #e5e9f0;
+    --text-dim: #8b93a7;
+    --accent: #2dd6b8;
+    --accent-strong: #1fb89e;
+  }
+  
+  .carte-container {
+    background: var(--bg);
+    color: var(--text);
+    padding: 32px;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  
+  .carte-header h1 {
+    font-size: 30px;
+    font-weight: 800;
+    margin: 0 0 8px;
+  }
+  .carte-header .accent {
+    color: var(--accent);
+  }
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 14px;
+    margin: 0 0 24px;
+  }
+  
+  .alert-erreur {
+    background: rgba(239, 84, 97, 0.12);
+    border: 1px solid rgba(239, 84, 97, 0.3);
+    color: #ef5461;
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+  
+  .loading-box {
+    text-align: center;
+    padding: 60px 0;
+    color: var(--text-dim);
+  }
+  .spinner {
+    width: 32px;
+    height: 32px;
+    margin: 0 auto 12px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  
+  .carte-content {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  
+  /* ── Panneau carte ── */
+  .map-panel {
+    position: relative;
+    height: 340px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,0.10) 1px, transparent 0) 0 0 / 22px 22px,
+      linear-gradient(160deg, #0d1a24 0%, #123d38 100%);
+  }
+  
+  .map-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dim);
+    font-size: 14px;
+    padding: 0 20px;
+    text-align: center;
+  }
+  
+  .pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(10, 20, 25, 0.55);
+    backdrop-filter: blur(2px);
+    border: 1px solid rgba(45, 214, 184, 0.35);
+    border-radius: 999px;
+    padding: 5px 12px 5px 8px;
+    white-space: nowrap;
+    transition: background 0.15s ease, transform 0.15s ease;
+    cursor: default;
+  }
+  .pin:hover {
+    background: rgba(45, 214, 184, 0.18);
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  .pin-icon {
+    color: var(--accent);
+    font-size: 13px;
+  }
+  .pin-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  
+  /* ── Panneau liste des trajets ── */
+  .routes-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .route-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .route-row:hover {
+    background: var(--panel-2);
+    transform: translateX(2px);
+  }
+  
+  .route-path {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .route-prix {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  
+  .routes-empty {
+    color: var(--text-dim);
+    font-size: 14px;
+    text-align: center;
+    padding: 24px 0;
+  }
+  
+  @media (max-width: 900px) {
+    .carte-content {
+      grid-template-columns: 1fr;
+    }
+    .map-panel {
+      height: 260px;
+    }
+  }
+  .map-leaflet { height: 400px; width: 100%; border-radius: 12px; overflow: hidden; }
+.hidden { display: none; }
+.map-panel { position: relative; }
+.map-leaflet { height: 400px; width: 100%; border-radius: 12px; overflow: hidden; }
+
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(10, 15, 20, 0.75);
+  border-radius: 12px;
+  z-index: 500; /* au-dessus des tuiles Leaflet */
+}
+.route-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.route-horaire {
+  font-size: 13px;
+  color: #9fb0c0;
+  white-space: nowrap;
+}

@@ -1,0 +1,23 @@
+<div class="kart3d-overlay" (click)="close()"></div>
+
+<div class="kart3d-modal">
+  <div class="kart3d-header">
+    <span class="kart3d-title">{{ title || 'Aperçu 3D' }}</span>
+    <button class="kart3d-close" (click)="close()">✕</button>
+  </div>
+
+  <div class="kart3d-stage">
+    <div #canvasHost class="kart3d-canvas-host"></div>
+
+    <div class="kart3d-loading" *ngIf="loading">Chargement de la scène 3D…</div>
+
+    <div class="kart3d-angle" *ngIf="!loading">{{ angleLabel }}</div>
+
+    <div class="kart3d-hint" [class.hidden]="hintVisible === false || loading">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 12h8M8 12l3-3M8 12l3 3M16 12l-3-3M16 12l-3 3" />
+      </svg>
+      Glisse pour faire pivoter le kart
+    </div>
+  </div>
+</div>

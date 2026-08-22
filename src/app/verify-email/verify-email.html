@@ -1,0 +1,28 @@
+<div class="verify-page">
+  <video #bgVideo class="bg-video" autoplay muted loop playsinline>
+    <source src="/3.mp4" type="video/mp4" />
+  </video>
+
+  <div class="verify-card">
+    <div *ngIf="loading" class="state loading-state">
+      <div class="spinner"></div>
+      <p>⏳ Vérification en cours...</p>
+    </div>
+
+    <div *ngIf="success" class="state success-state">
+      <div class="icon">✅</div>
+      <h2>Email vérifié !</h2>
+      <p>{{ message }}</p>
+    </div>
+
+    <div *ngIf="error" class="state error-state">
+      <div class="icon">❌</div>
+      <h2>Oups...</h2>
+      <p>{{ message }}</p>
+    </div>
+
+    <button *ngIf="success" (click)="allerVersAttente()">Compléter la vérification</button>
+
+    <button *ngIf="error" (click)="router.navigate(['/login'])">aller a la connection</button>
+  </div>
+</div>

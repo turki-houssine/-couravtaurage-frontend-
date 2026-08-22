@@ -1,0 +1,41 @@
+<div class="carte-container">
+  <div class="carte-header">
+    <h1>Carte <span class="accent">interactive</span></h1>
+    <p class="subtitle">Aperçu des départs actifs.</p>
+  </div>
+
+  <div *ngIf="erreur" class="alert-erreur">{{ erreur }}</div>
+
+  <div class="carte-content">
+    <!-- 👇 le conteneur carte reste toujours monté, jamais caché par *ngIf -->
+    <div class="map-panel">
+      <div #mapContainer class="map-leaflet"></div>
+
+      <div class="loading-overlay" *ngIf="chargement">
+        <div class="spinner"></div>
+        <p>Chargement des trajets...</p>
+      </div>
+
+      <div class="map-empty" *ngIf="aucunPin">
+        Aucun trajet actif avec coordonnées à afficher pour le moment.
+      </div>
+    </div>
+
+    <!-- Liste des trajets -->
+    <div class="routes-panel">
+      <div class="route-row" *ngFor="let ligne of lignesTrajets">
+        <span class="route-path">{{ ligne.villeDepart }} → {{ ligne.villeArrivee }}</span>
+
+        <span class="route-horaire">
+          🕐 {{ formatHeure(ligne.dateDepart) }} · {{ formatDate(ligne.dateDepart) }}
+        </span>
+
+        <span class="route-prix" *ngIf="ligne.prix != null">{{ ligne.prix }} DT</span>
+      </div>
+
+      <div class="routes-empty" *ngIf="!chargement && lignesTrajets.length === 0">
+        Aucun trajet non terminé pour l'instant.
+      </div>
+    </div>
+  </div>
+</div>
