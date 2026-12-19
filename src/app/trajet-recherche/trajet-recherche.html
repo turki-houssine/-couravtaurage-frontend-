@@ -76,6 +76,16 @@
       </button>
     </div>
 
+    <div class="small mb-2" style="color:#2dd4bf" *ngIf="alerteMessage">{{ alerteMessage }}</div>
+
+    <div class="d-flex flex-wrap gap-2 mb-3 align-items-center" *ngIf="alertes.length">
+      <span class="small text-secondary">🔔 Mes alertes :</span>
+      <span class="alerte-chip" *ngFor="let a of alertes">
+        {{ a.villeDepart }} → {{ a.villeArrivee }}<ng-container *ngIf="a.date"> · {{ a.date | date: 'dd/MM' }}</ng-container>
+        <button type="button" (click)="supprimerAlerte(a.id)" aria-label="Supprimer l'alerte">✕</button>
+      </span>
+    </div>
+
     <div class="alert alert-danger py-2 px-3 small" *ngIf="erreurRechercheIA">
       ⚠️ {{ erreurRechercheIA }}
     </div>
@@ -140,6 +150,17 @@
         <p class="text-secondary">
           Désolé, aucun conducteur ne propose de voyage pour ces destinations actuellement.
         </p>
+        <!-- 🔔 Alerte : être prévenu quand ce trajet sera publié -->
+        <div class="alerte-box mt-3 mx-auto" *ngIf="connecte && rechercheDepart.trim() && rechercheArrivee.trim()">
+          <div class="text-white fw-semibold mb-2">🔔 Me prévenir quand un trajet {{ rechercheDepart }} → {{ rechercheArrivee }} est publié</div>
+          <div class="d-flex gap-2 justify-content-center flex-wrap">
+            <input type="date" class="form-control form-control-sm alerte-date" [(ngModel)]="alerteDate" title="Facultatif : un jour précis" />
+            <button class="btn btn-sm fw-semibold" style="background:#2dd4bf;color:#04211d" (click)="creerAlerte()" [disabled]="alerteEnCours">
+              {{ alerteEnCours ? 'Création…' : 'Créer l\'alerte' }}
+            </button>
+          </div>
+          <small class="text-secondary d-block mt-1">Laissez la date vide pour n'importe quel jour.</small>
+        </div>
       </div>
 
       <div class="row g-3" *ngIf="trajetsFiltres.length > 0">
@@ -180,9 +201,18 @@
                 {{ t.conducteurNom?.charAt(0) }}
               </span>
               <span class="text-truncate">{{ t.conducteurNom }}</span>
-              <span class="ms-auto text-warning" *ngIf="t.conducteurNote"
-                >★ {{ t.conducteurNote }}</span
+              <span class="ms-auto text-warning" *ngIf="t.conducteurNote || t.noteMoyenneConducteur"
+                >★ {{ t.conducteurNote || (t.noteMoyenneConducteur | number : '1.1-1') }}</span
               >
+            </div>
+
+            <!-- 🤝 Badges de confiance -->
+            <div class="d-flex flex-wrap gap-1" *ngIf="t.femmesUniquement || t.serieId || t.badgesConducteur?.length">
+              <span class="badge-confiance badge-femmes" *ngIf="t.femmesUniquement">👩 Femmes uniquement</span>
+              <span class="badge-confiance" *ngFor="let b of t.badgesConducteur" [title]="libelleBadge(b).aide">
+                {{ libelleBadge(b).texte }}
+              </span>
+              <span class="badge-confiance" *ngIf="t.serieId">🔁 Trajet régulier</span>
             </div>
 
             <div
@@ -217,4 +247,4 @@
       </div>
     </div>
   </div>
-</div>
+</div>

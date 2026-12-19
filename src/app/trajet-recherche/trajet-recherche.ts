@@ -2,7 +2,8 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 import { Service } from '../service/service';
 import { NavbarComponent } from '../navbar/navbar';
 import { Utilisateur } from '../utilisateur';
@@ -48,9 +49,87 @@ export class TrajetRecherche implements OnInit {
   private debounceRechercheLive: any = null;
   private readonly DELAI_DEBOUNCE_MS = 350;
 
-  constructor(private travelService: Service, private cdr: ChangeDetectorRef, private router: Router ) {}
+  // 🔔 Alertes de trajet
+  alertes: { id: number; villeDepart: string; villeArrivee: string; date: string }[] = [];
+  alerteDate = '';
+  alerteMessage = '';
+  alerteEnCours = false;
+
+  constructor(private travelService: Service, private cdr: ChangeDetectorRef, private router: Router, private http: HttpClient) {}
+
+  private entetesAlerte(): { headers: HttpHeaders } {
+    const token = localStorage.getItem('token');
+    return { headers: new HttpHeaders(token ? { Authorization: `Bearer ${token}` } : {}) };
+  }
+
+  // 🤝 Texte des badges de confiance renvoyés par le serveur
+  libelleBadge(code: string): { texte: string; aide: string } {
+    const badges: Record<string, { texte: string; aide: string }> = {
+      EMAIL_VERIFIE: { texte: '✓ E-mail vérifié', aide: "Adresse e-mail confirmée" },
+      TELEPHONE: { texte: '📞 Téléphone', aide: 'Numéro de téléphone renseigné' },
+      PHOTO: { texte: '🖼️ Photo', aide: 'Photo de profil ajoutée' },
+      CONDUCTEUR_FIABLE: { texte: '⭐ Conducteur fiable', aide: 'Au moins 3 avis et une note de 4,5 ou plus' },
+      EXPERIMENTE: { texte: '🚗 Expérimenté', aide: 'Au moins 10 trajets proposés' },
+    };
+    return badges[code] ?? { texte: code, aide: '' };
+  }
+
+  get connecte(): boolean {
+    return !!localStorage.getItem('token');
+  }
+
+  chargerAlertes(): void {
+    if (!this.connecte) return;
+    this.http.get<any[]>(`${environment.apiUrl}/api/alertes`, this.entetesAlerte()).subscribe({
+      next: (a) => {
+        this.alertes = a ?? [];
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
+  }
+
+  creerAlerte(): void {
+    const depart = this.rechercheDepart.trim();
+    const arrivee = this.rechercheArrivee.trim();
+    if (!depart || !arrivee) {
+      this.alerteMessage = "Écrivez d'abord le départ et l'arrivée.";
+      return;
+    }
+    this.alerteEnCours = true;
+    this.alerteMessage = '';
+    this.http
+      .post<any>(
+        `${environment.apiUrl}/api/alertes`,
+        { villeDepart: depart, villeArrivee: arrivee, date: this.alerteDate || null },
+        this.entetesAlerte()
+      )
+      .subscribe({
+        next: () => {
+          this.alerteEnCours = false;
+          this.alerteMessage = `✓ Vous serez prévenu dès qu'un trajet ${depart} → ${arrivee} est publié.`;
+          this.alerteDate = '';
+          this.chargerAlertes();
+        },
+        error: (err: HttpErrorResponse) => {
+          this.alerteEnCours = false;
+          this.alerteMessage = err.error?.message ?? "Impossible de créer l'alerte.";
+          this.cdr.detectChanges();
+        },
+      });
+  }
+
+  supprimerAlerte(id: number): void {
+    this.http.delete(`${environment.apiUrl}/api/alertes/${id}`, this.entetesAlerte()).subscribe({
+      next: () => {
+        this.alertes = this.alertes.filter((a) => a.id !== id);
+        this.cdr.detectChanges();
+      },
+    });
+  }
 
   ngOnInit(): void {
+    this.chargerAlertes();
     const email = localStorage.getItem('email');
     if (email) {
       this.travelService.user_dataill(email).subscribe({
@@ -260,4 +339,4 @@ export class TrajetRecherche implements OnInit {
   private estTrajetFutur(t: any): boolean {
     return t?.dateDepart && new Date(t.dateDepart).getTime() > Date.now();
   }
-}
+}

@@ -292,6 +292,23 @@
         >
       </div>
 
+      <!-- ⭐ Détail facultatif -->
+      <div class="criteres-avis">
+        <div class="critere" *ngFor="let c of criteresAvis">
+          <span class="critere-label">{{ c.label }}</span>
+          <span class="critere-etoiles">
+            <span
+              *ngFor="let e of [1, 2, 3, 4, 5]"
+              class="mini-etoile"
+              [class.pleine]="e <= notesCriteres[c.cle]"
+              (click)="definirNoteCritere(c.cle, e)"
+              >★</span
+            >
+          </span>
+        </div>
+        <small>Facultatif — aide les autres passagers à choisir.</small>
+      </div>
+
       <textarea
         class="commentaire-avis"
         rows="4"

@@ -2,7 +2,8 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 import { Service, Vehicule } from '../service/service';
 import { NavbarComponent } from '../navbar/navbar';
 import { Utilisateur } from '../utilisateur';
@@ -68,10 +69,57 @@ export class Myprofile implements OnInit {
     argent: '#c0c5cb',
   };
 
+  // 🌱 Économies et CO₂ évité
+  economies: {
+    trajetsPassager: number;
+    kmPassager: number;
+    economiePassagerDt: number;
+    trajetsConducteur: number;
+    passagersTransportes: number;
+    gainsConducteurDt: number;
+    co2EviteKg: number;
+  } | null = null;
+
+  // ⭐ Détail des avis reçus comme conducteur
+  criteres: { ponctualite: number | null; conduite: number | null; proprete: number | null; nombreAvis: number } | null = null;
+
   constructor(
     private travelService: Service,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private http: HttpClient
   ) {}
+
+  private chargerConfiance(utilisateurId: number): void {
+    const token = localStorage.getItem('token');
+    const options = { headers: new HttpHeaders(token ? { Authorization: `Bearer ${token}` } : {}) };
+    this.http.get<any>(`${environment.apiUrl}/api/stats/economies`, options).subscribe({
+      next: (e) => {
+        this.economies = e;
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
+    this.http.get<any>(`${environment.apiUrl}/api/avis/criteres/${utilisateurId}`, options).subscribe({
+      next: (c) => {
+        this.criteres = c && (c.ponctualite != null || c.conduite != null || c.proprete != null) ? c : null;
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
+  }
+
+  // Badges affichés sur le profil (mêmes règles que le serveur)
+  get badges(): string[] {
+    const u: any = this.utilisateur;
+    if (!u) return [];
+    const b: string[] = [];
+    if (u.estVerifie) b.push('✓ E-mail vérifié');
+    if (u.telephone) b.push('📞 Téléphone');
+    if (u.photoUrl) b.push('🖼️ Photo');
+    if ((u.nombreAvisConducteur ?? 0) >= 3 && (u.noteMoyenneConducteur ?? 0) >= 4.5) b.push('⭐ Conducteur fiable');
+    if ((u.nombreTrajets ?? 0) >= 10) b.push('🚗 Expérimenté');
+    return b;
+  }
 
   ngOnInit(): void {
     const email = localStorage.getItem('email');
@@ -97,6 +145,7 @@ export class Myprofile implements OnInit {
         this.utilisateur = userData;
         if (userData.id) {
           this.chargerVehicules(userData.id);
+          this.chargerConfiance(userData.id);
         }
       }
       this.loading = false;
@@ -463,4 +512,4 @@ export class Myprofile implements OnInit {
       'z-index': `${10 - Math.abs(offset)}`
     };
   }
-}
+}

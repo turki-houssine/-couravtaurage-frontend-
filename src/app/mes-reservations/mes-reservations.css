@@ -549,3 +549,38 @@
 .btn-suivre:hover {
   filter: brightness(1.08);
 }
+
+/* ⭐ Avis détaillé */
+.criteres-avis {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 12px;
+}
+
+.critere {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+}
+
+.critere-label {
+  color: #cbd5e1;
+}
+
+.mini-etoile {
+  font-size: 1.2rem;
+  color: #475569;
+  cursor: pointer;
+  padding: 0 1px;
+}
+
+.mini-etoile.pleine {
+  color: #fbbf24;
+}
+
+.criteres-avis small {
+  color: #94a3b8;
+  font-size: 0.75rem;
+}

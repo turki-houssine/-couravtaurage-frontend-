@@ -261,7 +261,7 @@ export class Service {
   }
 
   // ── MESSAGERIE ──
-  envoyerMessage(dto: { expediteurId: number; destinataireId: number; contenu: string; }): Observable<MessageDto> {
+  envoyerMessage(dto: { expediteurId: number; destinataireId: number; contenu: string; reponseAId?: number | null }): Observable<MessageDto> {
     return this.http.post<MessageDto>(`${this.apiUrl}/api/messages`, dto, this.getAuthHeaders());
   }
 
@@ -274,6 +274,19 @@ export class Service {
       ...this.getAuthHeaders(),
       params,
     });
+  }
+
+  // Réaction 👍 ❤️ 😂… (même emoji une 2e fois = retirer)
+  reagirMessage(messageId: number, emoji: string): Observable<{ emoji: string; utilisateurId: number }[]> {
+    const params = new HttpParams().set('emoji', emoji);
+    return this.http.post<{ emoji: string; utilisateurId: number }[]>(
+      `${this.apiUrl}/api/messages/${messageId}/reaction`, {}, { ...this.getAuthHeaders(), params });
+  }
+
+  // « En train d'écrire… »
+  signalerEcriture(destinataireId: number): Observable<any> {
+    const params = new HttpParams().set('destinataireId', destinataireId);
+    return this.http.post(`${this.apiUrl}/api/messages/ecriture`, {}, { ...this.getAuthHeaders(), params });
   }
 
   // Marque comme lus les messages reçus de "autreId" (message arrivé en temps réel)
@@ -696,10 +709,10 @@ showCarteInteractive(): void {
   this.activeViewSubject.next('carte');
   this.closeSidebar();
 }
-modifierAvis(avisId: number, dto: { note: number; commentaire: string }): Observable<any> {
+modifierAvis(avisId: number, dto: { note: number; commentaire: string; notePonctualite?: number; noteConduite?: number; noteProprete?: number }): Observable<any> {
   return this.http.put<any>(`${this.apiUrl}/api/avis/${avisId}`, dto, this.getAuthHeaders());
 }
-creerAvis(dto: { auteurId: number; destinataireId: number; trajetId?: number; note: number; commentaire: string; }): Observable<any> {
+creerAvis(dto: { auteurId: number; destinataireId: number; trajetId?: number; note: number; commentaire: string; notePonctualite?: number; noteConduite?: number; noteProprete?: number }): Observable<any> {
   return this.http.post<any>(`${this.apiUrl}/api/avis`, dto, this.getAuthHeaders());
 }
 // 🆕 Vérifier l'email via le token reçu par lien (GET avec query param)

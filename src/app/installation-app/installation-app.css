@@ -1,0 +1,84 @@
+.bandeau-app {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1800;
+  width: min(640px, calc(100vw - 24px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 40px 12px 14px;
+  border-radius: 16px;
+  background: #101c31;
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  color: #f5f8fc;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  animation: bandeau-arrivee 0.3s ease-out;
+}
+
+.bandeau-app__icone {
+  font-size: 1.6rem;
+}
+
+.bandeau-app__texte {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.88rem;
+}
+
+.bandeau-app__texte span {
+  color: #94a3b8;
+}
+
+.bandeau-app__message {
+  color: #2dd4bf !important;
+}
+
+.bandeau-app__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bandeau-btn {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: #16233b;
+  color: #f5f8fc;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bandeau-btn--principal {
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+  color: #06251f;
+}
+
+.bandeau-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.bandeau-fermer {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  border: none;
+  background: none;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+@keyframes bandeau-arrivee {
+  from { opacity: 0; transform: translate(-50%, -10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}

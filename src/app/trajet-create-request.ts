@@ -16,5 +16,8 @@ export interface TrajetCreateRequest {
     description: string;
     conducteurId: number;
     vehiculeId: number;
+    femmesUniquement?: boolean;          // 👩 réservé aux femmes
+    repetitionJours?: number[];          // 🔁 1 = lundi … 7 = dimanche
+    repetitionSemaines?: number;
   }
- 
+ 

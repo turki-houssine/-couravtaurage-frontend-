@@ -92,6 +92,52 @@
           <span class="stat-label">Note moyenne</span>
         </div>
       </div>
+
+      <!-- 🤝 Badges de confiance -->
+      <div class="badges-profil" *ngIf="badges.length">
+        <span class="badge-profil" *ngFor="let b of badges">{{ b }}</span>
+      </div>
+    </div>
+
+    <!-- 🌱 Mes économies + ⭐ avis détaillés -->
+    <div class="confiance-grid" *ngIf="economies || criteres">
+      <div class="info-card" *ngIf="economies">
+        <h3>🌱 Mon impact</h3>
+        <div class="impact-chiffres">
+          <div class="impact">
+            <span class="impact-valeur">{{ economies.economiePassagerDt | number : '1.0-1' }} DT</span>
+            <span class="impact-label">économisés comme passager</span>
+          </div>
+          <div class="impact">
+            <span class="impact-valeur">{{ economies.gainsConducteurDt | number : '1.0-1' }} DT</span>
+            <span class="impact-label">reçus comme conducteur</span>
+          </div>
+          <div class="impact">
+            <span class="impact-valeur">{{ economies.co2EviteKg }} kg</span>
+            <span class="impact-label">de CO₂ évités</span>
+          </div>
+        </div>
+        <small class="impact-note">
+          {{ economies.trajetsPassager }} trajet(s) comme passager ({{ economies.kmPassager }} km),
+          {{ economies.passagersTransportes }} passager(s) transporté(s). Estimation : 0,20 DT et 0,12 kg de CO₂ par km.
+        </small>
+      </div>
+
+      <div class="info-card" *ngIf="criteres">
+        <h3>⭐ Ce que disent mes passagers</h3>
+        <div class="info-row" *ngIf="criteres.ponctualite != null">
+          <span class="info-label">⏰ Ponctualité</span>
+          <span class="info-value">{{ criteres.ponctualite | number : '1.1-1' }} / 5</span>
+        </div>
+        <div class="info-row" *ngIf="criteres.conduite != null">
+          <span class="info-label">🚗 Conduite</span>
+          <span class="info-value">{{ criteres.conduite | number : '1.1-1' }} / 5</span>
+        </div>
+        <div class="info-row" *ngIf="criteres.proprete != null">
+          <span class="info-label">✨ Propreté</span>
+          <span class="info-value">{{ criteres.proprete | number : '1.1-1' }} / 5</span>
+        </div>
+      </div>
     </div>
 
     <!-- 🆕 GRILLE INFOS + PRÉFÉRENCES -->
@@ -365,4 +411,4 @@
 <div class="lightbox-overlay" *ngIf="showVehiculePhotoLightbox" (click)="fermerPhotoVehiculeLightbox()">
   <button class="lightbox-close" (click)="fermerPhotoVehiculeLightbox()">✕</button>
   <img class="lightbox-image" [src]="vehiculePhotoSelectionnee" (click)="$event.stopPropagation()" alt="Photo du véhicule" />
-</div>
+</div>

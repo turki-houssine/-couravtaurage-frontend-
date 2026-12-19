@@ -1,0 +1,21 @@
+<div class="bandeau-app" *ngIf="visible">
+  <span class="bandeau-app__icone">🚗</span>
+  <div class="bandeau-app__texte">
+    <strong>Courvoiturage sur votre téléphone</strong>
+    <span *ngIf="!message">Installez l'app et recevez vos messages et réservations en direct.</span>
+    <span *ngIf="message" class="bandeau-app__message">{{ message }}</span>
+  </div>
+  <div class="bandeau-app__actions">
+    <button type="button" class="bandeau-btn" *ngIf="peutInstaller" (click)="installer()">📲 Installer</button>
+    <button
+      type="button"
+      class="bandeau-btn bandeau-btn--principal"
+      *ngIf="peutActiverNotifications"
+      (click)="activerNotifications()"
+      [disabled]="activationEnCours"
+    >
+      🔔 {{ activationEnCours ? 'Activation…' : 'Activer les notifications' }}
+    </button>
+  </div>
+  <button type="button" class="bandeau-fermer" (click)="masquer()" aria-label="Masquer">✕</button>
+</div>

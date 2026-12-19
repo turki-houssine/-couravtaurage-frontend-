@@ -179,6 +179,10 @@
             step="0.5"
             required
           />
+          <p class="prix-conseille" *ngIf="prixConseille">
+            💡 Prix conseillé : <strong>{{ prixConseille }} DT</strong>
+            <button type="button" (click)="utiliserPrixConseille()">Utiliser</button>
+          </p>
         </div>
         <div class="form-group">
           <label>
@@ -257,6 +261,40 @@
           rows="3"
           placeholder="Bagages acceptés, point de rendez-vous, pauses prévues..."
         ></textarea>
+      </div>
+
+      <!-- 🤝 Options -->
+      <div class="options-trajet">
+        <label class="option-ligne">
+          <input type="checkbox" [(ngModel)]="femmesUniquement" name="femmesUniquement" />
+          <span>👩 <strong>Femmes uniquement</strong> — seules les passagères pourront réserver (réservé aux conductrices)</span>
+        </label>
+
+        <label class="option-ligne">
+          <input type="checkbox" [(ngModel)]="regulier" name="regulier" />
+          <span>🔁 <strong>Trajet régulier</strong> — je refais ce trajet chaque semaine</span>
+        </label>
+
+        <div class="regulier-detail" *ngIf="regulier">
+          <div class="jours">
+            <button
+              type="button"
+              *ngFor="let j of joursSemaine"
+              class="jour"
+              [class.actif]="joursChoisis.has(j.n)"
+              (click)="basculerJour(j.n)"
+            >
+              {{ j.label }}
+            </button>
+          </div>
+          <label class="semaines">
+            Pendant
+            <select [(ngModel)]="repetitionSemaines" name="repetitionSemaines">
+              <option *ngFor="let s of [1, 2, 3, 4, 6, 8, 12]" [ngValue]="s">{{ s }} semaine{{ s > 1 ? 's' : '' }}</option>
+            </select>
+          </label>
+          <small>Le même horaire sera publié chaque jour choisi (30 trajets au maximum).</small>
+        </div>
       </div>
 
       <p class="error-msg" *ngIf="trajetError">⚠️ {{ trajetError }}</p>

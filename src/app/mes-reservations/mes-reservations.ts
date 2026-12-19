@@ -82,6 +82,26 @@ export class MesReservations implements OnInit, OnChanges, OnDestroy {
   avisEnCours: ReservationAffichee | null = null;
   modeEditionAvis = false;
   noteAvis = 5;
+  // ⭐ Avis détaillé (facultatif)
+  criteresAvis = [
+    { cle: 'notePonctualite', label: '⏰ Ponctualité' },
+    { cle: 'noteConduite', label: '🚗 Conduite' },
+    { cle: 'noteProprete', label: '✨ Propreté du véhicule' },
+  ] as const;
+  notesCriteres: Record<string, number> = { notePonctualite: 0, noteConduite: 0, noteProprete: 0 };
+
+  definirNoteCritere(cle: string, n: number): void {
+    // Un 2e clic sur la même étoile retire la note
+    this.notesCriteres[cle] = this.notesCriteres[cle] === n ? 0 : n;
+  }
+
+  private criteresPourEnvoi(): { notePonctualite?: number; noteConduite?: number; noteProprete?: number } {
+    const r: any = {};
+    for (const c of this.criteresAvis) {
+      if (this.notesCriteres[c.cle] > 0) r[c.cle] = this.notesCriteres[c.cle];
+    }
+    return r;
+  }
   commentaireAvis = '';
   envoiAvisEnCours = false;
   erreurAvis = '';
@@ -323,6 +343,7 @@ export class MesReservations implements OnInit, OnChanges, OnDestroy {
     this.avisEnCours = r;
     this.noteAvis = existant?.note ?? 5;
     this.commentaireAvis = existant?.commentaire ?? '';
+    this.notesCriteres = { notePonctualite: 0, noteConduite: 0, noteProprete: 0 };
     this.erreurAvis = '';
   }
 
@@ -384,6 +405,7 @@ export class MesReservations implements OnInit, OnChanges, OnDestroy {
       this.service.modifierAvis(existant.avisId, {
         note: this.noteAvis,
         commentaire: this.commentaireAvis.trim(),
+        ...this.criteresPourEnvoi(),
       }).subscribe({ next: surSucces, error: surErreur });
     } else {
       this.service.creerAvis({
@@ -392,6 +414,7 @@ export class MesReservations implements OnInit, OnChanges, OnDestroy {
         trajetId: reservationCible.trajetId,
         note: this.noteAvis,
         commentaire: this.commentaireAvis.trim(),
+        ...this.criteresPourEnvoi(),
       }).subscribe({ next: surSucces, error: surErreur });
     }
   }

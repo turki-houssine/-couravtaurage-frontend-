@@ -39,6 +39,32 @@ export class TrajetDetails {
   statut: StatutTrajet = StatutTrajet.DISPONIBLE;
   description: string = '';
 
+  // 👩 Réservé aux femmes
+  femmesUniquement = false;
+
+  // 🔁 Trajet régulier
+  regulier = false;
+  repetitionSemaines = 4;
+  readonly joursSemaine = [
+    { n: 1, label: 'Lun' }, { n: 2, label: 'Mar' }, { n: 3, label: 'Mer' }, { n: 4, label: 'Jeu' },
+    { n: 5, label: 'Ven' }, { n: 6, label: 'Sam' }, { n: 7, label: 'Dim' },
+  ];
+  joursChoisis = new Set<number>();
+
+  basculerJour(n: number): void {
+    this.joursChoisis.has(n) ? this.joursChoisis.delete(n) : this.joursChoisis.add(n);
+  }
+
+  // 💡 Prix conseillé : ~0,075 DT par km et par place (proche du prix d'un louage), arrondi à 0,5 DT
+  get prixConseille(): number | null {
+    if (!this.distanceKm || this.distanceKm <= 0) return null;
+    return Math.max(1, Math.round(this.distanceKm * 0.075 * 2) / 2);
+  }
+
+  utiliserPrixConseille(): void {
+    if (this.prixConseille) this.prixParPlace = this.prixConseille;
+  }
+
   trajetError: string | null = null;
   trajetEnvoi = false;
 
@@ -113,6 +139,9 @@ export class TrajetDetails {
       description: this.description,
       conducteurId: this.conducteurId,
       vehiculeId: this.vehiculeId,
+      femmesUniquement: this.femmesUniquement,
+      repetitionJours: this.regulier ? [...this.joursChoisis].sort() : undefined,
+      repetitionSemaines: this.regulier && this.joursChoisis.size ? this.repetitionSemaines : undefined,
     };
 
     this.service.creerTrajet(payload).subscribe({
@@ -136,4 +165,4 @@ export class TrajetDetails {
       this.dateArrivee = depart.toISOString().slice(0, 16);
     }
   }
-}
+}

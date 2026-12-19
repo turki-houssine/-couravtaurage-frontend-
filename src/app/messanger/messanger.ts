@@ -88,6 +88,21 @@ export class Messanger implements OnInit, OnDestroy {
   progressionMedia = 0;
   mediaPleinEcran: { url: string; type: 'IMAGE' | 'VIDEO' } | null = null;
 
+  // ── RÉPONSE, RÉACTIONS, « ÉCRIT… », MESSAGES RAPIDES ──
+  reponseA: MessageDto | null = null;
+  menuReactionId: number | null = null;
+  autreEcrit = false;
+  private timerEcrit: any = null;
+  private dernierSignalEcriture = 0;
+  readonly emojis = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+  readonly messagesRapides = [
+    "J'arrive dans 5 min 🚗",
+    'Je suis devant 📍',
+    'Retard de 10 min, désolé ⏱️',
+    'Vous êtes où ?',
+    'Merci ! 🙏',
+  ];
+
   // ── APPELS (la fenêtre d'appel est le composant global <app-appel-ui>) ──
   appelOccupe = false;
 
@@ -266,6 +281,9 @@ export class Messanger implements OnInit, OnDestroy {
   }
 
   fermerConversation(): void {
+    this.reponseA = null;
+    this.menuReactionId = null;
+    this.autreEcrit = false;
     this.conversationActive = null;
     this.messages = [];
     if (this.pollingMessages) clearInterval(this.pollingMessages);
@@ -356,15 +374,18 @@ export class Messanger implements OnInit, OnDestroy {
     if (!contenu || !this.utilisateur?.id || !this.conversationActive) return;
 
     this.envoiEnCours = true;
+    const reponseAId = this.reponseA?.id ?? null;
 
     this.service.envoyerMessage({
       expediteurId: this.utilisateur.id,
       destinataireId: this.conversationActive.utilisateurId,
-      contenu
+      contenu,
+      reponseAId
     }).subscribe({
       next: (msg) => {
         this.ajouterOuMettreAJour(msg);
         this.nouveauMessage = '';
+        this.reponseA = null;
         this.envoiEnCours = false;
         this.chargerConversations();
         this.cdr.detectChanges();
@@ -906,6 +927,85 @@ onAudioError(event: Event): void {
   }
 
   // ══════════════════════════════════════════════
+  // ── RÉPONSE, RÉACTIONS, « ÉCRIT… », « VU », MESSAGES RAPIDES ──
+  // ══════════════════════════════════════════════
+
+  repondre(msg: MessageDto): void {
+    this.reponseA = msg;
+    this.menuReactionId = null;
+  }
+
+  annulerReponse(): void {
+    this.reponseA = null;
+  }
+
+  apercuReponse(msg: MessageDto): string {
+    const t = msg.contenu || '';
+    return t.length > 80 ? t.slice(0, 77) + '…' : t;
+  }
+
+  envoyerMessageRapide(texte: string): void {
+    if (this.envoiEnCours) return;
+    this.nouveauMessage = texte;
+    this.envoyerMessage();
+  }
+
+  basculerMenuReaction(msg: MessageDto, event?: Event): void {
+    event?.preventDefault(); // appui long / clic droit : pas de menu du navigateur
+    this.menuReactionId = this.menuReactionId === msg.id ? null : msg.id;
+  }
+
+  reagir(msg: MessageDto, emoji: string): void {
+    this.menuReactionId = null;
+    this.service.reagirMessage(msg.id, emoji).subscribe({
+      next: (reactions) => {
+        msg.reactions = reactions;
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
+  }
+
+  /** Réactions regroupées : [{ emoji: '👍', nombre: 2, moi: true }] */
+  resumeReactions(msg: MessageDto): { emoji: string; nombre: number; moi: boolean }[] {
+    const groupes = new Map<string, { emoji: string; nombre: number; moi: boolean }>();
+    for (const r of msg.reactions ?? []) {
+      const g = groupes.get(r.emoji) ?? { emoji: r.emoji, nombre: 0, moi: false };
+      g.nombre++;
+      if (r.utilisateurId === this.utilisateur?.id) g.moi = true;
+      groupes.set(r.emoji, g);
+    }
+    return [...groupes.values()];
+  }
+
+  /** Pendant la saisie : prévient l'autre au plus toutes les 3 secondes. */
+  onSaisie(): void {
+    const conv = this.conversationActive;
+    if (!conv || !this.nouveauMessage.trim()) return;
+    const maintenant = Date.now();
+    if (maintenant - this.dernierSignalEcriture < 3000) return;
+    this.dernierSignalEcriture = maintenant;
+    this.service.signalerEcriture(conv.utilisateurId).subscribe({ error: () => {} });
+  }
+
+  /** Id de mon dernier message : c'est sous lui qu'on affiche « Vu » / « Envoyé ». */
+  get idDernierMessageDeMoi(): number | null {
+    for (let i = this.messages.length - 1; i >= 0; i--) {
+      if (this.estDeMoi(this.messages[i])) return this.messages[i].id;
+    }
+    return null;
+  }
+
+  statutLecture(msg: MessageDto): string {
+    if (!msg.estLu) return 'Envoyé';
+    if (!msg.dateLecture) return 'Vu';
+    const d = new Date(msg.dateLecture);
+    const heure = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    const aujourdhui = new Date().toDateString() === d.toDateString();
+    return aujourdhui ? `Vu à ${heure}` : `Vu le ${d.toLocaleDateString('fr-FR')} à ${heure}`;
+  }
+
+  // ══════════════════════════════════════════════
   // ── APPELS VOCAUX & VIDÉO ──
   // La fenêtre d'appel est le composant global <app-appel-ui> (visible sur toutes les pages)
   // ══════════════════════════════════════════════
@@ -938,6 +1038,7 @@ onAudioError(event: Event): void {
         const moi = this.utilisateur?.id;
         const autreId = msg.expediteurId === moi ? msg.destinataireId : msg.expediteurId;
         if (this.conversationActive?.utilisateurId === autreId) {
+          if (msg.expediteurId === autreId) this.autreEcrit = false;
           this.ajouterOuMettreAJour(msg);
           // Conversation ouverte : le message est lu tout de suite
           if (msg.destinataireId === moi && moi) {
@@ -967,6 +1068,41 @@ onAudioError(event: Event): void {
         .subscribe((e) => {
           if (this.groupeActif?.id === e.groupeId && !this.messagesGroupe.some((m) => m.id === e.message.id)) {
             this.messagesGroupe.push(e.message);
+            this.cdr.detectChanges();
+          }
+        }),
+
+      // « En train d'écrire… »
+      this.tempsReel.ecouter<{ expediteurId: number }>('ecriture').subscribe((e) => {
+        if (this.conversationActive?.utilisateurId !== e.expediteurId) return;
+        this.autreEcrit = true;
+        if (this.timerEcrit) clearTimeout(this.timerEcrit);
+        this.timerEcrit = setTimeout(() => {
+          this.autreEcrit = false;
+          this.cdr.detectChanges();
+        }, 4500);
+        this.cdr.detectChanges();
+      }),
+
+      // « Vu » : l'autre a lu mes messages
+      this.tempsReel.ecouter<{ lecteurId: number; date: string }>('messages-lus').subscribe((e) => {
+        if (this.conversationActive?.utilisateurId !== e.lecteurId) return;
+        this.messages.forEach((m) => {
+          if (this.estDeMoi(m) && !m.estLu) {
+            m.estLu = true;
+            m.dateLecture = e.date;
+          }
+        });
+        this.cdr.detectChanges();
+      }),
+
+      // Réaction ajoutée ou retirée
+      this.tempsReel
+        .ecouter<{ messageId: number; reactions: { emoji: string; utilisateurId: number }[] }>('reaction')
+        .subscribe((e) => {
+          const msg = this.messages.find((m) => m.id === e.messageId);
+          if (msg) {
+            msg.reactions = e.reactions;
             this.cdr.detectChanges();
           }
         }),

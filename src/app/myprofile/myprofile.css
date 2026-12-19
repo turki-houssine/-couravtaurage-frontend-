@@ -1032,3 +1032,58 @@
       width: 100%;
     }
   }
+/* 🤝 Badges de confiance */
+.badges-profil {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.badge-profil {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  background: rgba(45, 212, 191, 0.12);
+  color: #99f6e4;
+  border: 1px solid rgba(45, 212, 191, 0.3);
+}
+
+/* 🌱 Impact */
+.confiance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.impact-chiffres {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.impact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.impact-valeur {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #2dd4bf;
+}
+
+.impact-label {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.impact-note {
+  color: #64748b;
+  font-size: 0.72rem;
+}

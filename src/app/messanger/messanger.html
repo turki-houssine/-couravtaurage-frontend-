@@ -175,9 +175,14 @@
             {{ initiales(conversationActive.nom, conversationActive.prenom) }}
           </span>
         </div>
-        <span class="conv-panel__nom">
-          {{ conversationActive.prenom }} {{ conversationActive.nom }}
-        </span>
+        <div class="conv-panel__identite">
+          <span class="conv-panel__nom">
+            {{ conversationActive.prenom }} {{ conversationActive.nom }}
+          </span>
+          <span class="conv-panel__ecrit" *ngIf="autreEcrit">
+            écrit<span class="points-ecriture"><i></i><i></i><i></i></span>
+          </span>
+        </div>
 
         <!-- Appels vocaux / vidéo (Agora) -->
         <div class="conv-panel__appels">
@@ -227,7 +232,13 @@
           [class.message--moi]="estDeMoi(msg)"
           [class.message--autre]="!estDeMoi(msg)"
         >
-          <div class="message__bulle">
+          <div class="message__bulle" (contextmenu)="basculerMenuReaction(msg, $event)">
+            <!-- Citation du message auquel on répond -->
+            <div class="message__citation" *ngIf="msg.reponseApercu">
+              <strong>{{ msg.reponseAuteurPrenom }}</strong>
+              <span>{{ msg.reponseApercu }}</span>
+            </div>
+
             <ng-container *ngIf="messageEnEdition?.id === msg.id; else lecture">
               <textarea
                 class="message__edition-input"
@@ -309,6 +320,29 @@
               </div>
 
               <span class="message__heure">{{ tempsRelatif(msg.dateEnvoi) }}</span>
+
+              <!-- Réactions -->
+              <div class="message__reactions" *ngIf="msg.reactions?.length">
+                <button
+                  type="button"
+                  class="reaction-pastille"
+                  *ngFor="let r of resumeReactions(msg)"
+                  [class.reaction-pastille--moi]="r.moi"
+                  (click)="reagir(msg, r.emoji)"
+                >
+                  {{ r.emoji }}<span *ngIf="r.nombre > 1">{{ r.nombre }}</span>
+                </button>
+              </div>
+
+              <!-- Choix d'une réaction (clic sur 🙂, clic droit ou appui long) -->
+              <div class="menu-reactions" *ngIf="menuReactionId === msg.id">
+                <button type="button" *ngFor="let e of emojis" (click)="reagir(msg, e)">{{ e }}</button>
+              </div>
+
+              <div class="message__actions message__actions--tous" *ngIf="msg.typeMessage !== 'APPEL'">
+                <button type="button" class="btn-icone" (click)="repondre(msg)" aria-label="Répondre" title="Répondre">↩</button>
+                <button type="button" class="btn-icone" (click)="basculerMenuReaction(msg)" aria-label="Réagir" title="Réagir">🙂</button>
+              </div>
               <div class="message__actions" *ngIf="estDeMoi(msg)">
                 <button
                   type="button"
@@ -330,6 +364,7 @@
               </div>
             </ng-template>
           </div>
+          <span class="message__statut" *ngIf="msg.id === idDernierMessageDeMoi">{{ statutLecture(msg) }}</span>
         </div>
       </div>
 
@@ -337,6 +372,27 @@
       <ng-container
         *ngTemplateOutlet="apercuMedia; context: { cible: 'conversation' }"
       ></ng-container>
+
+      <!-- Réponse à un message précis -->
+      <div class="reponse-barre" *ngIf="reponseA">
+        <div class="reponse-barre__texte">
+          <strong>↩ Réponse à {{ estDeMoi(reponseA) ? 'vous-même' : reponseA.expediteurPrenom }}</strong>
+          <span>{{ apercuReponse(reponseA) }}</span>
+        </div>
+        <button type="button" class="btn-icone" (click)="annulerReponse()" aria-label="Annuler la réponse">✕</button>
+      </div>
+
+      <!-- Messages rapides pour le covoiturage -->
+      <div class="messages-rapides" *ngIf="!enregistrementActif && !mediaEnPreparation">
+        <button
+          type="button"
+          *ngFor="let m of messagesRapides"
+          (click)="envoyerMessageRapide(m)"
+          [disabled]="envoiEnCours"
+        >
+          {{ m }}
+        </button>
+      </div>
 
       <!-- Formulaire d'envoi (masqué pendant un enregistrement pour cette conversation) -->
       <form
@@ -367,6 +423,7 @@
           class="message-form__input"
           placeholder="Écrire un message..."
           [(ngModel)]="nouveauMessage"
+          (ngModelChange)="onSaisie()"
           name="nouveauMessage"
           [disabled]="envoiEnCours || envoiVocalEnCours"
           autocomplete="off"
