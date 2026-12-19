@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, firstValueFrom } from 'rxjs';
 import { environment } from '../environments/environment';
 import { MessageDto } from './message-dto';
@@ -44,6 +44,12 @@ export class MediaService {
 
   constructor(private http: HttpClient) {}
 
+  // Le JWT est ajouté à la main (l'intercepteur n'est pas activé dans app.config.ts)
+  private entetes(): { headers: HttpHeaders } {
+    const token = localStorage.getItem('token');
+    return { headers: new HttpHeaders(token ? { Authorization: `Bearer ${token}` } : {}) };
+  }
+
   typeDuFichier(fichier: File): 'IMAGE' | 'VIDEO' | null {
     if (fichier.type.startsWith('image/')) return 'IMAGE';
     if (fichier.type.startsWith('video/')) return 'VIDEO';
@@ -52,7 +58,7 @@ export class MediaService {
 
   async envoyerVersCloudinary(fichier: File, onProgression: (pct: number) => void): Promise<MediaEnvoye> {
     const sig = await firstValueFrom(
-      this.http.get<SignatureCloudinary>(`${this.apiUrl}/api/media/signature`)
+      this.http.get<SignatureCloudinary>(`${this.apiUrl}/api/media/signature`, this.entetes())
     );
 
     const form = new FormData();
@@ -90,11 +96,11 @@ export class MediaService {
   }
 
   envoyerMessageMedia(dto: MediaMessageRequest): Observable<MessageDto> {
-    return this.http.post<MessageDto>(`${this.apiUrl}/api/messages/media`, dto);
+    return this.http.post<MessageDto>(`${this.apiUrl}/api/messages/media`, dto, this.entetes());
   }
 
   envoyerMessageMediaGroupe(dto: MediaMessageRequest): Observable<MessageGroupe> {
-    return this.http.post<MessageGroupe>(`${this.apiUrl}/api/messages/groupe/media`, dto);
+    return this.http.post<MessageGroupe>(`${this.apiUrl}/api/messages/groupe/media`, dto, this.entetes());
   }
 
   /** Version allégée de l'image pour l'affichage dans la bulle (Cloudinary redimensionne à la volée). */

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, ElementRef, HostListener, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Service } from '../service/service';
@@ -10,9 +10,10 @@ import { Membre } from '../membre';
 import { MessageGroupe } from '../message-groupe';
 import fixWebmDurationLib from 'webm-duration-fix';
 import { AppelService } from '../appel-service';
-import { Appel, TypeAppel } from '../appel';
+import { TypeAppel } from '../appel';
 import { MediaService } from '../media-service';
-import { firstValueFrom } from 'rxjs';
+import { TempsReelService } from '../temps-reel.service';
+import { Subscription, firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-messanger',
@@ -87,32 +88,23 @@ export class Messanger implements OnInit, OnDestroy {
   progressionMedia = 0;
   mediaPleinEcran: { url: string; type: 'IMAGE' | 'VIDEO' } | null = null;
 
-  // ── APPELS VOCAUX / VIDÉO (Agora) ──
-  appelActif: Appel | null = null;   // appel sortant ou décroché
-  appelEntrant: Appel | null = null; // quelqu'un m'appelle
-  etatAppel: 'sortant' | 'connexion' | 'en-cours' | null = null;
-  interlocuteur: { nom: string; prenom: string; photoUrl?: string | null } | null = null;
-  dureeAppel = 0;
-  microCoupe = false;
-  cameraCoupee = false;
-  distantAVideo = false;
-  messageAppel = '';
+  // ── APPELS (la fenêtre d'appel est le composant global <app-appel-ui>) ──
+  appelOccupe = false;
 
-  @ViewChild('videoLocale') videoLocale?: ElementRef<HTMLDivElement>;
-  @ViewChild('videoDistante') videoDistante?: ElementRef<HTMLDivElement>;
-
-  private pollingAppelEntrant: any = null;
-  private pollingAppelActif: any = null;
-  private timerAppel: any = null;
-  private timerMessageAppel: any = null;
-  private sonnerie: { ctx: AudioContext; timer: any } | null = null;
+  // ── TEMPS RÉEL & PAGINATION ──
+  private readonly TAILLE_PAGE = 50;
+  plusDeMessages = false;
+  chargementAnciens = false;
+  private abonnements: Subscription[] = [];
+  private debounceConversations: any = null;
 
   constructor(
     private service: Service,
     private groupeService: GroupeService,
     private cdr: ChangeDetectorRef,
     private appelService: AppelService,
-    public mediaService: MediaService
+    public mediaService: MediaService,
+    private tempsReel: TempsReelService
   ) {}
 
   ngOnInit(): void {
@@ -132,13 +124,12 @@ export class Messanger implements OnInit, OnDestroy {
 
         // Le polling ne recharge que si aucune recherche n'est en cours,
         // pour ne pas écraser les résultats de recherche affichés.
+        // Secours seulement : si le temps réel (SSE) est coupé, on recharge toutes les 15 s
         this.pollingConversations = setInterval(() => {
-          if (!this.rechercheConversation) this.chargerConversations();
+          if (!this.tempsReel.connecte && !this.rechercheConversation) this.chargerConversations();
         }, 15000);
 
-        // Appels entrants : vérification toutes les 3 secondes tant que la page est ouverte
-        this.verifierAppelEntrant();
-        this.pollingAppelEntrant = setInterval(() => this.verifierAppelEntrant(), 3000);
+        this.ecouterTempsReel();
 
         this.cdr.detectChanges();
       },
@@ -162,14 +153,8 @@ export class Messanger implements OnInit, OnDestroy {
       this.annulerEnregistrement();
     }
 
-    if (this.pollingAppelEntrant) clearInterval(this.pollingAppelEntrant);
-    if (this.timerMessageAppel) clearTimeout(this.timerMessageAppel);
-    if (this.appelActif) {
-      this.appelService.terminer(this.appelActif.id).subscribe({ error: () => {} });
-    }
-    if (this.appelActif || this.appelEntrant) {
-      this.finirAppel('');
-    }
+    this.abonnements.forEach((a) => a.unsubscribe());
+    if (this.debounceConversations) clearTimeout(this.debounceConversations);
     this.annulerMedia();
   }
 
@@ -270,10 +255,14 @@ export class Messanger implements OnInit, OnDestroy {
   ouvrirConversation(conv: ConversationDto): void {
     this.conversationActive = conv;
     this.messages = [];
+    this.plusDeMessages = false;
     this.chargerMessages();
 
+    // Secours seulement : si le temps réel est coupé, on recharge toutes les 5 s
     if (this.pollingMessages) clearInterval(this.pollingMessages);
-    this.pollingMessages = setInterval(() => this.chargerMessages(), 5000);
+    this.pollingMessages = setInterval(() => {
+      if (!this.tempsReel.connecte) this.chargerMessages();
+    }, 5000);
   }
 
   fermerConversation(): void {
@@ -289,26 +278,17 @@ export class Messanger implements OnInit, OnDestroy {
 
   chargerMessages(): void {
     if (!this.utilisateur?.id || !this.conversationActive) return;
-  
-    this.loadingMessages = this.messages.length === 0;
-  
-    this.service.getConversation(this.utilisateur.id, this.conversationActive.utilisateurId).subscribe({
+
+    const premierChargement = this.messages.length === 0;
+    this.loadingMessages = premierChargement;
+    const autreId = this.conversationActive.utilisateurId;
+
+    // Seulement les 50 derniers messages (les plus anciens se chargent avec le bouton en haut)
+    this.service.getConversation(this.utilisateur.id, autreId, this.TAILLE_PAGE).subscribe({
       next: (data) => {
-        // Fusionne au lieu de remplacer si un audio est en cours de lecture,
-        // pour préserver les références d'objets utilisées par *ngFor
-        if (this.messageAudioEnLecture !== null) {
-          // On met juste à jour les messages existants sans changer la référence du tableau
-          data.forEach(nouveauMsg => {
-            const index = this.messages.findIndex(m => m.id === nouveauMsg.id);
-            if (index !== -1) {
-              Object.assign(this.messages[index], nouveauMsg);
-            } else {
-              this.messages.push(nouveauMsg);
-            }
-          });
-        } else {
-          this.messages = data;
-        }
+        if (this.conversationActive?.utilisateurId !== autreId) return;
+        if (premierChargement) this.plusDeMessages = data.length >= this.TAILLE_PAGE;
+        this.fusionnerMessages(data);
         this.loadingMessages = false;
         if (this.conversationActive) this.conversationActive.nombreNonLus = 0;
         this.cdr.detectChanges();
@@ -318,6 +298,57 @@ export class Messanger implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  chargerMessagesPlusAnciens(): void {
+    if (!this.utilisateur?.id || !this.conversationActive || this.chargementAnciens) return;
+    const plusAncien = this.messages[0];
+    if (!plusAncien) return;
+
+    this.chargementAnciens = true;
+    const autreId = this.conversationActive.utilisateurId;
+    this.service.getConversation(this.utilisateur.id, autreId, this.TAILLE_PAGE, plusAncien.id).subscribe({
+      next: (data) => {
+        if (this.conversationActive?.utilisateurId === autreId) {
+          const connus = new Set(this.messages.map((m) => m.id));
+          this.messages = [...data.filter((m) => !connus.has(m.id)), ...this.messages];
+          this.plusDeMessages = data.length >= this.TAILLE_PAGE;
+        }
+        this.chargementAnciens = false;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.chargementAnciens = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  /**
+   * Fusionne les derniers messages reçus du serveur avec ceux déjà affichés,
+   * sans perdre les anciens messages chargés et sans recréer les objets
+   * (un message vocal en cours de lecture continue de jouer).
+   */
+  private fusionnerMessages(recents: MessageDto[]): void {
+    if (recents.length === 0) {
+      this.messages = [];
+      return;
+    }
+    const minId = recents[0].id;
+    const idsRecents = new Set(recents.map((m) => m.id));
+    // Retire les messages récents supprimés entre-temps
+    this.messages = this.messages.filter((m) => m.id < minId || idsRecents.has(m.id));
+    recents.forEach((r) => this.ajouterOuMettreAJour(r));
+  }
+
+  private ajouterOuMettreAJour(msg: MessageDto): void {
+    const index = this.messages.findIndex((m) => m.id === msg.id);
+    if (index !== -1) {
+      Object.assign(this.messages[index], msg);
+    } else {
+      this.messages.push(msg);
+      this.messages.sort((a, b) => a.id - b.id);
+    }
   }
 
   envoyerMessage(): void {
@@ -332,7 +363,7 @@ export class Messanger implements OnInit, OnDestroy {
       contenu
     }).subscribe({
       next: (msg) => {
-        this.messages.push(msg);
+        this.ajouterOuMettreAJour(msg);
         this.nouveauMessage = '';
         this.envoiEnCours = false;
         this.chargerConversations();
@@ -438,8 +469,11 @@ export class Messanger implements OnInit, OnDestroy {
     this.messagesGroupe = [];
     this.chargerMessagesGroupe();
 
+    // Secours seulement : si le temps réel est coupé, on recharge toutes les 5 s
     if (this.pollingMessagesGroupe) clearInterval(this.pollingMessagesGroupe);
-    this.pollingMessagesGroupe = setInterval(() => this.chargerMessagesGroupe(), 5000);
+    this.pollingMessagesGroupe = setInterval(() => {
+      if (!this.tempsReel.connecte) this.chargerMessagesGroupe();
+    }, 5000);
   }
 
   fermerGroupe(): void {
@@ -515,7 +549,7 @@ export class Messanger implements OnInit, OnDestroy {
       contenu
     }).subscribe({
       next: (msg) => {
-        this.messagesGroupe.push(msg);
+        if (!this.messagesGroupe.some((m) => m.id === msg.id)) this.messagesGroupe.push(msg);
         this.nouveauMessageGroupe = '';
         this.envoiGroupeEnCours = false;
         this.cdr.detectChanges();
@@ -653,7 +687,7 @@ export class Messanger implements OnInit, OnDestroy {
         duree
       ).subscribe({
         next: (msg) => {
-          this.messages.push(msg);
+          this.ajouterOuMettreAJour(msg);
           this.chargerConversations();
           this.finaliserEnvoiVocal();
         },
@@ -671,7 +705,7 @@ export class Messanger implements OnInit, OnDestroy {
         duree
       ).subscribe({
         next: (msg) => {
-          this.messagesGroupe.push(msg);
+          if (!this.messagesGroupe.some((m) => m.id === msg.id)) this.messagesGroupe.push(msg);
           this.finaliserEnvoiVocal();
         },
         error: (err) => {
@@ -833,7 +867,7 @@ onAudioError(event: Event): void {
             legende,
           })
         );
-        this.messages.push(msg);
+        this.ajouterOuMettreAJour(msg);
         this.chargerConversations();
       } else if (media.cible === 'groupe' && this.groupeActif) {
         const msg = await firstValueFrom(
@@ -845,7 +879,7 @@ onAudioError(event: Event): void {
             legende,
           })
         );
-        this.messagesGroupe.push(msg);
+        if (!this.messagesGroupe.some((m) => m.id === msg.id)) this.messagesGroupe.push(msg);
       }
 
       this.envoiMediaEnCours = false;
@@ -872,295 +906,85 @@ onAudioError(event: Event): void {
   }
 
   // ══════════════════════════════════════════════
-  // ── APPELS VOCAUX & VIDÉO (Agora) ──
+  // ── APPELS VOCAUX & VIDÉO ──
+  // La fenêtre d'appel est le composant global <app-appel-ui> (visible sur toutes les pages)
   // ══════════════════════════════════════════════
 
   lancerAppel(type: TypeAppel): void {
     const conv = this.conversationActive;
-    if (!conv || this.appelActif || this.appelEntrant) return;
+    if (!conv || this.appelOccupe) return;
+    this.appelService.demanderAppel({
+      utilisateurId: conv.utilisateurId,
+      nom: conv.nom,
+      prenom: conv.prenom,
+      photoUrl: conv.photoUrl,
+      type,
+    });
+  }
 
-    this.appelService.demarrer(conv.utilisateurId, type).subscribe({
-      next: async (appel) => {
-        this.appelActif = appel;
-        this.etatAppel = 'sortant';
-        this.interlocuteur = { nom: conv.nom, prenom: conv.prenom, photoUrl: conv.photoUrl };
-        this.reinitialiserControles();
-        this.cdr.detectChanges(); // crée les zones vidéo avant de rejoindre le canal
+  // ══════════════════════════════════════════════
+  // ── TEMPS RÉEL (SSE) ──
+  // ══════════════════════════════════════════════
 
-        try {
-          await this.appelService.rejoindre(
-            appel,
-            this.videoLocale?.nativeElement,
-            this.videoDistante?.nativeElement,
-            this.evenementsAgora()
-          );
-        } catch (e) {
-          console.error('Erreur Agora :', e);
-          this.appelService.terminer(appel.id).subscribe({ error: () => {} });
-          this.finirAppel(this.messageErreurMedia(e, type));
-          return;
-        }
-
-        if (this.etatAppel === 'sortant') this.demarrerSonnerie('sortante');
-        this.pollingAppelActif = setInterval(() => this.verifierAppelActif(), 2500);
+  private ecouterTempsReel(): void {
+    this.abonnements.push(
+      this.appelService.occupe$.subscribe((occupe) => {
+        this.appelOccupe = occupe;
         this.cdr.detectChanges();
-      },
-      error: (err) => {
-        this.afficherMessageAppel(err.error?.message || "Impossible de lancer l'appel.");
-      },
-    });
-  }
+      }),
 
-  accepterAppel(): void {
-    const appel = this.appelEntrant;
-    if (!appel) return;
-    this.arreterSonnerie();
-
-    this.appelService.accepter(appel.id).subscribe({
-      next: async (a) => {
-        this.appelEntrant = null;
-        this.appelActif = a;
-        this.etatAppel = 'connexion';
-        this.interlocuteur = { nom: a.appelantNom, prenom: a.appelantPrenom, photoUrl: a.appelantPhotoUrl };
-        this.reinitialiserControles();
-        this.cdr.detectChanges();
-
-        try {
-          await this.appelService.rejoindre(
-            a,
-            this.videoLocale?.nativeElement,
-            this.videoDistante?.nativeElement,
-            this.evenementsAgora()
-          );
-        } catch (e) {
-          console.error('Erreur Agora :', e);
-          this.appelService.terminer(a.id).subscribe({ error: () => {} });
-          this.finirAppel(this.messageErreurMedia(e, a.type));
-          return;
+      // Nouveau message privé (texte, vocal, photo, vidéo, trace d'appel)
+      this.tempsReel.ecouter<MessageDto>('message').subscribe((msg) => {
+        const moi = this.utilisateur?.id;
+        const autreId = msg.expediteurId === moi ? msg.destinataireId : msg.expediteurId;
+        if (this.conversationActive?.utilisateurId === autreId) {
+          this.ajouterOuMettreAJour(msg);
+          // Conversation ouverte : le message est lu tout de suite
+          if (msg.destinataireId === moi && moi) {
+            this.service.marquerMessagesLus(moi, autreId).subscribe({ error: () => {} });
+          }
         }
-
-        this.passerEnCours();
-        this.pollingAppelActif = setInterval(() => this.verifierAppelActif(), 3000);
-      },
-      error: (err) => {
-        this.appelEntrant = null;
-        this.afficherMessageAppel(err.error?.message || "L'appel n'est plus disponible.");
-      },
-    });
-  }
-
-  refuserAppel(): void {
-    const appel = this.appelEntrant;
-    if (!appel) return;
-    this.arreterSonnerie();
-    this.appelEntrant = null;
-    this.appelService.refuser(appel.id).subscribe({ error: () => {} });
-    this.cdr.detectChanges();
-  }
-
-  raccrocher(): void {
-    const appel = this.appelActif;
-    if (!appel) return;
-    this.appelService.terminer(appel.id).subscribe({
-      next: () => this.rechargerConversationDe(appel),
-      error: () => {},
-    });
-    this.finirAppel('Appel terminé');
-  }
-
-  async basculerMicro(): Promise<void> {
-    this.microCoupe = !this.microCoupe;
-    await this.appelService.couperMicro(this.microCoupe);
-    this.cdr.detectChanges();
-  }
-
-  async basculerCamera(): Promise<void> {
-    this.cameraCoupee = !this.cameraCoupee;
-    await this.appelService.couperCamera(this.cameraCoupee);
-    this.cdr.detectChanges();
-  }
-
-  texteEtatAppel(): string {
-    switch (this.etatAppel) {
-      case 'sortant':
-        return 'Appel en cours…';
-      case 'connexion':
-        return 'Connexion…';
-      case 'en-cours':
-        return this.formatDuree(this.dureeAppel);
-      default:
-        return '';
-    }
-  }
-
-  // Si l'onglet est fermé pendant un appel, on raccroche quand même
-  @HostListener('window:beforeunload')
-  onFermeturePage(): void {
-    if (this.appelActif) this.appelService.terminerEnQuittantLaPage(this.appelActif.id);
-    if (this.appelEntrant) this.appelService.terminerEnQuittantLaPage(this.appelEntrant.id);
-  }
-
-  private verifierAppelEntrant(): void {
-    if (!this.utilisateur?.id || this.appelActif) return;
-
-    this.appelService.appelEntrant().subscribe({
-      next: (appel) => {
-        if (appel && !this.appelEntrant) {
-          this.appelEntrant = appel;
-          this.demarrerSonnerie('entrante');
-        } else if (!appel && this.appelEntrant) {
-          // L'appelant a raccroché avant qu'on réponde
-          this.appelEntrant = null;
-          this.arreterSonnerie();
-          this.chargerConversations();
-        }
+        this.planifierRechargementConversations();
         this.cdr.detectChanges();
-      },
-      error: () => {},
-    });
-  }
+      }),
 
-  private verifierAppelActif(): void {
-    const appel = this.appelActif;
-    if (!appel) return;
-
-    this.appelService.etat(appel.id).subscribe({
-      next: (a) => {
-        if (this.appelActif?.id !== a.id) return;
-        if (a.statut === 'EN_COURS' && this.etatAppel === 'sortant') {
-          this.passerEnCours();
-        } else if (a.statut === 'REFUSE') {
-          this.rechargerConversationDe(a);
-          this.finirAppel('Appel refusé');
-        } else if (a.statut === 'MANQUE') {
-          this.rechargerConversationDe(a);
-          this.finirAppel('Pas de réponse');
-        } else if (a.statut === 'TERMINE') {
-          this.rechargerConversationDe(a);
-          this.finirAppel('Appel terminé');
-        }
-      },
-      error: () => {},
-    });
-  }
-
-  private evenementsAgora() {
-    return {
-      onDistantRejoint: () => {
-        if (this.etatAppel !== 'en-cours') this.passerEnCours();
-      },
-      onDistantParti: () => {
-        // L'autre a raccroché (ou perdu la connexion)
-        if (this.appelActif) this.raccrocher();
-      },
-      onDistantVideo: (active: boolean) => {
-        this.distantAVideo = active;
+      this.tempsReel.ecouter<MessageDto>('message-modifie').subscribe((msg) => {
+        const index = this.messages.findIndex((m) => m.id === msg.id);
+        if (index !== -1) Object.assign(this.messages[index], msg);
+        this.planifierRechargementConversations();
         this.cdr.detectChanges();
-      },
-    };
+      }),
+
+      this.tempsReel.ecouter<{ id: number }>('message-supprime').subscribe((e) => {
+        this.messages = this.messages.filter((m) => m.id !== e.id);
+        this.planifierRechargementConversations();
+        this.cdr.detectChanges();
+      }),
+
+      // Nouveau message dans un groupe
+      this.tempsReel
+        .ecouter<{ groupeId: number; message: MessageGroupe }>('message-groupe')
+        .subscribe((e) => {
+          if (this.groupeActif?.id === e.groupeId && !this.messagesGroupe.some((m) => m.id === e.message.id)) {
+            this.messagesGroupe.push(e.message);
+            this.cdr.detectChanges();
+          }
+        }),
+
+      // Après une coupure du temps réel, on recharge pour ne rien rater
+      this.tempsReel.connecte$.subscribe((connecte) => {
+        if (!connecte) return;
+        if (!this.rechercheConversation) this.chargerConversations();
+        if (this.conversationActive) this.chargerMessages();
+        if (this.groupeActif) this.chargerMessagesGroupe();
+      })
+    );
   }
 
-  private passerEnCours(): void {
-    if (this.etatAppel === 'en-cours') return;
-    this.etatAppel = 'en-cours';
-    this.arreterSonnerie();
-    this.dureeAppel = 0;
-    if (this.timerAppel) clearInterval(this.timerAppel);
-    this.timerAppel = setInterval(() => {
-      this.dureeAppel++;
-      this.cdr.detectChanges();
-    }, 1000);
-    this.cdr.detectChanges();
-  }
-
-  private finirAppel(message: string): void {
-    if (this.pollingAppelActif) clearInterval(this.pollingAppelActif);
-    if (this.timerAppel) clearInterval(this.timerAppel);
-    this.pollingAppelActif = null;
-    this.timerAppel = null;
-    this.arreterSonnerie();
-    this.appelService.quitter();
-
-    this.appelActif = null;
-    this.appelEntrant = null;
-    this.etatAppel = null;
-    this.interlocuteur = null;
-    this.distantAVideo = false;
-    this.dureeAppel = 0;
-
-    if (message) this.afficherMessageAppel(message);
-    this.cdr.detectChanges();
-  }
-
-  private reinitialiserControles(): void {
-    this.microCoupe = false;
-    this.cameraCoupee = false;
-    this.distantAVideo = false;
-    this.dureeAppel = 0;
-  }
-
-  private afficherMessageAppel(message: string): void {
-    this.messageAppel = message;
-    if (this.timerMessageAppel) clearTimeout(this.timerMessageAppel);
-    this.timerMessageAppel = setTimeout(() => {
-      this.messageAppel = '';
-      this.cdr.detectChanges();
-    }, 3500);
-    this.cdr.detectChanges();
-  }
-
-  /** Recharge la conversation pour afficher la ligne "📞 Appel vocal · 1:23". */
-  private rechargerConversationDe(appel: Appel): void {
-    const autreId = appel.appelantId === this.utilisateur?.id ? appel.destinataireId : appel.appelantId;
-    setTimeout(() => {
-      if (this.conversationActive?.utilisateurId === autreId) this.chargerMessages();
-      this.chargerConversations();
-    }, 800);
-  }
-
-  private messageErreurMedia(e: any, type: TypeAppel): string {
-    const nom = String(e?.name || e?.code || '');
-    if (nom.includes('PERMISSION') || nom.includes('NotAllowed')) {
-      return type === 'VIDEO'
-        ? 'Autorisez le micro et la caméra dans le navigateur.'
-        : 'Autorisez le micro dans le navigateur.';
-    }
-    if (nom.includes('NOT_FOUND') || nom.includes('NotFound')) {
-      return type === 'VIDEO' ? 'Aucune caméra ou micro détecté.' : 'Aucun micro détecté.';
-    }
-    return "La connexion de l'appel a échoué.";
-  }
-
-  // Petite sonnerie générée par le navigateur (pas de fichier audio à héberger)
-  private demarrerSonnerie(sens: 'entrante' | 'sortante'): void {
-    this.arreterSonnerie();
-    try {
-      const ctx = new AudioContext();
-      const bip = () => {
-        const notes = sens === 'entrante' ? [880, 660] : [440];
-        notes.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.frequency.value = freq;
-          gain.gain.value = 0.06;
-          osc.connect(gain).connect(ctx.destination);
-          const debut = ctx.currentTime + i * 0.25;
-          osc.start(debut);
-          osc.stop(debut + (sens === 'entrante' ? 0.22 : 0.9));
-        });
-      };
-      bip();
-      this.sonnerie = { ctx, timer: setInterval(bip, sens === 'entrante' ? 1500 : 3000) };
-    } catch {
-      this.sonnerie = null; // pas de son possible : l'appel fonctionne quand même
-    }
-  }
-
-  private arreterSonnerie(): void {
-    if (!this.sonnerie) return;
-    clearInterval(this.sonnerie.timer);
-    this.sonnerie.ctx.close().catch(() => {});
-    this.sonnerie = null;
+  // Plusieurs messages d'un coup → un seul rechargement de la liste
+  private planifierRechargementConversations(): void {
+    if (this.rechercheConversation) return;
+    if (this.debounceConversations) clearTimeout(this.debounceConversations);
+    this.debounceConversations = setTimeout(() => this.chargerConversations(), 600);
   }
 }
-

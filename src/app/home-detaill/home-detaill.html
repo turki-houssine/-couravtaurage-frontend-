@@ -89,11 +89,22 @@
     <app-trajet-recherche *ngIf="activeView === 'search'"></app-trajet-recherche>
     <app-messanger *ngIf="activeView === 'messanger'"></app-messanger>
     <app-frends *ngIf="activeView === 'frends'"></app-frends>
-    <app-admin-users *ngIf="activeView === 'admin'"></app-admin-users>
-    <app-carte-interactive *ngIf="activeView === 'carte'"></app-carte-interactive>
-    <app-assistant *ngIf="activeView === 'assistant'"></app-assistant>
-    <app-premium *ngIf="activeView === 'premium'"></app-premium>
-    <app-statistiques *ngIf="activeView === 'statistiques' && estAdmin"></app-statistiques>
+    <!-- Vues lourdes (carte, assistant, graphiques, 3D) : téléchargées seulement à l'ouverture -->
+    @if (activeView === 'admin') {
+      @defer { <app-admin-users></app-admin-users> } @loading (minimum 200ms) { <div class="vue-chargement">Chargement…</div> }
+    }
+    @if (activeView === 'carte') {
+      @defer { <app-carte-interactive></app-carte-interactive> } @loading (minimum 200ms) { <div class="vue-chargement">Chargement…</div> }
+    }
+    @if (activeView === 'assistant') {
+      @defer { <app-assistant></app-assistant> } @loading (minimum 200ms) { <div class="vue-chargement">Chargement…</div> }
+    }
+    @if (activeView === 'premium') {
+      @defer { <app-premium></app-premium> } @loading (minimum 200ms) { <div class="vue-chargement">Chargement…</div> }
+    }
+    @if (activeView === 'statistiques' && estAdmin) {
+      @defer { <app-statistiques></app-statistiques> } @loading (minimum 200ms) { <div class="vue-chargement">Chargement…</div> }
+    }
 
     <app-trajet-detaill
       *ngIf="activeView === 'detail' && selectedTrajetId"
@@ -101,7 +112,7 @@
     ></app-trajet-detaill>
 
     <div class="profile-view" *ngIf="activeView === 'profile'">
-      <app-myprofile></app-myprofile>
+      @defer { <app-myprofile></app-myprofile> } @loading (minimum 200ms) { <div class="vue-chargement">Chargement…</div> }
     </div>
 
     <div *ngIf="activeView === 'notifications'">

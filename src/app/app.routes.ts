@@ -5,13 +5,11 @@ import { Creer } from './creer/creer';
 import { HomeDetaill } from './home-detaill/home-detaill';
 import { TrajetRecherche } from './trajet-recherche/trajet-recherche';
 import { TrajetDetaill } from './trajet-detaill/trajet-detaill';
-import { Myprofile } from './myprofile/myprofile';
 import { Mytrajet } from './mytrajet/mytrajet';
 import { NotificationComponent } from './notification/notification';
 import { Frends } from './frends/frends';
 import { Messanger } from './messanger/messanger';
 import { VerifyEmailComponent } from './verify-email/verify-email';
-import { AdminComponent } from './admin-users-component/admin-users-component';
 import { ResetPassword } from './reset-password/reset-password';
 import { ForgotPasswordComponent } from './forgot-password-component/forgot-password-component';
 import { Newtrajet } from './newtrajet/newtrajet';
@@ -19,14 +17,11 @@ import { MesReservations } from './mes-reservations/mes-reservations';
 import { Panier } from './panier/panier';
 import { authGuard } from './auth-guard';
 import { Accueil } from './accueil/accueil';
-import { CarteInteractiveComponent } from './carte-interactive/carte-interactive';
 import { VerificationAttenteComponent } from './verification-attente/verification-attente';
 import { Contact } from './contact/contact';
 import { CookiesComponent } from './cookies/cookies';
 import{DonneesComponent} from'./donnees/donnees';
 import { CguComponent } from './cgu/cgu';
-import { AssistantComponent } from './assistant/assistant';
-import  {PremiumComponent}from './premium/premium';
 
 
 export const routes: Routes = [
@@ -47,7 +42,10 @@ export const routes: Routes = [
   { path: 'home-detaill/:id', component: HomeDetaill },
   { path: 'recherche', component: TrajetRecherche },
   { path: 'trajet-detaill/:id', component: TrajetDetaill },
-  { path: 'map', component: CarteInteractiveComponent }, // 👈 AJOUTÉ — carte interactive
+  {
+    path: 'map',
+    loadComponent: () => import('./carte-interactive/carte-interactive').then(m => m.CarteInteractiveComponent)
+  }, // 👈 AJOUTÉ — carte interactive
 
   // 📩 Contact — la page est PUBLIQUE (coordonnées visibles par tous),
   // mais l'envoi du formulaire (POST) exige un compte connecté, géré
@@ -60,7 +58,11 @@ export const routes: Routes = [
   { path: 'notification', component: NotificationComponent, canActivate: [authGuard] },
 
   // 👤 Compte — protégé
-  { path: 'profile', component: Myprofile, canActivate: [authGuard] },
+  {
+    path: 'profile',
+    loadComponent: () => import('./myprofile/myprofile').then(m => m.Myprofile),
+    canActivate: [authGuard]
+  },
   { path: 'mytrajet', component: Mytrajet, canActivate: [authGuard] },
   { path: 'newtrajet', component: Newtrajet, canActivate: [authGuard] },
   { path: 'panier', component: Panier, canActivate: [authGuard] },
@@ -76,14 +78,25 @@ export const routes: Routes = [
   },
 
   // 🛡️ Administration — protégé
-  { path: 'admin/users', component: AdminComponent, canActivate: [authGuard] },
+  {
+    path: 'admin/users',
+    loadComponent: () => import('./admin-users-component/admin-users-component').then(m => m.AdminComponent),
+    canActivate: [authGuard]
+  },
   { path: 'verification-attente', component: VerificationAttenteComponent },
   { path: 'cookies', component: CookiesComponent },
   { path: 'donnees', component:  DonneesComponent },
   { path: 'cgu', component: CguComponent },
-  { path: 'assistant', component: AssistantComponent },
-  { path: 'premium', component: PremiumComponent, canActivate: [authGuard] },
+  {
+    path: 'assistant',
+    loadComponent: () => import('./assistant/assistant').then(m => m.AssistantComponent)
+  },
+  {
+    path: 'premium',
+    loadComponent: () => import('./premium/premium').then(m => m.PremiumComponent),
+    canActivate: [authGuard]
+  },
 
   // Fallback
   { path: '**', redirectTo: 'accueil' }
-];
+];

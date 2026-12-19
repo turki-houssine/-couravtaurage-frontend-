@@ -265,8 +265,21 @@ export class Service {
     return this.http.post<MessageDto>(`${this.apiUrl}/api/messages`, dto, this.getAuthHeaders());
   }
 
-  getConversation(userId1: number, userId2: number): Observable<MessageDto[]> {
-    return this.http.get<MessageDto[]>(`${this.apiUrl}/api/messages/conversation/${userId1}/${userId2}`, this.getAuthHeaders());
+  // taille : seulement les N derniers messages ; avantId : les messages plus anciens que celui-ci
+  getConversation(userId1: number, userId2: number, taille?: number, avantId?: number): Observable<MessageDto[]> {
+    let params = new HttpParams();
+    if (taille) params = params.set('taille', taille);
+    if (avantId) params = params.set('avantId', avantId);
+    return this.http.get<MessageDto[]>(`${this.apiUrl}/api/messages/conversation/${userId1}/${userId2}`, {
+      ...this.getAuthHeaders(),
+      params,
+    });
+  }
+
+  // Marque comme lus les messages reçus de "autreId" (message arrivé en temps réel)
+  marquerMessagesLus(lecteurId: number, autreId: number): Observable<any> {
+    const params = new HttpParams().set('lecteurId', lecteurId).set('autreId', autreId);
+    return this.http.post(`${this.apiUrl}/api/messages/lus`, {}, { ...this.getAuthHeaders(), params });
   }
 
  

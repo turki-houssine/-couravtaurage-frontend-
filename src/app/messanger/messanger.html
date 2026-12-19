@@ -52,6 +52,7 @@
       >
         <div class="ami-item__avatar">
           <img
+            loading="lazy"
             *ngIf="ami.photoUrl"
             [src]="photoUrl(ami.photoUrl)"
             [alt]="ami.prenom + ' ' + ami.nom"
@@ -127,6 +128,7 @@
         <li class="conv-item" *ngFor="let conv of conversations" (click)="ouvrirConversation(conv)">
           <div class="conv-item__avatar">
             <img
+              loading="lazy"
               *ngIf="conv.photoUrl"
               [src]="photoUrl(conv.photoUrl)"
               [alt]="conv.prenom + ' ' + conv.nom"
@@ -183,7 +185,7 @@
             type="button"
             class="btn-appel"
             (click)="lancerAppel('AUDIO')"
-            [disabled]="!!appelActif || !!appelEntrant"
+            [disabled]="appelOccupe"
             title="Appel vocal"
             aria-label="Appel vocal"
           >
@@ -193,7 +195,7 @@
             type="button"
             class="btn-appel"
             (click)="lancerAppel('VIDEO')"
-            [disabled]="!!appelActif || !!appelEntrant"
+            [disabled]="appelOccupe"
             title="Appel vidéo"
             aria-label="Appel vidéo"
           >
@@ -210,6 +212,15 @@
         <div class="state-block" *ngIf="!loadingMessages && messages.length === 0">
           <p>Aucun message. Dites bonjour 👋</p>
         </div>
+        <button
+          type="button"
+          class="btn-messages-anciens"
+          *ngIf="!loadingMessages && plusDeMessages"
+          (click)="chargerMessagesPlusAnciens()"
+          [disabled]="chargementAnciens"
+        >
+          {{ chargementAnciens ? 'Chargement…' : '↑ Voir les messages précédents' }}
+        </button>
         <div
           class="message"
           *ngFor="let msg of messages; trackBy: trackByMessageId"
@@ -693,6 +704,7 @@
           <div class="ami-item" *ngFor="let membre of groupeActif.membres">
             <div class="ami-item__avatar">
               <img
+                loading="lazy"
                 *ngIf="membre.photoUrl"
                 [src]="photoUrl(membre.photoUrl)"
                 [alt]="membre.prenom + ' ' + membre.nom"
@@ -796,131 +808,4 @@
     ></video>
   </div>
 
-  <!-- ══════════════ APPEL ENTRANT ══════════════ -->
-  <div class="appel-entrant" *ngIf="appelEntrant && !appelActif">
-    <div class="appel-entrant__avatar">
-      <img
-        *ngIf="appelEntrant.appelantPhotoUrl"
-        [src]="photoUrl(appelEntrant.appelantPhotoUrl)"
-        [alt]="appelEntrant.appelantPrenom"
-      />
-      <span *ngIf="!appelEntrant.appelantPhotoUrl">
-        {{ initiales(appelEntrant.appelantNom, appelEntrant.appelantPrenom) }}
-      </span>
-    </div>
-    <div class="appel-entrant__texte">
-      <strong>{{ appelEntrant.appelantPrenom }} {{ appelEntrant.appelantNom }}</strong>
-      <span>
-        {{ appelEntrant.type === 'VIDEO' ? '🎥 Appel vidéo entrant…' : '📞 Appel vocal entrant…' }}
-      </span>
-    </div>
-    <div class="appel-entrant__actions">
-      <button
-        type="button"
-        class="appel-btn appel-btn--refuser"
-        (click)="refuserAppel()"
-        title="Refuser"
-        aria-label="Refuser"
-      >
-        <i class="bi bi-telephone-x-fill"></i>
-      </button>
-      <button
-        type="button"
-        class="appel-btn appel-btn--accepter"
-        (click)="accepterAppel()"
-        title="Décrocher"
-        aria-label="Décrocher"
-      >
-        <i
-          class="bi"
-          [class.bi-telephone-fill]="appelEntrant.type === 'AUDIO'"
-          [class.bi-camera-video-fill]="appelEntrant.type === 'VIDEO'"
-        ></i>
-      </button>
-    </div>
-  </div>
-
-  <!-- ══════════════ APPEL EN COURS ══════════════ -->
-  <div
-    class="appel-overlay"
-    *ngIf="appelActif"
-    [class.appel-overlay--video]="appelActif.type === 'VIDEO'"
-  >
-    <!-- Vidéo de l'autre personne (plein écran) -->
-    <div
-      #videoDistante
-      class="appel-video-distante"
-      [class.appel-video-distante--visible]="appelActif.type === 'VIDEO' && distantAVideo"
-    ></div>
-
-    <!-- Avatar + nom quand il n'y a pas (encore) d'image -->
-    <div class="appel-infos" *ngIf="appelActif.type === 'AUDIO' || !distantAVideo">
-      <div class="appel-infos__avatar" [class.appel-infos__avatar--pulse]="etatAppel !== 'en-cours'">
-        <img
-          *ngIf="interlocuteur?.photoUrl"
-          [src]="photoUrl(interlocuteur?.photoUrl)"
-          [alt]="interlocuteur?.prenom"
-        />
-        <span *ngIf="!interlocuteur?.photoUrl">
-          {{ initiales(interlocuteur?.nom, interlocuteur?.prenom) }}
-        </span>
-      </div>
-      <h2 class="appel-infos__nom">{{ interlocuteur?.prenom }} {{ interlocuteur?.nom }}</h2>
-      <p class="appel-infos__etat">{{ texteEtatAppel() }}</p>
-    </div>
-
-    <!-- Bandeau du haut quand la vidéo de l'autre est affichée -->
-    <div class="appel-bandeau" *ngIf="appelActif.type === 'VIDEO' && distantAVideo">
-      <strong>{{ interlocuteur?.prenom }} {{ interlocuteur?.nom }}</strong>
-      <span>{{ texteEtatAppel() }}</span>
-    </div>
-
-    <!-- Ma caméra (petite vignette) -->
-    <div
-      #videoLocale
-      class="appel-video-locale"
-      [hidden]="appelActif.type !== 'VIDEO' || cameraCoupee"
-    ></div>
-
-    <!-- Boutons -->
-    <div class="appel-controles">
-      <button
-        type="button"
-        class="appel-btn"
-        [class.appel-btn--off]="microCoupe"
-        (click)="basculerMicro()"
-        [title]="microCoupe ? 'Réactiver le micro' : 'Couper le micro'"
-      >
-        <i class="bi" [class.bi-mic-fill]="!microCoupe" [class.bi-mic-mute-fill]="microCoupe"></i>
-      </button>
-
-      <button
-        *ngIf="appelActif.type === 'VIDEO'"
-        type="button"
-        class="appel-btn"
-        [class.appel-btn--off]="cameraCoupee"
-        (click)="basculerCamera()"
-        [title]="cameraCoupee ? 'Réactiver la caméra' : 'Couper la caméra'"
-      >
-        <i
-          class="bi"
-          [class.bi-camera-video-fill]="!cameraCoupee"
-          [class.bi-camera-video-off-fill]="cameraCoupee"
-        ></i>
-      </button>
-
-      <button
-        type="button"
-        class="appel-btn appel-btn--refuser"
-        (click)="raccrocher()"
-        title="Raccrocher"
-        aria-label="Raccrocher"
-      >
-        <i class="bi bi-telephone-x-fill"></i>
-      </button>
-    </div>
-  </div>
-
-  <!-- Petit message (Pas de réponse, Appel refusé...) -->
-  <div class="appel-toast" *ngIf="messageAppel">{{ messageAppel }}</div>
 </div>

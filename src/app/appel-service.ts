@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { BehaviorSubject, Observable, Subject, map } from 'rxjs';
 import type {
   IAgoraRTCClient,
   ICameraVideoTrack,
@@ -9,6 +9,15 @@ import type {
 } from 'agora-rtc-sdk-ng';
 import { environment } from '../environments/environment';
 import { Appel, TypeAppel } from './appel';
+
+/** Demande d'appel envoyée par la messagerie au composant global d'appel. */
+export interface DemandeAppel {
+  utilisateurId: number;
+  nom: string;
+  prenom: string;
+  photoUrl?: string | null;
+  type: TypeAppel;
+}
 
 export interface EvenementsAppel {
   onDistantRejoint: () => void;
@@ -29,35 +38,56 @@ export class AppelService {
   private micro: IMicrophoneAudioTrack | null = null;
   private camera: ICameraVideoTrack | null = null;
 
+  // État partagé entre la messagerie (boutons 📞 🎥) et le composant global d'appel
+  private occupeSujet = new BehaviorSubject<boolean>(false);
+  readonly occupe$ = this.occupeSujet.asObservable();
+  private demandesSujet = new Subject<DemandeAppel>();
+  readonly demandes$ = this.demandesSujet.asObservable();
+
   constructor(private http: HttpClient) {}
+
+  /** La messagerie demande un appel ; le composant global <app-appel-ui> s'en occupe. */
+  demanderAppel(demande: DemandeAppel): void {
+    if (!this.occupeSujet.value) this.demandesSujet.next(demande);
+  }
+
+  definirOccupe(occupe: boolean): void {
+    if (this.occupeSujet.value !== occupe) this.occupeSujet.next(occupe);
+  }
+
+  // Le JWT est ajouté à la main (l'intercepteur n'est pas activé dans app.config.ts)
+  private entetes(): { headers: HttpHeaders } {
+    const token = localStorage.getItem('token');
+    return { headers: new HttpHeaders(token ? { Authorization: `Bearer ${token}` } : {}) };
+  }
 
   // ───────────── Backend (sonnerie) ─────────────
 
   demarrer(destinataireId: number, type: TypeAppel): Observable<Appel> {
-    return this.http.post<Appel>(this.api, { destinataireId, type });
+    return this.http.post<Appel>(this.api, { destinataireId, type }, this.entetes());
   }
 
   /** null si personne ne m'appelle */
   appelEntrant(): Observable<Appel | null> {
     return this.http
-      .get<Appel>(`${this.api}/entrant`, { observe: 'response' })
+      .get<Appel>(`${this.api}/entrant`, { ...this.entetes(), observe: 'response' })
       .pipe(map((r) => (r.status === 204 ? null : r.body)));
   }
 
   etat(id: number): Observable<Appel> {
-    return this.http.get<Appel>(`${this.api}/${id}`);
+    return this.http.get<Appel>(`${this.api}/${id}`, this.entetes());
   }
 
   accepter(id: number): Observable<Appel> {
-    return this.http.post<Appel>(`${this.api}/${id}/accepter`, {});
+    return this.http.post<Appel>(`${this.api}/${id}/accepter`, {}, this.entetes());
   }
 
   refuser(id: number): Observable<Appel> {
-    return this.http.post<Appel>(`${this.api}/${id}/refuser`, {});
+    return this.http.post<Appel>(`${this.api}/${id}/refuser`, {}, this.entetes());
   }
 
   terminer(id: number): Observable<Appel> {
-    return this.http.post<Appel>(`${this.api}/${id}/terminer`, {});
+    return this.http.post<Appel>(`${this.api}/${id}/terminer`, {}, this.entetes());
   }
 
   /** Raccroche même si l'onglet se ferme (fetch keepalive). */

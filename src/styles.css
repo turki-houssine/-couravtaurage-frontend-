@@ -66,4 +66,10 @@
     cursor: pointer;
   }
   .btn-accent:hover { background: #2bbd88; }
-  @import "bootstrap-icons/font/bootstrap-icons.css";
+
+/* Petit message pendant le téléchargement d'une page lourde (carte, assistant, 3D...) */
+.vue-chargement {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--text-secondary);
+}
