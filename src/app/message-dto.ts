@@ -15,4 +15,5 @@ export interface MessageDto {
   typeMessage: TypeMessage;
   audioUrl?: string;
   dureeAudio?: number;
-}
+  mediaUrl?: string | null; // photo ou vidéo Cloudinary (IMAGE / VIDEO)
+}

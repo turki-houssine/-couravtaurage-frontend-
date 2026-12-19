@@ -16,6 +16,7 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
+            "allowedCommonJsDependencies": ["agora-rtc-sdk-ng"],
             "browser": "src/main.ts",
             "polyfills": [
               "zone.js"

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, ElementRef, HostListener, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Service } from '../service/service';
@@ -9,6 +9,10 @@ import { Groupe } from '../groupe';
 import { Membre } from '../membre';
 import { MessageGroupe } from '../message-groupe';
 import fixWebmDurationLib from 'webm-duration-fix';
+import { AppelService } from '../appel-service';
+import { Appel, TypeAppel } from '../appel';
+import { MediaService } from '../media-service';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-messanger',
@@ -71,10 +75,44 @@ export class Messanger implements OnInit, OnDestroy {
 
   private readonly DUREE_MAX_ENREGISTREMENT = 180; // 3 minutes
 
+  // ── PHOTOS / VIDÉOS (Cloudinary) ──
+  mediaEnPreparation: {
+    fichier: File;
+    apercu: string;
+    type: 'IMAGE' | 'VIDEO';
+    cible: 'conversation' | 'groupe';
+  } | null = null;
+  legendeMedia = '';
+  envoiMediaEnCours = false;
+  progressionMedia = 0;
+  mediaPleinEcran: { url: string; type: 'IMAGE' | 'VIDEO' } | null = null;
+
+  // ── APPELS VOCAUX / VIDÉO (Agora) ──
+  appelActif: Appel | null = null;   // appel sortant ou décroché
+  appelEntrant: Appel | null = null; // quelqu'un m'appelle
+  etatAppel: 'sortant' | 'connexion' | 'en-cours' | null = null;
+  interlocuteur: { nom: string; prenom: string; photoUrl?: string | null } | null = null;
+  dureeAppel = 0;
+  microCoupe = false;
+  cameraCoupee = false;
+  distantAVideo = false;
+  messageAppel = '';
+
+  @ViewChild('videoLocale') videoLocale?: ElementRef<HTMLDivElement>;
+  @ViewChild('videoDistante') videoDistante?: ElementRef<HTMLDivElement>;
+
+  private pollingAppelEntrant: any = null;
+  private pollingAppelActif: any = null;
+  private timerAppel: any = null;
+  private timerMessageAppel: any = null;
+  private sonnerie: { ctx: AudioContext; timer: any } | null = null;
+
   constructor(
     private service: Service,
     private groupeService: GroupeService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private appelService: AppelService,
+    public mediaService: MediaService
   ) {}
 
   ngOnInit(): void {
@@ -98,6 +136,10 @@ export class Messanger implements OnInit, OnDestroy {
           if (!this.rechercheConversation) this.chargerConversations();
         }, 15000);
 
+        // Appels entrants : vérification toutes les 3 secondes tant que la page est ouverte
+        this.verifierAppelEntrant();
+        this.pollingAppelEntrant = setInterval(() => this.verifierAppelEntrant(), 3000);
+
         this.cdr.detectChanges();
       },
       error: () => {
@@ -119,6 +161,16 @@ export class Messanger implements OnInit, OnDestroy {
     if (this.enregistrementActif) {
       this.annulerEnregistrement();
     }
+
+    if (this.pollingAppelEntrant) clearInterval(this.pollingAppelEntrant);
+    if (this.timerMessageAppel) clearTimeout(this.timerMessageAppel);
+    if (this.appelActif) {
+      this.appelService.terminer(this.appelActif.id).subscribe({ error: () => {} });
+    }
+    if (this.appelActif || this.appelEntrant) {
+      this.finirAppel('');
+    }
+    this.annulerMedia();
   }
 
   // ── AMIS ──
@@ -718,4 +770,397 @@ onAudioError(event: Event): void {
   const el = event.target as HTMLAudioElement;
   console.error('Audio error code:', el.error?.code, 'message:', el.error?.message, 'src:', el.currentSrc);
 }
+
+  // ══════════════════════════════════════════════
+  // ── PHOTOS & VIDÉOS (Cloudinary) ──
+  // ══════════════════════════════════════════════
+
+  onFichierChoisi(event: Event, cible: 'conversation' | 'groupe'): void {
+    const input = event.target as HTMLInputElement;
+    const fichier = input.files?.[0];
+    input.value = ''; // permet de rechoisir le même fichier
+    if (!fichier) return;
+
+    const type = this.mediaService.typeDuFichier(fichier);
+    if (!type) {
+      alert('Choisissez une photo ou une vidéo.');
+      return;
+    }
+    const max = type === 'IMAGE' ? this.mediaService.TAILLE_MAX_IMAGE : this.mediaService.TAILLE_MAX_VIDEO;
+    if (fichier.size > max) {
+      alert(`Fichier trop lourd (maximum ${Math.round(max / 1024 / 1024)} Mo).`);
+      return;
+    }
+
+    this.annulerMedia();
+    this.mediaEnPreparation = { fichier, apercu: URL.createObjectURL(fichier), type, cible };
+    this.legendeMedia = '';
+    this.progressionMedia = 0;
+    this.cdr.detectChanges();
+  }
+
+  annulerMedia(): void {
+    if (this.envoiMediaEnCours) return;
+    if (this.mediaEnPreparation) URL.revokeObjectURL(this.mediaEnPreparation.apercu);
+    this.mediaEnPreparation = null;
+    this.legendeMedia = '';
+    this.progressionMedia = 0;
+  }
+
+  async envoyerMedia(): Promise<void> {
+    const media = this.mediaEnPreparation;
+    if (!media || this.envoiMediaEnCours || !this.utilisateur?.id) return;
+
+    this.envoiMediaEnCours = true;
+    this.progressionMedia = 0;
+    this.cdr.detectChanges();
+
+    try {
+      const envoye = await this.mediaService.envoyerVersCloudinary(media.fichier, (pct) => {
+        this.progressionMedia = pct;
+        this.cdr.detectChanges();
+      });
+
+      const legende = this.legendeMedia.trim() || undefined;
+
+      if (media.cible === 'conversation' && this.conversationActive) {
+        const msg = await firstValueFrom(
+          this.mediaService.envoyerMessageMedia({
+            destinataireId: this.conversationActive.utilisateurId,
+            typeMessage: envoye.type,
+            mediaUrl: envoye.url,
+            dureeMedia: envoye.duree,
+            legende,
+          })
+        );
+        this.messages.push(msg);
+        this.chargerConversations();
+      } else if (media.cible === 'groupe' && this.groupeActif) {
+        const msg = await firstValueFrom(
+          this.mediaService.envoyerMessageMediaGroupe({
+            groupeId: this.groupeActif.id,
+            typeMessage: envoye.type,
+            mediaUrl: envoye.url,
+            dureeMedia: envoye.duree,
+            legende,
+          })
+        );
+        this.messagesGroupe.push(msg);
+      }
+
+      this.envoiMediaEnCours = false;
+      this.annulerMedia();
+    } catch (err: any) {
+      console.error('Erreur envoi média :', err);
+      alert(err?.error?.message || err?.message || "Échec de l'envoi du fichier.");
+      this.envoiMediaEnCours = false;
+    }
+    this.cdr.detectChanges();
+  }
+
+  estLegende(msg: MessageDto | MessageGroupe): boolean {
+    return !!msg.contenu && msg.contenu !== '📷 Photo' && msg.contenu !== '🎬 Vidéo';
+  }
+
+  ouvrirMediaPleinEcran(msg: MessageDto | MessageGroupe): void {
+    if (!msg.mediaUrl) return;
+    this.mediaPleinEcran = { url: msg.mediaUrl, type: msg.typeMessage === 'VIDEO' ? 'VIDEO' : 'IMAGE' };
+  }
+
+  fermerMediaPleinEcran(): void {
+    this.mediaPleinEcran = null;
+  }
+
+  // ══════════════════════════════════════════════
+  // ── APPELS VOCAUX & VIDÉO (Agora) ──
+  // ══════════════════════════════════════════════
+
+  lancerAppel(type: TypeAppel): void {
+    const conv = this.conversationActive;
+    if (!conv || this.appelActif || this.appelEntrant) return;
+
+    this.appelService.demarrer(conv.utilisateurId, type).subscribe({
+      next: async (appel) => {
+        this.appelActif = appel;
+        this.etatAppel = 'sortant';
+        this.interlocuteur = { nom: conv.nom, prenom: conv.prenom, photoUrl: conv.photoUrl };
+        this.reinitialiserControles();
+        this.cdr.detectChanges(); // crée les zones vidéo avant de rejoindre le canal
+
+        try {
+          await this.appelService.rejoindre(
+            appel,
+            this.videoLocale?.nativeElement,
+            this.videoDistante?.nativeElement,
+            this.evenementsAgora()
+          );
+        } catch (e) {
+          console.error('Erreur Agora :', e);
+          this.appelService.terminer(appel.id).subscribe({ error: () => {} });
+          this.finirAppel(this.messageErreurMedia(e, type));
+          return;
+        }
+
+        if (this.etatAppel === 'sortant') this.demarrerSonnerie('sortante');
+        this.pollingAppelActif = setInterval(() => this.verifierAppelActif(), 2500);
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.afficherMessageAppel(err.error?.message || "Impossible de lancer l'appel.");
+      },
+    });
+  }
+
+  accepterAppel(): void {
+    const appel = this.appelEntrant;
+    if (!appel) return;
+    this.arreterSonnerie();
+
+    this.appelService.accepter(appel.id).subscribe({
+      next: async (a) => {
+        this.appelEntrant = null;
+        this.appelActif = a;
+        this.etatAppel = 'connexion';
+        this.interlocuteur = { nom: a.appelantNom, prenom: a.appelantPrenom, photoUrl: a.appelantPhotoUrl };
+        this.reinitialiserControles();
+        this.cdr.detectChanges();
+
+        try {
+          await this.appelService.rejoindre(
+            a,
+            this.videoLocale?.nativeElement,
+            this.videoDistante?.nativeElement,
+            this.evenementsAgora()
+          );
+        } catch (e) {
+          console.error('Erreur Agora :', e);
+          this.appelService.terminer(a.id).subscribe({ error: () => {} });
+          this.finirAppel(this.messageErreurMedia(e, a.type));
+          return;
+        }
+
+        this.passerEnCours();
+        this.pollingAppelActif = setInterval(() => this.verifierAppelActif(), 3000);
+      },
+      error: (err) => {
+        this.appelEntrant = null;
+        this.afficherMessageAppel(err.error?.message || "L'appel n'est plus disponible.");
+      },
+    });
+  }
+
+  refuserAppel(): void {
+    const appel = this.appelEntrant;
+    if (!appel) return;
+    this.arreterSonnerie();
+    this.appelEntrant = null;
+    this.appelService.refuser(appel.id).subscribe({ error: () => {} });
+    this.cdr.detectChanges();
+  }
+
+  raccrocher(): void {
+    const appel = this.appelActif;
+    if (!appel) return;
+    this.appelService.terminer(appel.id).subscribe({
+      next: () => this.rechargerConversationDe(appel),
+      error: () => {},
+    });
+    this.finirAppel('Appel terminé');
+  }
+
+  async basculerMicro(): Promise<void> {
+    this.microCoupe = !this.microCoupe;
+    await this.appelService.couperMicro(this.microCoupe);
+    this.cdr.detectChanges();
+  }
+
+  async basculerCamera(): Promise<void> {
+    this.cameraCoupee = !this.cameraCoupee;
+    await this.appelService.couperCamera(this.cameraCoupee);
+    this.cdr.detectChanges();
+  }
+
+  texteEtatAppel(): string {
+    switch (this.etatAppel) {
+      case 'sortant':
+        return 'Appel en cours…';
+      case 'connexion':
+        return 'Connexion…';
+      case 'en-cours':
+        return this.formatDuree(this.dureeAppel);
+      default:
+        return '';
+    }
+  }
+
+  // Si l'onglet est fermé pendant un appel, on raccroche quand même
+  @HostListener('window:beforeunload')
+  onFermeturePage(): void {
+    if (this.appelActif) this.appelService.terminerEnQuittantLaPage(this.appelActif.id);
+    if (this.appelEntrant) this.appelService.terminerEnQuittantLaPage(this.appelEntrant.id);
+  }
+
+  private verifierAppelEntrant(): void {
+    if (!this.utilisateur?.id || this.appelActif) return;
+
+    this.appelService.appelEntrant().subscribe({
+      next: (appel) => {
+        if (appel && !this.appelEntrant) {
+          this.appelEntrant = appel;
+          this.demarrerSonnerie('entrante');
+        } else if (!appel && this.appelEntrant) {
+          // L'appelant a raccroché avant qu'on réponde
+          this.appelEntrant = null;
+          this.arreterSonnerie();
+          this.chargerConversations();
+        }
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
+  }
+
+  private verifierAppelActif(): void {
+    const appel = this.appelActif;
+    if (!appel) return;
+
+    this.appelService.etat(appel.id).subscribe({
+      next: (a) => {
+        if (this.appelActif?.id !== a.id) return;
+        if (a.statut === 'EN_COURS' && this.etatAppel === 'sortant') {
+          this.passerEnCours();
+        } else if (a.statut === 'REFUSE') {
+          this.rechargerConversationDe(a);
+          this.finirAppel('Appel refusé');
+        } else if (a.statut === 'MANQUE') {
+          this.rechargerConversationDe(a);
+          this.finirAppel('Pas de réponse');
+        } else if (a.statut === 'TERMINE') {
+          this.rechargerConversationDe(a);
+          this.finirAppel('Appel terminé');
+        }
+      },
+      error: () => {},
+    });
+  }
+
+  private evenementsAgora() {
+    return {
+      onDistantRejoint: () => {
+        if (this.etatAppel !== 'en-cours') this.passerEnCours();
+      },
+      onDistantParti: () => {
+        // L'autre a raccroché (ou perdu la connexion)
+        if (this.appelActif) this.raccrocher();
+      },
+      onDistantVideo: (active: boolean) => {
+        this.distantAVideo = active;
+        this.cdr.detectChanges();
+      },
+    };
+  }
+
+  private passerEnCours(): void {
+    if (this.etatAppel === 'en-cours') return;
+    this.etatAppel = 'en-cours';
+    this.arreterSonnerie();
+    this.dureeAppel = 0;
+    if (this.timerAppel) clearInterval(this.timerAppel);
+    this.timerAppel = setInterval(() => {
+      this.dureeAppel++;
+      this.cdr.detectChanges();
+    }, 1000);
+    this.cdr.detectChanges();
+  }
+
+  private finirAppel(message: string): void {
+    if (this.pollingAppelActif) clearInterval(this.pollingAppelActif);
+    if (this.timerAppel) clearInterval(this.timerAppel);
+    this.pollingAppelActif = null;
+    this.timerAppel = null;
+    this.arreterSonnerie();
+    this.appelService.quitter();
+
+    this.appelActif = null;
+    this.appelEntrant = null;
+    this.etatAppel = null;
+    this.interlocuteur = null;
+    this.distantAVideo = false;
+    this.dureeAppel = 0;
+
+    if (message) this.afficherMessageAppel(message);
+    this.cdr.detectChanges();
+  }
+
+  private reinitialiserControles(): void {
+    this.microCoupe = false;
+    this.cameraCoupee = false;
+    this.distantAVideo = false;
+    this.dureeAppel = 0;
+  }
+
+  private afficherMessageAppel(message: string): void {
+    this.messageAppel = message;
+    if (this.timerMessageAppel) clearTimeout(this.timerMessageAppel);
+    this.timerMessageAppel = setTimeout(() => {
+      this.messageAppel = '';
+      this.cdr.detectChanges();
+    }, 3500);
+    this.cdr.detectChanges();
+  }
+
+  /** Recharge la conversation pour afficher la ligne "📞 Appel vocal · 1:23". */
+  private rechargerConversationDe(appel: Appel): void {
+    const autreId = appel.appelantId === this.utilisateur?.id ? appel.destinataireId : appel.appelantId;
+    setTimeout(() => {
+      if (this.conversationActive?.utilisateurId === autreId) this.chargerMessages();
+      this.chargerConversations();
+    }, 800);
+  }
+
+  private messageErreurMedia(e: any, type: TypeAppel): string {
+    const nom = String(e?.name || e?.code || '');
+    if (nom.includes('PERMISSION') || nom.includes('NotAllowed')) {
+      return type === 'VIDEO'
+        ? 'Autorisez le micro et la caméra dans le navigateur.'
+        : 'Autorisez le micro dans le navigateur.';
+    }
+    if (nom.includes('NOT_FOUND') || nom.includes('NotFound')) {
+      return type === 'VIDEO' ? 'Aucune caméra ou micro détecté.' : 'Aucun micro détecté.';
+    }
+    return "La connexion de l'appel a échoué.";
+  }
+
+  // Petite sonnerie générée par le navigateur (pas de fichier audio à héberger)
+  private demarrerSonnerie(sens: 'entrante' | 'sortante'): void {
+    this.arreterSonnerie();
+    try {
+      const ctx = new AudioContext();
+      const bip = () => {
+        const notes = sens === 'entrante' ? [880, 660] : [440];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.value = freq;
+          gain.gain.value = 0.06;
+          osc.connect(gain).connect(ctx.destination);
+          const debut = ctx.currentTime + i * 0.25;
+          osc.start(debut);
+          osc.stop(debut + (sens === 'entrante' ? 0.22 : 0.9));
+        });
+      };
+      bip();
+      this.sonnerie = { ctx, timer: setInterval(bip, sens === 'entrante' ? 1500 : 3000) };
+    } catch {
+      this.sonnerie = null; // pas de son possible : l'appel fonctionne quand même
+    }
+  }
+
+  private arreterSonnerie(): void {
+    if (!this.sonnerie) return;
+    clearInterval(this.sonnerie.timer);
+    this.sonnerie.ctx.close().catch(() => {});
+    this.sonnerie = null;
+  }
 }
+

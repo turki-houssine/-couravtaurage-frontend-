@@ -1,1 +1,1 @@
-export type TypeMessage = 'TEXTE' | 'VOCAL';
+export type TypeMessage = 'TEXTE' | 'VOCAL' | 'IMAGE' | 'VIDEO' | 'APPEL';

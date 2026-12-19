@@ -176,6 +176,30 @@
         <span class="conv-panel__nom">
           {{ conversationActive.prenom }} {{ conversationActive.nom }}
         </span>
+
+        <!-- Appels vocaux / vidéo (Agora) -->
+        <div class="conv-panel__appels">
+          <button
+            type="button"
+            class="btn-appel"
+            (click)="lancerAppel('AUDIO')"
+            [disabled]="!!appelActif || !!appelEntrant"
+            title="Appel vocal"
+            aria-label="Appel vocal"
+          >
+            <i class="bi bi-telephone-fill"></i>
+          </button>
+          <button
+            type="button"
+            class="btn-appel"
+            (click)="lancerAppel('VIDEO')"
+            [disabled]="!!appelActif || !!appelEntrant"
+            title="Appel vidéo"
+            aria-label="Appel vidéo"
+          >
+            <i class="bi bi-camera-video-fill"></i>
+          </button>
+        </div>
       </header>
 
       <div class="messages">
@@ -210,7 +234,39 @@
             </ng-container>
             <ng-template #lecture>
               <!-- Message texte -->
-              <p class="message__texte" *ngIf="msg.typeMessage !== 'VOCAL'">{{ msg.contenu }}</p>
+              <p
+                class="message__texte"
+                *ngIf="msg.typeMessage === 'TEXTE' || !msg.typeMessage"
+              >
+                {{ msg.contenu }}
+              </p>
+
+              <!-- Trace d'appel (📞 Appel vocal · 1:23 / 📵 Appel manqué) -->
+              <p class="message__appel" *ngIf="msg.typeMessage === 'APPEL'">{{ msg.contenu }}</p>
+
+              <!-- Photo -->
+              <ng-container *ngIf="msg.typeMessage === 'IMAGE'">
+                <img
+                  class="message__image"
+                  [src]="mediaService.miniature(msg.mediaUrl)"
+                  alt="Photo"
+                  loading="lazy"
+                  (click)="ouvrirMediaPleinEcran(msg)"
+                />
+                <p class="message__texte message__legende" *ngIf="estLegende(msg)">{{ msg.contenu }}</p>
+              </ng-container>
+
+              <!-- Vidéo -->
+              <ng-container *ngIf="msg.typeMessage === 'VIDEO'">
+                <video
+                  class="message__video"
+                  [src]="msg.mediaUrl"
+                  controls
+                  playsinline
+                  preload="metadata"
+                ></video>
+                <p class="message__texte message__legende" *ngIf="estLegende(msg)">{{ msg.contenu }}</p>
+              </ng-container>
 
               <!-- Message vocal — lecteur custom -->
               <div class="message__audio" *ngIf="msg.typeMessage === 'VOCAL'">
@@ -246,7 +302,7 @@
                 <button
                   type="button"
                   class="btn-icone"
-                  *ngIf="msg.typeMessage !== 'VOCAL'"
+                  *ngIf="msg.typeMessage === 'TEXTE' || !msg.typeMessage"
                   (click)="commencerEdition(msg)"
                   aria-label="Modifier"
                 >
@@ -266,12 +322,35 @@
         </div>
       </div>
 
+      <!-- Aperçu de la photo / vidéo avant l'envoi -->
+      <ng-container
+        *ngTemplateOutlet="apercuMedia; context: { cible: 'conversation' }"
+      ></ng-container>
+
       <!-- Formulaire d'envoi (masqué pendant un enregistrement pour cette conversation) -->
       <form
         class="message-form"
         (ngSubmit)="envoyerMessage()"
         *ngIf="!enregistrementActif || cibleEnregistrement !== 'conversation'"
       >
+        <input
+          #fichierConversation
+          type="file"
+          accept="image/*,video/*"
+          hidden
+          (change)="onFichierChoisi($event, 'conversation')"
+        />
+        <button
+          type="button"
+          class="message-form__micro"
+          (click)="fichierConversation.click()"
+          [disabled]="envoiEnCours || envoiVocalEnCours || envoiMediaEnCours"
+          title="Envoyer une photo ou une vidéo"
+          aria-label="Envoyer une photo ou une vidéo"
+        >
+          <i class="bi bi-image"></i>
+        </button>
+
         <input
           type="text"
           class="message-form__input"
@@ -305,7 +384,7 @@
         class="message-form__hint"
         *ngIf="!enregistrementActif || cibleEnregistrement !== 'conversation'"
       >
-        Appuyez sur le micro pour envoyer un message vocal.
+        Micro pour un vocal, image pour une photo ou une vidéo, 📞 / 🎥 en haut pour appeler.
       </p>
 
       <!-- Barre d'enregistrement en cours -->
@@ -438,7 +517,36 @@
               </span>
 
               <!-- Message texte -->
-              <p class="message__texte" *ngIf="msg.typeMessage !== 'VOCAL'">{{ msg.contenu }}</p>
+              <p
+                class="message__texte"
+                *ngIf="msg.typeMessage === 'TEXTE' || msg.typeMessage === 'APPEL' || !msg.typeMessage"
+              >
+                {{ msg.contenu }}
+              </p>
+
+              <!-- Photo -->
+              <ng-container *ngIf="msg.typeMessage === 'IMAGE'">
+                <img
+                  class="message__image"
+                  [src]="mediaService.miniature(msg.mediaUrl)"
+                  alt="Photo"
+                  loading="lazy"
+                  (click)="ouvrirMediaPleinEcran(msg)"
+                />
+                <p class="message__texte message__legende" *ngIf="estLegende(msg)">{{ msg.contenu }}</p>
+              </ng-container>
+
+              <!-- Vidéo -->
+              <ng-container *ngIf="msg.typeMessage === 'VIDEO'">
+                <video
+                  class="message__video"
+                  [src]="msg.mediaUrl"
+                  controls
+                  playsinline
+                  preload="metadata"
+                ></video>
+                <p class="message__texte message__legende" *ngIf="estLegende(msg)">{{ msg.contenu }}</p>
+              </ng-container>
 
               <!-- Message vocal — lecteur custom -->
               <div class="message__audio" *ngIf="msg.typeMessage === 'VOCAL'">
@@ -477,11 +585,33 @@
           </div>
         </div>
 
+        <ng-container
+          *ngTemplateOutlet="apercuMedia; context: { cible: 'groupe' }"
+        ></ng-container>
+
         <form
           class="message-form"
           (ngSubmit)="envoyerMessageGroupe()"
           *ngIf="!enregistrementActif || cibleEnregistrement !== 'groupe'"
         >
+          <input
+            #fichierGroupe
+            type="file"
+            accept="image/*,video/*"
+            hidden
+            (change)="onFichierChoisi($event, 'groupe')"
+          />
+          <button
+            type="button"
+            class="message-form__micro"
+            (click)="fichierGroupe.click()"
+            [disabled]="envoiGroupeEnCours || envoiVocalEnCours || envoiMediaEnCours"
+            title="Envoyer une photo ou une vidéo"
+            aria-label="Envoyer une photo ou une vidéo"
+          >
+            <i class="bi bi-image"></i>
+          </button>
+
           <input
             type="text"
             class="message-form__input"
@@ -586,4 +716,211 @@
       </ng-container>
     </ng-container>
   </section>
+
+  <!-- ══════════════ APERÇU PHOTO / VIDÉO AVANT ENVOI ══════════════ -->
+  <ng-template #apercuMedia let-cible="cible">
+    <div class="media-apercu" *ngIf="mediaEnPreparation && mediaEnPreparation.cible === cible">
+      <div class="media-apercu__visuel">
+        <img
+          *ngIf="mediaEnPreparation.type === 'IMAGE'"
+          [src]="mediaEnPreparation.apercu"
+          alt="Aperçu"
+        />
+        <video
+          *ngIf="mediaEnPreparation.type === 'VIDEO'"
+          [src]="mediaEnPreparation.apercu"
+          muted
+          playsinline
+          controls
+        ></video>
+      </div>
+
+      <div class="media-apercu__corps">
+        <span class="media-apercu__nom">
+          {{ mediaEnPreparation.type === 'IMAGE' ? '📷' : '🎬' }} {{ mediaEnPreparation.fichier.name }}
+        </span>
+        <input
+          type="text"
+          class="message-form__input"
+          placeholder="Ajouter une légende (facultatif)"
+          [(ngModel)]="legendeMedia"
+          [ngModelOptions]="{ standalone: true }"
+          [disabled]="envoiMediaEnCours"
+          maxlength="200"
+          (keydown.enter)="envoyerMedia()"
+        />
+
+        <div class="media-apercu__progression" *ngIf="envoiMediaEnCours">
+          <div class="media-apercu__barre" [style.width.%]="progressionMedia"></div>
+          <span>{{ progressionMedia }} %</span>
+        </div>
+
+        <div class="media-apercu__actions">
+          <button
+            type="button"
+            class="enregistrement__annuler"
+            (click)="annulerMedia()"
+            [disabled]="envoiMediaEnCours"
+          >
+            Annuler
+          </button>
+          <button
+            type="button"
+            class="media-apercu__envoyer"
+            (click)="envoyerMedia()"
+            [disabled]="envoiMediaEnCours"
+          >
+            {{ envoiMediaEnCours ? 'Envoi…' : 'Envoyer ➤' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- ══════════════ PHOTO / VIDÉO EN GRAND ══════════════ -->
+  <div class="media-plein-ecran" *ngIf="mediaPleinEcran" (click)="fermerMediaPleinEcran()">
+    <button type="button" class="media-plein-ecran__fermer" aria-label="Fermer">✕</button>
+    <img
+      *ngIf="mediaPleinEcran.type === 'IMAGE'"
+      [src]="mediaPleinEcran.url"
+      alt="Photo"
+      (click)="$event.stopPropagation()"
+    />
+    <video
+      *ngIf="mediaPleinEcran.type === 'VIDEO'"
+      [src]="mediaPleinEcran.url"
+      controls
+      autoplay
+      playsinline
+      (click)="$event.stopPropagation()"
+    ></video>
+  </div>
+
+  <!-- ══════════════ APPEL ENTRANT ══════════════ -->
+  <div class="appel-entrant" *ngIf="appelEntrant && !appelActif">
+    <div class="appel-entrant__avatar">
+      <img
+        *ngIf="appelEntrant.appelantPhotoUrl"
+        [src]="photoUrl(appelEntrant.appelantPhotoUrl)"
+        [alt]="appelEntrant.appelantPrenom"
+      />
+      <span *ngIf="!appelEntrant.appelantPhotoUrl">
+        {{ initiales(appelEntrant.appelantNom, appelEntrant.appelantPrenom) }}
+      </span>
+    </div>
+    <div class="appel-entrant__texte">
+      <strong>{{ appelEntrant.appelantPrenom }} {{ appelEntrant.appelantNom }}</strong>
+      <span>
+        {{ appelEntrant.type === 'VIDEO' ? '🎥 Appel vidéo entrant…' : '📞 Appel vocal entrant…' }}
+      </span>
+    </div>
+    <div class="appel-entrant__actions">
+      <button
+        type="button"
+        class="appel-btn appel-btn--refuser"
+        (click)="refuserAppel()"
+        title="Refuser"
+        aria-label="Refuser"
+      >
+        <i class="bi bi-telephone-x-fill"></i>
+      </button>
+      <button
+        type="button"
+        class="appel-btn appel-btn--accepter"
+        (click)="accepterAppel()"
+        title="Décrocher"
+        aria-label="Décrocher"
+      >
+        <i
+          class="bi"
+          [class.bi-telephone-fill]="appelEntrant.type === 'AUDIO'"
+          [class.bi-camera-video-fill]="appelEntrant.type === 'VIDEO'"
+        ></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════ APPEL EN COURS ══════════════ -->
+  <div
+    class="appel-overlay"
+    *ngIf="appelActif"
+    [class.appel-overlay--video]="appelActif.type === 'VIDEO'"
+  >
+    <!-- Vidéo de l'autre personne (plein écran) -->
+    <div
+      #videoDistante
+      class="appel-video-distante"
+      [class.appel-video-distante--visible]="appelActif.type === 'VIDEO' && distantAVideo"
+    ></div>
+
+    <!-- Avatar + nom quand il n'y a pas (encore) d'image -->
+    <div class="appel-infos" *ngIf="appelActif.type === 'AUDIO' || !distantAVideo">
+      <div class="appel-infos__avatar" [class.appel-infos__avatar--pulse]="etatAppel !== 'en-cours'">
+        <img
+          *ngIf="interlocuteur?.photoUrl"
+          [src]="photoUrl(interlocuteur?.photoUrl)"
+          [alt]="interlocuteur?.prenom"
+        />
+        <span *ngIf="!interlocuteur?.photoUrl">
+          {{ initiales(interlocuteur?.nom, interlocuteur?.prenom) }}
+        </span>
+      </div>
+      <h2 class="appel-infos__nom">{{ interlocuteur?.prenom }} {{ interlocuteur?.nom }}</h2>
+      <p class="appel-infos__etat">{{ texteEtatAppel() }}</p>
+    </div>
+
+    <!-- Bandeau du haut quand la vidéo de l'autre est affichée -->
+    <div class="appel-bandeau" *ngIf="appelActif.type === 'VIDEO' && distantAVideo">
+      <strong>{{ interlocuteur?.prenom }} {{ interlocuteur?.nom }}</strong>
+      <span>{{ texteEtatAppel() }}</span>
+    </div>
+
+    <!-- Ma caméra (petite vignette) -->
+    <div
+      #videoLocale
+      class="appel-video-locale"
+      [hidden]="appelActif.type !== 'VIDEO' || cameraCoupee"
+    ></div>
+
+    <!-- Boutons -->
+    <div class="appel-controles">
+      <button
+        type="button"
+        class="appel-btn"
+        [class.appel-btn--off]="microCoupe"
+        (click)="basculerMicro()"
+        [title]="microCoupe ? 'Réactiver le micro' : 'Couper le micro'"
+      >
+        <i class="bi" [class.bi-mic-fill]="!microCoupe" [class.bi-mic-mute-fill]="microCoupe"></i>
+      </button>
+
+      <button
+        *ngIf="appelActif.type === 'VIDEO'"
+        type="button"
+        class="appel-btn"
+        [class.appel-btn--off]="cameraCoupee"
+        (click)="basculerCamera()"
+        [title]="cameraCoupee ? 'Réactiver la caméra' : 'Couper la caméra'"
+      >
+        <i
+          class="bi"
+          [class.bi-camera-video-fill]="!cameraCoupee"
+          [class.bi-camera-video-off-fill]="cameraCoupee"
+        ></i>
+      </button>
+
+      <button
+        type="button"
+        class="appel-btn appel-btn--refuser"
+        (click)="raccrocher()"
+        title="Raccrocher"
+        aria-label="Raccrocher"
+      >
+        <i class="bi bi-telephone-x-fill"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Petit message (Pas de réponse, Appel refusé...) -->
+  <div class="appel-toast" *ngIf="messageAppel">{{ messageAppel }}</div>
 </div>
