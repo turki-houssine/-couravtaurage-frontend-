@@ -1,0 +1,92 @@
+<main class="conf">
+  <a class="conf-retour" routerLink="/home">← Retour à Courvoiturage</a>
+
+  <h1>Politique de confidentialité</h1>
+  <p class="conf-date">Dernière mise à jour : {{ miseAJour }}</p>
+
+  <p>
+    Courvoiturage (courvoiturage.vercel.app) est une application de covoiturage en Tunisie.
+    Cette page explique quelles données nous collectons, pourquoi, où elles sont stockées et
+    comment vous pouvez les consulter ou les supprimer. Nous traitons vos données conformément à la
+    loi organique n° 2004-63 du 27 juillet 2004 portant sur la protection des données à caractère personnel.
+  </p>
+
+  <h2>1. Données que nous collectons</h2>
+  <ul>
+    <li><strong>Compte :</strong> nom, prénom, adresse email, mot de passe (stocké chiffré), photo de profil, et les informations que vous ajoutez à votre profil.</li>
+    <li><strong>Trajets et réservations :</strong> villes et points de départ et d'arrivée, dates, prix, places, véhicule (marque, modèle, couleur, immatriculation), réservations, avis et notes.</li>
+    <li><strong>Messagerie :</strong> messages texte, messages vocaux, photos et vidéos que vous envoyez à d'autres utilisateurs ou à un groupe de trajet.</li>
+    <li><strong>Appels vocaux et vidéo :</strong> nous enregistrons seulement l'existence de l'appel (qui, quand, durée). Le son et l'image ne sont <strong>jamais enregistrés</strong>.</li>
+    <li><strong>Position en direct :</strong> uniquement si vous êtes conducteur et que vous appuyez sur « Démarrer le trajet ». Elle est envoyée aux passagers confirmés de ce trajet, gardée en mémoire seulement pendant le trajet, et <strong>jamais enregistrée</strong> dans notre base de données.</li>
+    <li><strong>Assistant Rafik :</strong> les questions que vous posez à l'assistant et ses réponses.</li>
+    <li><strong>Paiements :</strong> le montant et le statut. Les données de carte bancaire sont saisies chez notre prestataire de paiement et ne passent pas par nos serveurs.</li>
+    <li><strong>Données techniques :</strong> pages visitées (statistiques anonymes), préférences de cookies.</li>
+  </ul>
+
+  <h2>2. Pourquoi nous les utilisons</h2>
+  <ul>
+    <li>Créer et sécuriser votre compte (vérification de l'email, réinitialisation du mot de passe).</li>
+    <li>Publier, rechercher et réserver des trajets, et mettre en relation conducteurs et passagers.</li>
+    <li>Permettre la messagerie, les appels et le suivi du trajet entre les participants.</li>
+    <li>Vous envoyer des notifications et des emails liés au service (pas de publicité).</li>
+    <li>Améliorer l'application et prévenir les abus.</li>
+  </ul>
+  <p>Nous ne vendons jamais vos données et nous ne les utilisons pas pour de la publicité.</p>
+
+  <h2>3. Services utilisés</h2>
+  <p>Pour faire fonctionner Courvoiturage, certaines données passent par ces prestataires :</p>
+  <ul>
+    <li><strong>Render</strong> (serveur de l'application) et <strong>Vercel</strong> (site web).</li>
+    <li><strong>Supabase</strong> (base de données et stockage des photos de profil et messages vocaux, en Union européenne).</li>
+    <li><strong>Cloudinary</strong> (stockage des photos et vidéos envoyées dans la messagerie).</li>
+    <li><strong>Agora</strong> (transport du son et de l'image pendant les appels, sans enregistrement).</li>
+    <li><strong>Google Gemini</strong> (réponses de l'assistant Rafik et interprétation des lieux dans la recherche).</li>
+    <li><strong>Mapbox</strong> et <strong>OpenStreetMap / Nominatim</strong> (cartes et recherche de lieux).</li>
+    <li><strong>Konnect</strong> (paiement en ligne).</li>
+  </ul>
+
+  <h2>4. Utilisation des services Google (API Gmail)</h2>
+  <p>
+    Courvoiturage utilise l'API Gmail <strong>uniquement pour envoyer</strong>, depuis la propre adresse
+    email de l'application, les emails liés au service (vérification de compte, mot de passe oublié,
+    réponses au formulaire de contact). Nous ne demandons jamais l'accès à votre compte Google, et nous
+    ne lisons, ne stockons et ne partageons aucune donnée de votre boîte Gmail.
+  </p>
+  <p>
+    L'utilisation des informations reçues des API Google respecte la
+    <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">
+      Google API Services User Data Policy</a>, y compris les exigences d'utilisation limitée (Limited Use).
+  </p>
+
+  <h2>5. Durée de conservation</h2>
+  <ul>
+    <li>Les données du compte sont conservées tant que le compte existe.</li>
+    <li>La position en direct est effacée à la fin du trajet (et au plus tard 3 heures sans nouvelle position).</li>
+    <li>Les liens de suivi partagés avec un proche expirent automatiquement après le trajet.</li>
+  </ul>
+
+  <h2>6. Vos droits</h2>
+  <p>Vous pouvez à tout moment :</p>
+  <ul>
+    <li>consulter et <strong>télécharger</strong> vos données (page « Mes données ») ;</li>
+    <li>corriger vos informations depuis votre profil ;</li>
+    <li>désactiver ou <strong>supprimer votre compte</strong> ;</li>
+    <li>nous contacter pour toute question ou réclamation.</li>
+  </ul>
+  <p>
+    Vous pouvez aussi vous adresser à l'Instance Nationale de Protection des Données Personnelles (INPDP).
+  </p>
+
+  <h2>7. Sécurité</h2>
+  <p>
+    Les échanges avec l'application sont chiffrés (HTTPS). Les mots de passe sont stockés sous forme chiffrée,
+    l'accès aux données est protégé par un jeton de connexion, et chaque utilisateur ne peut voir que ses
+    propres conversations et trajets.
+  </p>
+
+  <h2>8. Contact</h2>
+  <p>
+    Pour toute question sur vos données : <a [href]="'mailto:' + emailContact">{{ emailContact }}</a>
+    ou la page <a routerLink="/contact">Contact</a>.
+  </p>
+</main>

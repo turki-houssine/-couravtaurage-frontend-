@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { Service } from '../service/service';
+import { SuiviCarteComponent } from '../suivi-carte/suivi-carte';
 
 
 interface ReservationAffichee {
@@ -41,7 +42,7 @@ interface AvisSoumis {
 @Component({
   selector: 'app-mes-reservations',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SuiviCarteComponent],
   templateUrl: './mes-reservations.html',
   styleUrl: './mes-reservations.css',
 })
@@ -59,6 +60,19 @@ export class MesReservations implements OnInit, OnChanges, OnDestroy {
   private dejaCharge = false;
   private ongletInitialise = false;
   private subscription?: Subscription;
+
+  // ── SUIVI DU CONDUCTEUR EN DIRECT ──
+  trajetSuiviId: number | null = null;
+
+  /** « Suivre le conducteur » : réservation confirmée, le jour du trajet (±12 h). */
+  peutSuivre(r: ReservationAffichee): boolean {
+    if (r.statut !== 'CONFIRME' || !r.trajetId || !r.dateDepart) return false;
+    return Math.abs(new Date(r.dateDepart).getTime() - Date.now()) <= 12 * 3600 * 1000;
+  }
+
+  ouvrirSuivi(r: ReservationAffichee): void {
+    this.trajetSuiviId = r.trajetId ?? null;
+  }
 
   // ── ANNULATION ──
   annulationEnCoursId: number | null = null;
@@ -393,4 +407,4 @@ export class MesReservations implements OnInit, OnChanges, OnDestroy {
       }
     }
   }
-}
+}

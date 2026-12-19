@@ -208,7 +208,16 @@
         </div>
 
         <!-- Actions -->
-        <div class="carte-footer" *ngIf="r.statut === 'EN_ATTENTE' || r.statut === 'TERMINE'">
+        <div class="carte-footer" *ngIf="r.statut === 'EN_ATTENTE' || r.statut === 'TERMINE' || peutSuivre(r)">
+          <button
+            type="button"
+            class="btn-suivre"
+            *ngIf="peutSuivre(r)"
+            (click)="ouvrirSuivi(r)"
+          >
+            📍 Suivre le conducteur en direct
+          </button>
+
           <button
             type="button"
             class="btn-annuler"
@@ -313,3 +322,10 @@
     </div>
   </div>
 </div>
+
+<!-- Carte de suivi du conducteur en direct (téléchargée seulement à l'ouverture) -->
+@if (trajetSuiviId) {
+  @defer {
+    <app-suivi-carte [trajetId]="trajetSuiviId" (fermer)="trajetSuiviId = null"></app-suivi-carte>
+  }
+}

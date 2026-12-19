@@ -1,0 +1,159 @@
+:host {
+  --bg-card: #101c31;
+  --bg-card-hover: #16233b;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --text-primary: #f5f8fc;
+  --text-secondary: #94a3b8;
+  --danger: #e5636b;
+  --accent: #2dd4bf;
+}
+
+.sos-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 2300;
+  background: rgba(3, 8, 16, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.sos-fenetre {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid rgba(229, 99, 107, 0.5);
+  border-radius: 18px;
+  padding: 22px 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.sos-fermer {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  cursor: pointer;
+}
+
+.sos-titre {
+  margin: 0 0 6px;
+  font-size: 1.4rem;
+  color: var(--danger);
+}
+
+.sos-texte {
+  margin: 0 0 12px;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.sos-texte strong {
+  color: var(--text-primary);
+}
+
+.sos-secours {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.sos-appel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(229, 99, 107, 0.14);
+  border: 1px solid rgba(229, 99, 107, 0.4);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.sos-appel:hover {
+  background: rgba(229, 99, 107, 0.25);
+}
+
+.sos-appel__icone {
+  font-size: 1.4rem;
+}
+
+.sos-appel__nom {
+  flex: 1;
+}
+
+.sos-appel__numero {
+  font-size: 1.3rem;
+  color: var(--danger);
+}
+
+.sos-proche h3 {
+  font-size: 1rem;
+  margin: 0 0 6px;
+}
+
+.sos-envois,
+.sos-saisie {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sos-saisie input {
+  flex: 1;
+  min-width: 150px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+}
+
+.sos-envoi {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sos-envoi--whatsapp {
+  background: #25d366;
+  border-color: #25d366;
+  color: #06251f;
+  flex: 1;
+}
+
+.sos-envoi:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.sos-lien {
+  border: none;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  margin-left: 6px;
+}
+
+.sos-erreur {
+  color: var(--danger);
+  font-size: 0.85rem;
+  margin: 8px 0 0;
+}

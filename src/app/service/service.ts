@@ -679,7 +679,7 @@ export class Service {
   // ── Recherche de conversations ──
 
 getConversations(userId: number) {
-  return this.http.get<ConversationDto[]>(`${this.apiUrl}/api/messages/conversations/${userId}`);
+  return this.http.get<ConversationDto[]>(`${this.apiUrl}/api/messages/conversations/${userId}`, this.getAuthHeaders());
 }
 rechercherConversations(userId: number, motCle: string) {
   let params = new HttpParams();
@@ -689,7 +689,7 @@ rechercherConversations(userId: number, motCle: string) {
 
   return this.http.get<ConversationDto[]>(
     `${this.apiUrl}/api/messages/conversations/${userId}/recherche`,
-    { params }
+    { ...this.getAuthHeaders(), params }
   );
 }
 showCarteInteractive(): void {

@@ -1,0 +1,60 @@
+<div class="suivi" [class.suivi--fenetre]="enFenetre" [class.suivi--page]="!enFenetre">
+  <!-- En-tête -->
+  <header class="suivi-entete">
+    <button *ngIf="enFenetre" type="button" class="suivi-btn-rond" (click)="fermer.emit()" aria-label="Fermer">←</button>
+    <div class="suivi-entete__texte">
+      <strong>{{ titre }}</strong>
+      <span *ngIf="suivi?.conducteurPrenom">
+        Conducteur : {{ suivi?.conducteurPrenom }} {{ suivi?.conducteurNom }}
+      </span>
+    </div>
+    <button type="button" class="suivi-btn-sos" (click)="ouvrirSos()">SOS</button>
+  </header>
+
+  <!-- Carte -->
+  <div class="suivi-carte">
+    <div #carteEl class="suivi-carte__leaflet"></div>
+    <button
+      *ngIf="suivi?.position"
+      type="button"
+      class="suivi-btn-rond suivi-recentrer"
+      (click)="recentrer()"
+      title="Centrer sur la voiture"
+    >
+      🎯
+    </button>
+    <div class="suivi-voile" *ngIf="chargement">Chargement du suivi…</div>
+  </div>
+
+  <!-- Panneau du bas -->
+  <section class="suivi-panneau">
+    <p class="suivi-erreur" *ngIf="erreur">{{ erreur }}</p>
+
+    <ng-container *ngIf="suivi && !erreur">
+      <p class="suivi-statut">{{ statut }}</p>
+      <p class="suivi-detail" *ngIf="detailDistance">{{ detailDistance }}</p>
+      <p class="suivi-fraicheur" [class.suivi-fraicheur--ancienne]="positionAncienne" *ngIf="fraicheur">
+        <span class="suivi-point" [class.suivi-point--ancien]="positionAncienne"></span>{{ fraicheur }}
+      </p>
+
+      <div class="suivi-vehicule" *ngIf="suivi.vehicule || suivi.immatriculation">
+        🚙 {{ suivi.vehicule }}
+        <span class="suivi-plaque" *ngIf="suivi.immatriculation">{{ suivi.immatriculation }}</span>
+      </div>
+
+      <div class="suivi-actions" *ngIf="trajetId">
+        <button type="button" class="suivi-btn" (click)="partagerAvecUnProche()" [disabled]="partageEnCours">
+          👨‍👩‍👧 {{ partageEnCours ? 'Création du lien…' : 'Partager avec un proche' }}
+        </button>
+      </div>
+      <p class="suivi-message" *ngIf="messagePartage">{{ messagePartage }}</p>
+    </ng-container>
+  </section>
+</div>
+
+<app-sos
+  *ngIf="afficherSos"
+  [lienSuivi]="lienPartage"
+  [descriptionTrajet]="titre"
+  (fermer)="afficherSos = false"
+></app-sos>

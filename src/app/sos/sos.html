@@ -1,0 +1,45 @@
+<div class="sos-fond" (click)="fermer.emit()">
+  <div class="sos-fenetre" (click)="$event.stopPropagation()" role="dialog" aria-label="Urgence">
+    <button type="button" class="sos-fermer" (click)="fermer.emit()" aria-label="Fermer">✕</button>
+
+    <h2 class="sos-titre">🆘 Urgence</h2>
+    <p class="sos-texte">En cas de danger, appelez directement les secours :</p>
+
+    <div class="sos-secours">
+      <a *ngFor="let s of secours" class="sos-appel" [href]="'tel:' + s.numero">
+        <span class="sos-appel__icone">{{ s.icone }}</span>
+        <span class="sos-appel__nom">{{ s.nom }}</span>
+        <span class="sos-appel__numero">{{ s.numero }}</span>
+      </a>
+    </div>
+
+    <div class="sos-proche">
+      <h3>Prévenir un proche</h3>
+
+      <ng-container *ngIf="!modifierContact; else saisie">
+        <p class="sos-texte">
+          Contact d'urgence : <strong>{{ contact }}</strong>
+          <button type="button" class="sos-lien" (click)="modifierContact = true">Modifier</button>
+        </p>
+        <div class="sos-envois">
+          <button type="button" class="sos-envoi sos-envoi--whatsapp" (click)="envoyerPosition('whatsapp')" [disabled]="envoiEnCours">
+            {{ envoiEnCours ? 'Localisation…' : 'Envoyer ma position par WhatsApp' }}
+          </button>
+          <button type="button" class="sos-envoi" (click)="envoyerPosition('sms')" [disabled]="envoiEnCours">
+            Par SMS
+          </button>
+        </div>
+      </ng-container>
+
+      <ng-template #saisie>
+        <p class="sos-texte">Numéro d'un proche (gardé seulement sur ce téléphone) :</p>
+        <div class="sos-saisie">
+          <input type="tel" [(ngModel)]="contact" placeholder="ex. 22 123 456" (keydown.enter)="enregistrerContact()" />
+          <button type="button" class="sos-envoi" (click)="enregistrerContact()">Enregistrer</button>
+        </div>
+      </ng-template>
+
+      <p class="sos-erreur" *ngIf="erreur">{{ erreur }}</p>
+    </div>
+  </div>
+</div>

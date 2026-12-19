@@ -1,0 +1,112 @@
+.partage {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 1900;
+  width: min(520px, calc(100vw - 24px));
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #101c31;
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  color: #f5f8fc;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.partage-reduire {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  border: none;
+  background: none;
+  color: #94a3b8;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.partage-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 24px;
+}
+
+.partage-info div {
+  display: flex;
+  flex-direction: column;
+}
+
+.partage-info span {
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.partage-point {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #2dd4bf;
+  animation: partage-pulse 1.6s ease-out infinite;
+}
+
+.partage-conseil {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+.partage-erreur {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: #fbbf24;
+}
+
+.partage-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.partage-btn {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #16233b;
+  color: #f5f8fc;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.partage-btn--principal {
+  flex: 1;
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+  color: #06251f;
+}
+
+.partage-btn--sos {
+  background: #e5636b;
+  border-color: #e5636b;
+  color: #fff;
+  font-weight: 800;
+}
+
+.partage-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.partage-ok {
+  flex: 1;
+  font-size: 0.85rem;
+  color: #2dd4bf;
+}
+
+@keyframes partage-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.6); }
+  100% { box-shadow: 0 0 0 12px rgba(45, 212, 191, 0); }
+}

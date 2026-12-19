@@ -7,6 +7,7 @@ import { TrajetCreateRequest } from '../trajet-create-request';
 import { Service, Vehicule } from '../service/service';
 
 import { Router } from '@angular/router';
+import { SuiviService } from '../suivi-service';
 
 @Component({
   selector: 'app-mytrajet',
@@ -47,7 +48,8 @@ export class Mytrajet implements OnInit {
   constructor(
     private service: Service,
     private cdr: ChangeDetectorRef,
-    private router: Router
+    private router: Router,
+    private suiviService: SuiviService
   ) {}
 
   ngOnInit(): void {
@@ -129,6 +131,36 @@ export class Mytrajet implements OnInit {
       return new Date(trajet.dateArrivee).getTime() < Date.now();
     }
     return false;
+  }
+
+  // ── SUIVI EN DIRECT (jour du trajet) ──
+  demarrageSuiviId: number | null = null;
+
+  /** Le suivi en direct est proposé le jour du trajet (12 h avant ou après le départ). */
+  estJourDuTrajet(trajet: any): boolean {
+    if (!trajet?.dateDepart || this.isTermine(trajet)) return false;
+    return Math.abs(new Date(trajet.dateDepart).getTime() - Date.now()) <= 12 * 3600 * 1000;
+  }
+
+  suiviEnCours(trajet: any): boolean {
+    return this.suiviService.partageEnCours?.trajetId === trajet.id;
+  }
+
+  async demarrerSuivi(trajet: any): Promise<void> {
+    if (this.demarrageSuiviId) return;
+    if (this.suiviService.partageEnCours && !this.suiviEnCours(trajet)) {
+      alert('Vous partagez déjà votre position pour un autre trajet. Terminez-le d\'abord.');
+      return;
+    }
+    this.demarrageSuiviId = trajet.id;
+    this.cdr.detectChanges();
+    try {
+      await this.suiviService.demarrerPartage(trajet);
+    } catch (e: any) {
+      alert(e?.error?.message || e?.message || 'Impossible de démarrer le suivi.');
+    }
+    this.demarrageSuiviId = null;
+    this.cdr.detectChanges();
   }
 
   private correspondRecherche(t: any): boolean {
@@ -358,4 +390,4 @@ export class Mytrajet implements OnInit {
     get totalPlacesPassagers(): number {
       return this.passagers.reduce((s, r) => s + (r.nombrePlaces ?? 1), 0);
     }
-}
+}

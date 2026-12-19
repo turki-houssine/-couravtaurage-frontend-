@@ -159,7 +159,8 @@
   <div class="footer-legal-bar">
     <span>© {{ anneeCourante }} Covoiturage TN. Tous droits réservés.</span>
     <nav class="legal-links">
-      <a (click)="naviguerVersVue('donnees')" style="cursor: pointer">Confidentialité</a>
+      <a routerLink="/confidentialite">Confidentialité</a>
+      <a (click)="naviguerVersVue('donnees')" style="cursor: pointer">Mes données</a>
       <a (click)="naviguerVersVue('cgu')" style="cursor: pointer">CGU</a>
       <a (click)="naviguerVersVue('cookies')" style="cursor: pointer">Cookies</a>
       <a (click)="naviguerVersVue('contact')" style="cursor: pointer">Contact</a>

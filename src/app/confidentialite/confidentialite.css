@@ -1,0 +1,42 @@
+.conf {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 40px 22px 64px;
+  color: #e2e8f0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.65;
+}
+
+.conf h1 {
+  font-size: 2rem;
+  margin: 18px 0 4px;
+  color: #fff;
+}
+
+.conf h2 {
+  font-size: 1.2rem;
+  margin: 30px 0 8px;
+  color: #2dd4bf;
+}
+
+.conf-date {
+  color: #94a3b8;
+  margin-bottom: 22px;
+}
+
+.conf ul {
+  padding-left: 20px;
+}
+
+.conf li {
+  margin-bottom: 6px;
+}
+
+.conf a {
+  color: #2dd4bf;
+}
+
+.conf-retour {
+  text-decoration: none;
+  font-weight: 600;
+}

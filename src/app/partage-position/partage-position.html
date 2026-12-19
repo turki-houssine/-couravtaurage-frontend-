@@ -1,0 +1,40 @@
+<div class="partage" *ngIf="partage" [class.partage--reduit]="reduit">
+  <button type="button" class="partage-reduire" (click)="reduit = !reduit" [attr.aria-label]="reduit ? 'Agrandir' : 'Réduire'">
+    {{ reduit ? '▴' : '▾' }}
+  </button>
+
+  <div class="partage-info">
+    <span class="partage-point"></span>
+    <div>
+      <strong>Position partagée en direct</strong>
+      <span>{{ partage.villeDepart }} → {{ partage.villeArrivee }}</span>
+    </div>
+  </div>
+
+  <ng-container *ngIf="!reduit">
+    <p class="partage-conseil">📱 Gardez cette page ouverte pendant le trajet.</p>
+    <p class="partage-erreur" *ngIf="erreurGps">{{ erreurGps }}</p>
+
+    <div class="partage-actions">
+      <button
+        type="button"
+        class="partage-btn partage-btn--principal"
+        *ngIf="!partage.arrive"
+        (click)="arrive()"
+        [disabled]="actionEnCours"
+      >
+        📍 Je suis arrivé au rendez-vous
+      </button>
+      <span class="partage-ok" *ngIf="partage.arrive">✓ Passagers prévenus de votre arrivée</span>
+
+      <button type="button" class="partage-btn partage-btn--sos" (click)="afficherSos = true">SOS</button>
+      <button type="button" class="partage-btn" (click)="terminer()" [disabled]="actionEnCours">Terminer</button>
+    </div>
+  </ng-container>
+</div>
+
+<app-sos
+  *ngIf="afficherSos && partage"
+  [descriptionTrajet]="partage.villeDepart + ' → ' + partage.villeArrivee"
+  (fermer)="afficherSos = false"
+></app-sos>

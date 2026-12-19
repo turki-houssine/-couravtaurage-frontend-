@@ -97,6 +97,18 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
 
+  // 🔐 Politique de confidentialité (adresse demandée par Google pour l'API Gmail)
+  {
+    path: 'confidentialite',
+    loadComponent: () => import('./confidentialite/confidentialite').then(m => m.ConfidentialiteComponent)
+  },
+
+  // 🚗 Lien de suivi en direct envoyé à un proche (sans compte)
+  {
+    path: 'suivi/:jeton',
+    loadComponent: () => import('./suivi-public/suivi-public').then(m => m.SuiviPublicComponent)
+  },
+
   // Fallback
   { path: '**', redirectTo: 'accueil' }
 ];

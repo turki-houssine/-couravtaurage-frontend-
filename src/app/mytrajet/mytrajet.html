@@ -90,6 +90,17 @@
 
         <!-- Actions si dispo, sinon archive + passagers + commentaires -->
         <div class="card-actions" *ngIf="!isTermine(t); else archive">
+          <!-- Le jour du trajet : partager sa position en direct avec les passagers -->
+          <button
+            type="button"
+            class="btn-demarrer-suivi"
+            *ngIf="estJourDuTrajet(t) && !suiviEnCours(t)"
+            (click)="demarrerSuivi(t)"
+            [disabled]="demarrageSuiviId === t.id"
+          >
+            {{ demarrageSuiviId === t.id ? 'Démarrage…' : '▶ Démarrer le trajet' }}
+          </button>
+          <span class="suivi-actif" *ngIf="suiviEnCours(t)">📡 Position partagée</span>
           <button class="btn-modifier-trajet" (click)="ouvrirModifierTrajet(t)">✏️ Modifier</button>
           <button class="btn-supprimer-trajet" (click)="supprimerTrajet(t)">🗑️ Supprimer</button>
         </div>
