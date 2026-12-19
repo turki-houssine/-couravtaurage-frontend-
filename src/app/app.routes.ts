@@ -26,6 +26,7 @@ import { CookiesComponent } from './cookies/cookies';
 import{DonneesComponent} from'./donnees/donnees';
 import { CguComponent } from './cgu/cgu';
 import { AssistantComponent } from './assistant/assistant';
+import  {PremiumComponent}from './premium/premium';
 
 
 export const routes: Routes = [
@@ -81,6 +82,7 @@ export const routes: Routes = [
   { path: 'donnees', component:  DonneesComponent },
   { path: 'cgu', component: CguComponent },
   { path: 'assistant', component: AssistantComponent },
+  { path: 'premium', component: PremiumComponent, canActivate: [authGuard] },
 
   // Fallback
   { path: '**', redirectTo: 'accueil' }

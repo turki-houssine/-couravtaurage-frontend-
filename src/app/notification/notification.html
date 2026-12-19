@@ -105,7 +105,7 @@
     <p class="empty-sub">Vos alertes de trajets et réservations apparaîtront ici.</p>
   </div>
 
-  <!-- LISTE -->
+  <!-- LISTE : une notification par ligne -->
   <div class="notif-list" *ngIf="!loading && !error">
     <div
       class="notif-item"
@@ -114,6 +114,7 @@
       [class.cliquable]="n.type === 'AVIS_A_DONNER' || n.type === 'DEMANDE_AVIS' || modeSelection"
       [class.mode-selection]="modeSelection"
       [class.item-selectionne]="modeSelection && estSelectionnee(n.id)"
+      [class.demande]="n.type === 'RESERVATION_DEMANDE' && n.reservationId && !n.traitee"
       (click)="clickNotification(n)"
     >
       <!-- CERCLE DE SÉLECTION -->
@@ -124,60 +125,65 @@
         (click)="toggleSelection(n.id, $event)"
       ></span>
 
-      <div class="unread-dot" *ngIf="!n.lu && !modeSelection"></div>
+      <!-- POINT : coloré si non lue, gris si lue -->
+      <span
+        class="unread-dot"
+        *ngIf="!modeSelection"
+        [class.lu]="n.lu"
+        [style.background]="n.lu ? null : getColor(n)"
+      ></span>
 
-      <!-- VUE COMPACTE (par défaut) -->
-      <div class="notif-compact">
-        <div class="notif-icon" [style.background]="getColor(n) + '20'" [style.color]="getColor(n)">
-          {{ getIcon(n) }}
-        </div>
-
-        <div class="notif-content">
-          <div class="notif-content-top">
-            <span class="notif-type">{{ getTitre(n) }}</span>
-            <span class="notif-time">{{ tempsRelatif(n.dateCreation) }}</span>
-          </div>
-          <p class="notif-message notif-message-clamp">{{ n.message }}</p>
-
-          <span
-            class="notif-action-hint"
-            *ngIf="
-              (n.type === 'AVIS_A_DONNER' || n.type === 'DEMANDE_AVIS') && !n.lu && !modeSelection
-            "
-          >
-            Cliquez pour donner votre avis →
-          </span>
-
-          <div
-            class="notif-btn-group"
-            *ngIf="
-              n.type === 'RESERVATION_DEMANDE' && n.reservationId && !n.traitee && !modeSelection
-            "
-          >
-            <button
-              class="btn-confirmer"
-              (click)="$event.stopPropagation(); confirmerReservation(n)"
-            >
-              ✓ Confirmer
-            </button>
-            <button class="btn-refuser" (click)="$event.stopPropagation(); refuserReservation(n)">
-              ✕ Refuser
-            </button>
-          </div>
-        </div>
+      <!-- ICÔNE -->
+      <div class="notif-icon" [style.background]="getColor(n) + '20'" [style.color]="getColor(n)">
+        {{ getIcon(n) }}
       </div>
 
-      <!-- FOOTER : tag + "survolez pour le détail" -->
+      <!-- TEXTE -->
+      <div class="notif-content">
+        <div class="notif-content-top">
+          <span class="notif-type">{{ getTitre(n) }}</span>
+          <span class="notif-time">{{ tempsRelatif(n.dateCreation) }}</span>
+        </div>
+        <p class="notif-message notif-message-clamp">{{ n.message }}</p>
+
+        <span
+          class="notif-action-hint"
+          *ngIf="
+            (n.type === 'AVIS_A_DONNER' || n.type === 'DEMANDE_AVIS') && !n.lu && !modeSelection
+          "
+        >
+          Cliquez pour donner votre avis →
+        </span>
+      </div>
+
+      <!-- BOUTONS CONFIRMER / REFUSER (à droite du texte) -->
+      <div
+        class="notif-btn-group"
+        *ngIf="n.type === 'RESERVATION_DEMANDE' && n.reservationId && !n.traitee && !modeSelection"
+      >
+        <button class="btn-confirmer" (click)="$event.stopPropagation(); confirmerReservation(n)">
+          ✓ Confirmer
+        </button>
+        <button class="btn-refuser" (click)="$event.stopPropagation(); refuserReservation(n)">
+          ✕ Refuser
+        </button>
+      </div>
+
+      <!-- TAG + "SURVOLEZ POUR LE DÉTAIL" -->
       <div class="notif-footer" *ngIf="!modeSelection">
         <span class="notif-tag">{{ getTag(n) }}</span>
         <span class="notif-hint">Survolez pour le détail</span>
       </div>
 
-      <!-- VUE ÉTENDUE (au survol) -->
+      <!-- VUE ÉTENDUE (au survol) : texte à gauche, actions à droite -->
       <div class="notif-expanded" *ngIf="!modeSelection">
-        <span class="notif-expanded-tag">{{ getTag(n) }} · {{ tempsRelatif(n.dateCreation) }}</span>
-        <h4 class="notif-expanded-title">{{ getTitre(n) }}</h4>
-        <p class="notif-expanded-message">{{ n.message }}</p>
+        <div class="notif-expanded-body">
+          <span class="notif-expanded-tag"
+            >{{ getTag(n) }} · {{ tempsRelatif(n.dateCreation) }}</span
+          >
+          <h4 class="notif-expanded-title">{{ getTitre(n) }}</h4>
+          <p class="notif-expanded-message">{{ n.message }}</p>
+        </div>
 
         <div class="notif-expanded-actions">
           <button
@@ -187,6 +193,15 @@
           >
             {{ getActionLabel(n) }}
           </button>
+
+          <button
+            class="btn-action-bloquer"
+            *ngIf="n.conducteurId"
+            (click)="bloquerUtilisateur(n, $event)"
+          >
+            🚫 Bloquer
+          </button>
+
           <button class="btn-action-supprimer" (click)="supprimerUne(n.id, $event)">
             🗑 Supprimer
           </button>

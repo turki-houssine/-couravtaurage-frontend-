@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, AfterViewChecked, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewChecked, ViewChild, ElementRef, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Service } from '../service/service';
@@ -11,6 +11,10 @@ import { ConversationVM } from '../conversation-vm';
 import { Suggestion } from '../suggestion';
 import { ConversationResumeBackend } from '../conversation-resume-backend';
 import { MessageBackend } from '../message-backend';
+import { Subscription } from 'rxjs';
+import { AssistantQuota } from '../assistant-quota';
+import { TrajetCarte } from '../trajet-carte';
+import { ContenuParse } from '../contenu-parse';
 
 @Component({
   selector: 'app-assistant',
@@ -38,12 +42,48 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
   enChargement = false;
   erreur: string | null = null;
 
+  // Quota du jour (messages restants avec Rafik)
+  quota: AssistantQuota | null = null;
+  private abonnementQuota?: Subscription;
+
+  // Limite de longueur d'un message (doit correspondre à assistant.limit.max-length côté backend)
+  readonly LONGUEUR_MAX_MESSAGE = 500;
+  readonly TITRE_MAX_LENGTH = 100;
+
+  get quotaEpuise(): boolean {
+    return this.quota !== null && this.quota.restants <= 0;
+  }
+
+  // ── Menu "⋯" et renommage des conversations ──
+  menuOuvert: ConversationVM | null = null;
+  conversationEnEdition: ConversationVM | null = null;
+  titreEdition = '';
+
+  // ── Fenêtre "limite de messages atteinte" ──
+  afficherModalQuota = false;
+  tempsRestantReset = '';
+  private modalQuotaDejaAffiche = false;
+  private timerModalQuota: any = null;
+
+  // ✅ Référence DOM de la fenêtre (déplacée dans <body>) : sert à la retirer
+  // proprement quand le composant est détruit, sinon elle reste affichée, bloquée.
+  private modalQuotaElement: HTMLElement | null = null;
+
+  get quotaUtilise(): number {
+    return this.quota ? Math.max(0, this.quota.limiteParJour - this.quota.restants) : 0;
+  }
+
+  get pourcentageQuota(): number {
+    if (!this.quota || !this.quota.limiteParJour) return 0;
+    return Math.min(100, (this.quotaUtilise / this.quota.limiteParJour) * 100);
+  }
+
   // true pendant le chargement initial de la liste de conversations
   // ou de l'historique d'une conversation existante (distinct de enChargement,
   // qui sert pour l'envoi d'un message)
   chargementInitial = false;
 
-  // ── ÉTAT ENREGISTREMENT VOCAL (repris du pattern Messenger) ──
+  // ── ÉTAT ENREGISTREMENT VOCAL ──
   private mediaRecorder: MediaRecorder | null = null;
   private audioChunks: Blob[] = [];
   private streamAudio: MediaStream | null = null;
@@ -63,14 +103,46 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
     private cdr: ChangeDetectorRef
   ) {}
 
+  // ══════════════════════════════════════════════
+  // ── CYCLE DE VIE ──
+  // ══════════════════════════════════════════════
+
   ngOnInit(): void {
-    this.chargerConversationsExistantes();
+    // markForCheck() (et non detectChanges()) : l'observable peut émettre
+    // de façon synchrone pendant le cycle de détection du parent.
+    this.abonnementQuota = this.service.quotaAssistant$.subscribe((q) => {
+      this.quota = q;
+
+      if (this.quotaEpuise) {
+        // Ouvre la fenêtre une seule fois quand la limite vient d'être atteinte
+        if (!this.modalQuotaDejaAffiche) {
+          this.modalQuotaDejaAffiche = true;
+          this.ouvrirModalQuota();
+        }
+      } else {
+        // Quota rechargé (nouveau jour, ou messages bonus achetés) : on réarme
+        this.modalQuotaDejaAffiche = false;
+        this.fermerModalQuota();
+      }
+      this.cdr.markForCheck();
+    });
+    this.service.rafraichirQuotaAssistant();
+
+    // Différé au prochain microtask : évite de modifier `conversations`
+    // pendant le cycle de détection en cours (NG0100).
+    Promise.resolve().then(() => this.chargerConversationsExistantes());
   }
 
   ngOnDestroy(): void {
+    this.abonnementQuota?.unsubscribe();
+    this.stopperTimerModalQuota();
+    // ✅ Retire la fenêtre du <body> : Angular ne le fait pas quand le composant entier disparaît
+    this.retirerModalDuBody();
     if (this.enregistrementActif) {
       this.annulerEnregistrement();
     }
+    this.stopperTimer();
+    this.liberationFluxMicro();
   }
 
   ngAfterViewChecked(): void {
@@ -78,6 +150,21 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
       this.scrollVersLeBas();
       this.doitScroller = false;
     }
+  }
+
+  // Ferme le menu "⋯" quand on clique n'importe où ailleurs
+  @HostListener('document:click')
+  fermerMenuSurClicExterieur(): void {
+    if (this.menuOuvert) {
+      this.menuOuvert = null;
+      this.cdr.markForCheck();
+    }
+  }
+
+  // ✅ Quand l'utilisateur revient sur l'onglet (ex : après un achat), on recharge le quota
+  @HostListener('window:focus')
+  rafraichirQuotaAuRetour(): void {
+    this.service.rafraichirQuotaAssistant();
   }
 
   // ══════════════════════════════════════════════
@@ -89,12 +176,14 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
   private chargerConversationsExistantes(): void {
     this.chargementInitial = true;
     this.erreur = null;
+    this.cdr.detectChanges();
 
     this.service.listerConversationsAssistant().subscribe({
       next: (liste: ConversationResumeBackend[]) => {
         if (!liste || liste.length === 0) {
           this.chargementInitial = false;
           this.demarrerNouvelleConversation();
+          this.cdr.detectChanges();
           return;
         }
 
@@ -107,12 +196,13 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
           messagesCharges: false
         }));
 
-        const derniere = this.conversations[0];
-        this.chargerMessagesConversation(derniere);
+        this.chargerMessagesConversation(this.conversations[0]);
+        this.cdr.detectChanges();
       },
       error: () => {
         this.chargementInitial = false;
         this.demarrerNouvelleConversation();
+        this.cdr.detectChanges();
       }
     });
   }
@@ -120,9 +210,9 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
   // Charge (ou recharge) l'historique complet d'une conversation existante.
   private chargerMessagesConversation(conv: ConversationVM): void {
     if (conv.id == null) {
-      // Conversation encore jamais persistée côté backend (aucun message envoyé) :
-      // rien à charger, on l'active directement.
+      // Conversation jamais persistée côté backend : rien à charger.
       this.activerConversation(conv);
+      this.cdr.detectChanges();
       return;
     }
 
@@ -133,15 +223,23 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     this.service.obtenirMessagesConversation(conv.id).subscribe({
       next: (messages: MessageBackend[]) => {
-        conv.messages = messages.map((m) => ({
-          role: m.role.toLowerCase() as 'user' | 'assistant',
-          contenu: m.contenu,
-          // Historique rechargé : on neutralise toute action/formulaire pour ne
-          // pas réafficher des boutons actifs liés à un actionId qui n'existe
-          // probablement plus côté serveur (pendingActions est une Map en mémoire).
-          actionResolue: true,
-          formulaireResolu: true
-        }));
+        conv.messages = messages.map((m) => {
+          // En base, un message vocal est stocké sous la forme "🎤 Message vocal (/api/audio/xxx.webm)".
+          // On masque l'URL et on l'affiche comme au moment de l'envoi (icône + "Message vocal").
+          const estVocal = !!m.contenu && m.contenu.startsWith('🎤 Message vocal');
+          const role = m.role.toLowerCase() as 'user' | 'assistant';
+          return {
+            role,
+            contenu: estVocal ? '🎤 Message vocal' : m.contenu,
+            // 👈 AJOUTÉ : liste de trajets affichée en cartes dans l'historique
+            contenuParse: role === 'assistant' ? (this.parserTrajets(m.contenu) ?? undefined) : undefined,
+            estVocal,
+            // Historique rechargé : on neutralise toute action/formulaire, car
+            // l'actionId n'existe probablement plus côté serveur (Map en mémoire).
+            actionResolue: true,
+            formulaireResolu: true
+          };
+        });
         conv.messagesCharges = true;
         this.chargementInitial = false;
         this.doitScroller = true;
@@ -180,8 +278,11 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.conversationActive = conv;
     this.messageSaisi = '';
     this.erreur = null;
+    this.menuOuvert = null;
+    this.conversationEnEdition = null;
     this.service.setConversationIdAssistant(null);
     this.service.reinitialiserConversationAssistant();
+    this.cdr.markForCheck();
   }
 
   selectionnerConversation(conv: ConversationVM): void {
@@ -192,9 +293,9 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
 
     this.erreur = null;
+    this.menuOuvert = null;
 
-    // Si les messages de cette conversation n'ont pas encore été chargés
-    // (cliquée depuis la sidebar sans avoir été ouverte auparavant), on les récupère.
+    // Messages pas encore chargés (cliquée depuis la sidebar) : on les récupère.
     if (conv.id != null && !conv.messagesCharges) {
       this.chargerMessagesConversation(conv);
     } else {
@@ -202,13 +303,115 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
       this.service.setConversationIdAssistant(conv.id);
       this.doitScroller = true;
     }
+    this.cdr.markForCheck();
   }
 
   trackByConversation(index: number, conv: ConversationVM): string {
     return conv.cleLocale;
   }
 
-  // ── Envoi de message texte ──
+  // ══════════════════════════════════════════════
+  // ── MENU "⋯" : RENOMMER / SUPPRIMER UNE CONVERSATION ──
+  // ══════════════════════════════════════════════
+
+  basculerMenu(conv: ConversationVM, event: Event): void {
+    event.stopPropagation();
+    this.menuOuvert = this.menuOuvert === conv ? null : conv;
+    this.cdr.markForCheck();
+  }
+
+  commencerRenommage(conv: ConversationVM, event: Event): void {
+    event.stopPropagation();
+    this.menuOuvert = null;
+    this.conversationEnEdition = conv;
+    this.titreEdition = conv.titre;
+    this.cdr.markForCheck();
+  }
+
+  annulerRenommage(): void {
+    this.conversationEnEdition = null;
+    this.titreEdition = '';
+    this.cdr.markForCheck();
+  }
+
+  validerRenommage(conv: ConversationVM): void {
+    // Garde-fou : Entrée puis blur déclenchent tous deux cette méthode.
+    if (this.conversationEnEdition !== conv) return;
+
+    const nouveauTitre = this.titreEdition.trim().substring(0, this.TITRE_MAX_LENGTH);
+    this.conversationEnEdition = null;
+    this.titreEdition = '';
+
+    if (!nouveauTitre || nouveauTitre === conv.titre) {
+      this.cdr.markForCheck();
+      return;
+    }
+
+    // Conversation pas encore enregistrée côté backend : changement local seulement.
+    if (conv.id == null) {
+      conv.titre = nouveauTitre;
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const ancienTitre = conv.titre;
+    conv.titre = nouveauTitre; // affichage immédiat
+
+    this.service.renommerConversationAssistant(conv.id, nouveauTitre).subscribe({
+      next: () => this.cdr.detectChanges(),
+      error: (err) => {
+        conv.titre = ancienTitre;
+        this.erreur = err?.error?.erreur || 'Impossible de renommer la conversation.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  supprimerConversation(conv: ConversationVM, event: Event): void {
+    event.stopPropagation();
+    this.menuOuvert = null;
+
+    if (!window.confirm('Supprimer définitivement cette conversation ?')) {
+      return;
+    }
+
+    // Conversation locale jamais enregistrée : suppression locale uniquement.
+    if (conv.id == null) {
+      this.retirerConversationLocale(conv);
+      return;
+    }
+
+    this.service.supprimerConversationAssistant(conv.id).subscribe({
+      next: () => {
+        this.retirerConversationLocale(conv);
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.erreur = err?.error?.erreur || 'Impossible de supprimer la conversation.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  private retirerConversationLocale(conv: ConversationVM): void {
+    const etaitActive = conv === this.conversationActive;
+    this.conversations = this.conversations.filter((c) => c !== conv);
+
+    if (etaitActive) {
+      if (this.conversations.length > 0) {
+        this.conversationActive = null;
+        this.selectionnerConversation(this.conversations[0]);
+      } else {
+        this.conversationActive = null;
+        this.demarrerNouvelleConversation();
+      }
+    }
+    this.cdr.markForCheck();
+  }
+
+  // ══════════════════════════════════════════════
+  // ── ENVOI DE MESSAGE TEXTE ──
+  // ══════════════════════════════════════════════
 
   envoyerSuggestion(texte: string): void {
     this.messageSaisi = texte;
@@ -217,7 +420,16 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   envoyerMessage(): void {
     const texte = this.messageSaisi.trim();
+    if (this.quotaEpuise) {
+      this.ouvrirModalQuota();
+      return;
+    }
     if (!texte || this.enChargement || !this.conversationActive) {
+      return;
+    }
+
+    if (texte.length > this.LONGUEUR_MAX_MESSAGE) {
+      this.erreur = `Ton message est trop long (maximum ${this.LONGUEUR_MAX_MESSAGE} caractères).`;
       return;
     }
 
@@ -257,7 +469,7 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
   // ══════════════════════════════════════════════
 
   async demarrerEnregistrement(): Promise<void> {
-    if (this.enregistrementActif || this.enChargement || !this.conversationActive) return;
+    if (this.enregistrementActif || this.enChargement || !this.conversationActive || this.quotaEpuise) return;
 
     try {
       this.streamAudio = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -304,7 +516,7 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.enregistrementActif = false;
     this.audioChunks = [];
     this.dureeEnregistrement = 0;
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   arreterEtEnvoyer(): void {
@@ -332,7 +544,7 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.mediaRecorder.stop();
     this.stopperTimer();
     this.enregistrementActif = false;
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   private liberationFluxMicro(): void {
@@ -393,7 +605,6 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.envoiVocalEnCours = false;
     this.audioChunks = [];
     this.dureeEnregistrement = 0;
-    this.cdr.detectChanges();
   }
 
   formatDuree(secondes: number): string {
@@ -402,7 +613,9 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
     return `${m}:${s.toString().padStart(2, '0')}`;
   }
 
-  // ── Confirmation d'une action sensible (réservation, message, etc.) ──
+  // ══════════════════════════════════════════════
+  // ── CONFIRMATION D'UNE ACTION SENSIBLE ──
+  // ══════════════════════════════════════════════
 
   confirmerAction(message: AssistantMessageVM, confirmer: boolean): void {
     const conv = this.conversationActive;
@@ -422,6 +635,9 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
         this.cdr.detectChanges();
       },
       error: (err) => {
+        // Le backend a refusé (ex : action expirée après 10 minutes) :
+        // on n'affiche pas "Action confirmée" dans ce cas.
+        message.actionConfirmee = false;
         this.traiterErreur(conv, err);
         this.cdr.detectChanges();
       }
@@ -444,8 +660,7 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
     };
   }
 
-  // Convertit une date backend (ex: "2026-08-25T14:00:00") au format attendu
-  // par un <input type="datetime-local"> (ex: "2026-08-25T14:00").
+  // "2026-08-25T14:00:00" → "2026-08-25T14:00" (format <input type="datetime-local">)
   private versDatetimeLocal(valeur: any): string {
     if (!valeur) return '';
     const s = String(valeur);
@@ -473,7 +688,7 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
     message.formulaireErreur = null;
     const enModification = !!donnees.trajetId;
 
-    // Géocodage des deux villes en Tunisie (même logique que la recherche de trajet)
+    // Géocodage des deux villes en Tunisie
     this.service.geocoderVille(donnees.villeDepart).subscribe({
       next: (resultatsDepart) => {
         if (!resultatsDepart?.length) {
@@ -560,10 +775,10 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
       });
       this.doitScroller = true;
     }
+    this.cdr.markForCheck();
   }
 
-  // Supprime le trajet directement depuis le formulaire de modification (uniquement
-  // disponible quand donneesTrajet.trajetId est renseigné, donc en mode modification).
+  // Disponible uniquement en mode modification (donneesTrajet.trajetId renseigné).
   supprimerTrajetDepuisFormulaire(message: AssistantMessageVM): void {
     const conv = this.conversationActive;
     const donnees = message.donneesTrajet;
@@ -659,7 +874,7 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
       },
       error: (err) => {
         message.formulaireErreur = err?.error?.erreur ||
-          (enModification ? "Échec de la mise à jour du véhicule." : "Échec de l'ajout du véhicule.");
+          (enModification ? 'Échec de la mise à jour du véhicule.' : "Échec de l'ajout du véhicule.");
         message.formulaireEnvoi = false;
         this.cdr.detectChanges();
       }
@@ -677,10 +892,10 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
       });
       this.doitScroller = true;
     }
+    this.cdr.markForCheck();
   }
 
-  // Supprime le véhicule directement depuis le formulaire de modification (uniquement
-  // disponible quand donneesVehicule.vehiculeId est renseigné, donc en mode modification).
+  // Disponible uniquement en mode modification (donneesVehicule.vehiculeId renseigné).
   supprimerVehiculeDepuisFormulaire(message: AssistantMessageVM): void {
     const conv = this.conversationActive;
     const donnees = message.donneesVehicule;
@@ -705,17 +920,100 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        message.formulaireErreur = err?.error?.erreur || "Échec de la suppression du véhicule.";
+        message.formulaireErreur = err?.error?.erreur || 'Échec de la suppression du véhicule.';
         message.formulaireEnvoi = false;
         this.cdr.detectChanges();
       }
     });
   }
 
-  // ── Traitement centralisé des réponses du backend ──
+  // ══════════════════════════════════════════════
+  // ── FENÊTRE : LIMITE DE MESSAGES ATTEINTE ──
+  // ══════════════════════════════════════════════
+
+  ouvrirModalQuota(): void {
+    this.tempsRestantReset = this.calculerTempsAvantMinuit();
+    this.afficherModalQuota = true;
+    this.stopperTimerModalQuota();
+    this.timerModalQuota = setInterval(() => {
+      this.tempsRestantReset = this.calculerTempsAvantMinuit();
+      this.cdr.markForCheck();
+    }, 30000);
+    this.cdr.markForCheck();
+  }
+
+  fermerModalQuota(): void {
+    this.afficherModalQuota = false;
+    this.stopperTimerModalQuota();
+    this.cdr.markForCheck();
+  }
+
+  private stopperTimerModalQuota(): void {
+    if (this.timerModalQuota) {
+      clearInterval(this.timerModalQuota);
+      this.timerModalQuota = null;
+    }
+  }
+
+  // Temps restant jusqu'à minuit (heure locale du navigateur)
+  private calculerTempsAvantMinuit(): string {
+    const maintenant = new Date();
+    const minuit = new Date(maintenant);
+    minuit.setHours(24, 0, 0, 0);
+    const totalMin = Math.max(1, Math.ceil((minuit.getTime() - maintenant.getTime()) / 60000));
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    return h > 0 ? `${h} h ${m.toString().padStart(2, '0')} min` : `${m} min`;
+  }
+
+  // ══════════════════════════════════════════════
+  // ── TRAITEMENT DES RÉPONSES ──
+  // ══════════════════════════════════════════════
+
+  // 👈 AJOUTÉ : transforme une réponse texte "liste de trajets" en données pour les cartes.
+  // Retourne null si le texte ne contient aucun trajet (affichage texte normal).
+  private parserTrajets(contenu: string): ContenuParse | null {
+    if (!contenu) return null;
+    const reTitre = /^\s*\d+\.\s*(.+?)\s*(?:➜|➡️|➡|→|->)\s*(.+?)\s+avec\s+(.+?)\s*$/i;
+    const reDetail = /^\s*-?\s*(Date|Prix|Places?\s+disponibles?)\s*:\s*(.+?)\s*$/i;
+
+    const intro: string[] = [];
+    const outro: string[] = [];
+    const trajets: TrajetCarte[] = [];
+    let courant: TrajetCarte | null = null;
+
+    for (const brut of contenu.split('\n')) {
+      const ligne = brut.replace(/\*\*/g, '').trimEnd();
+      if (!ligne.trim()) continue;
+
+      const t = reTitre.exec(ligne);
+      if (t) {
+        courant = { depart: t[1].trim(), arrivee: t[2].trim(), conducteur: t[3].trim() };
+        trajets.push(courant);
+        continue;
+      }
+
+      const d = reDetail.exec(ligne);
+      if (d && courant) {
+        const cle = d[1].toLowerCase();
+        if (cle.startsWith('date')) courant.date = d[2];
+        else if (cle.startsWith('prix')) courant.prix = d[2];
+        else courant.places = d[2];
+        continue;
+      }
+
+      (trajets.length ? outro : intro).push(ligne.trim());
+    }
+
+    return trajets.length
+      ? { intro: intro.join(' '), trajets, outro: outro.join(' ') }
+      : null;
+  }
 
   private traiterReponse(conv: ConversationVM, reponse: AssistantChatResponse): void {
-    if (conv.id !== reponse.conversationId) {
+    // On ne remplace l'id que si la réponse en contient un
+    // (un message refusé par une limite peut revenir sans id)
+    if (reponse.conversationId != null && conv.id !== reponse.conversationId) {
       conv.id = reponse.conversationId;
       conv.cleLocale = 'conv-' + reponse.conversationId;
       conv.messagesCharges = true;
@@ -725,6 +1023,7 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
     const nouveauMessage: AssistantMessageVM = {
       role: 'assistant',
       contenu: reponse.reponse,
+      contenuParse: this.parserTrajets(reponse.reponse) ?? undefined, // 👈 AJOUTÉ
       type: reponse.type,
       actionId: reponse.actionId,
       actionApercu: reponse.actionApercu
@@ -741,6 +1040,11 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     conv.messages.push(nouveauMessage);
 
+    // 👈 AJOUTÉ : l'IA a peut-être créé/modifié un trajet → on prévient la carte interactive
+    if (reponse.type !== 'CONFIRMATION_REQUIRED' && reponse.type !== 'FORMULAIRE_REQUIS') {
+      this.service.notifierTrajetsModifies();
+    }
+
     this.enChargement = false;
     this.doitScroller = true;
   }
@@ -750,7 +1054,9 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.erreur = err?.error?.erreur || 'Une erreur est survenue. Réessaie dans un instant.';
   }
 
-  // ── Affichage ──
+  // ══════════════════════════════════════════════
+  // ── AFFICHAGE / NAVIGATION ──
+  // ══════════════════════════════════════════════
 
   apercuEntries(apercu: { [key: string]: any } | undefined): { cle: string; valeur: any }[] {
     if (!apercu) return [];
@@ -769,5 +1075,32 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
     const el = this.zoneMessagesRef?.nativeElement;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
+  }
+
+  // La fenêtre est déplacée dans <body> pour passer au-dessus de toute la mise en page.
+  // ✅ On garde la référence pour pouvoir la retirer nous-mêmes à la destruction du composant.
+  @ViewChild('modalQuotaFond')
+  set modalQuotaFond(el: ElementRef<HTMLElement> | undefined) {
+    if (el) {
+      this.modalQuotaElement = el.nativeElement;
+      document.body.appendChild(el.nativeElement);
+    } else {
+      this.retirerModalDuBody();
+    }
+  }
+
+  private retirerModalDuBody(): void {
+    if (this.modalQuotaElement) {
+      this.modalQuotaElement.remove();
+      this.modalQuotaElement = null;
+    }
+  }
+
+  passerAuPremium(): void {
+    this.fermerModalQuota();
+    // Retire tout de suite la fenêtre du <body> : le changement de vue juste après
+    // détruit ce composant avant qu'Angular ait eu le temps de la retirer lui-même.
+    this.retirerModalDuBody();
+    this.service.showPremium();
   }
 }

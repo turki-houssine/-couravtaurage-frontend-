@@ -4,10 +4,72 @@
     <p class="subtitle">Aperçu des départs actifs.</p>
   </div>
 
+  <!-- Panneau de filtres -->
+  <div class="filtres-panel">
+    <div class="filtre-groupe">
+      <label>Date</label>
+      <div class="filtre-ligne">
+        <input type="date" [(ngModel)]="dateDebut" (change)="appliquerFiltres()" />
+        <span>→</span>
+        <input type="date" [(ngModel)]="dateFin" (change)="appliquerFiltres()" />
+      </div>
+    </div>
+
+    <div class="filtre-groupe">
+      <label>Heure de départ</label>
+      <div class="filtre-ligne">
+        <input type="time" [(ngModel)]="heureMin" (change)="appliquerFiltres()" />
+        <span>→</span>
+        <input type="time" [(ngModel)]="heureMax" (change)="appliquerFiltres()" />
+      </div>
+    </div>
+
+    <div class="filtre-groupe">
+      <label>Note du conducteur</label>
+      <div class="filtre-etoiles">
+        <button
+          type="button"
+          *ngFor="let n of etoilesChoix"
+          class="etoile-btn"
+          [class.active]="noteMin !== null && n <= noteMin"
+          (click)="choisirNote(n)"
+          [attr.aria-label]="n + ' étoiles et plus'"
+        >
+          ★
+        </button>
+        <span class="etoile-label" *ngIf="noteMin">{{ noteMin }}+</span>
+      </div>
+    </div>
+
+    <div class="filtre-groupe">
+      <label>Prix max (DT)</label>
+      <input
+        type="number"
+        min="0"
+        placeholder="ex : 15"
+        [(ngModel)]="prixMax"
+        (change)="appliquerFiltres()"
+      />
+    </div>
+
+    <div class="filtre-groupe">
+      <label>Places min</label>
+      <input
+        type="number"
+        min="1"
+        placeholder="ex : 2"
+        [(ngModel)]="placesMin"
+        (change)="appliquerFiltres()"
+      />
+    </div>
+
+    <button type="button" class="btn-reset" (click)="reinitialiserFiltres()">Réinitialiser</button>
+  </div>
+
   <div *ngIf="erreur" class="alert-erreur">{{ erreur }}</div>
 
   <div class="carte-content">
-    <!-- 👇 le conteneur carte reste toujours monté, jamais caché par *ngIf -->
+    <!-- Le conteneur carte reste toujours monté, jamais caché par *ngIf -->
     <div class="map-panel">
       <div #mapContainer class="map-leaflet"></div>
 
@@ -16,25 +78,45 @@
         <p>Chargement des trajets...</p>
       </div>
 
-      <div class="map-empty" *ngIf="aucunPin">
-        Aucun trajet actif avec coordonnées à afficher pour le moment.
-      </div>
+      <div class="map-empty" *ngIf="aucunPin">Aucun trajet ne correspond à vos filtres.</div>
     </div>
 
     <!-- Liste des trajets -->
     <div class="routes-panel">
-      <div class="route-row" *ngFor="let ligne of lignesTrajets">
-        <span class="route-path">{{ ligne.villeDepart }} → {{ ligne.villeArrivee }}</span>
+      <div class="routes-count" *ngIf="!chargement && lignesTrajets.length > 0">
+        {{ lignesTrajets.length }} trajet(s) trouvé(s)
+      </div>
 
-        <span class="route-horaire">
-          🕐 {{ formatHeure(ligne.dateDepart) }} · {{ formatDate(ligne.dateDepart) }}
-        </span>
+      <!-- Clic (ou Entrée au clavier) sur un trajet : ouvre la page de détails -->
+      <div
+        class="route-row"
+        *ngFor="let ligne of lignesTrajets"
+        role="button"
+        tabindex="0"
+        style="cursor: pointer"
+        title="Voir les détails du trajet"
+        (click)="ouvrirDetailTrajet(ligne.id)"
+        (keydown.enter)="ouvrirDetailTrajet(ligne.id)"
+      >
+        <div class="route-top">
+          <span class="route-path">{{ ligne.villeDepart }} → {{ ligne.villeArrivee }}</span>
+          <span class="route-prix" *ngIf="ligne.prix != null">{{ ligne.prix }} DT</span>
+        </div>
 
-        <span class="route-prix" *ngIf="ligne.prix != null">{{ ligne.prix }} DT</span>
+        <div class="route-bottom">
+          <span class="route-horaire">
+            🕐 {{ formatHeure(ligne.dateDepart) }} · {{ formatDate(ligne.dateDepart) }}
+          </span>
+
+          <span class="route-note">
+            <span class="stars">{{ etoiles(ligne.note) }}</span>
+            <span *ngIf="ligne.places != null"> · {{ ligne.places }} place(s)</span>
+          </span>
+        </div>
       </div>
 
       <div class="routes-empty" *ngIf="!chargement && lignesTrajets.length === 0">
-        Aucun trajet non terminé pour l'instant.
+        Aucun trajet ne correspond à vos filtres.
       </div>
     </div>
   </div>

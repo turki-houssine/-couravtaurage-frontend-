@@ -88,13 +88,21 @@
           </span>
         </div>
 
-        <!-- Actions si dispo, message d'archive sinon -->
+        <!-- Actions si dispo, sinon archive + passagers + commentaires -->
         <div class="card-actions" *ngIf="!isTermine(t); else archive">
           <button class="btn-modifier-trajet" (click)="ouvrirModifierTrajet(t)">✏️ Modifier</button>
           <button class="btn-supprimer-trajet" (click)="supprimerTrajet(t)">🗑️ Supprimer</button>
         </div>
         <ng-template #archive>
           <p class="archive-note">Trajet archivé — modification et suppression indisponibles.</p>
+          <div class="histo-boutons">
+            <button type="button" class="btn-voir-passagers" (click)="ouvrirPassagers(t)">
+              👥 Passagers
+            </button>
+            <button type="button" class="btn-voir-avis" (click)="ouvrirAvis(t)">
+              💬 Commentaires
+            </button>
+          </div>
         </ng-template>
       </div>
     </div>
@@ -193,6 +201,82 @@
           {{ trajetEnvoi ? 'Enregistrement...' : 'Enregistrer les modifications' }}
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- ===== Fenêtre des avis des passagers ===== -->
+  <div class="avis-overlay" *ngIf="showAvisModal" (click)="fermerAvis()">
+    <div class="avis-modal" (click)="$event.stopPropagation()">
+      <button type="button" class="avis-close" (click)="fermerAvis()" aria-label="Fermer">✕</button>
+
+      <h3 class="avis-titre">Commentaires des passagers</h3>
+      <p class="avis-trajet">{{ avisTitre }}</p>
+
+      <div class="avis-resume" *ngIf="!avisChargement && avisTrajet.length > 0">
+        <span class="stars">{{ etoiles(moyenneAvis) }}</span>
+        <span>{{ moyenneAvis }}/5 · {{ avisTrajet.length }} avis</span>
+      </div>
+
+      <div class="avis-etat" *ngIf="avisChargement">Chargement des commentaires...</div>
+      <div class="avis-etat avis-etat--erreur" *ngIf="avisErreur">{{ avisErreur }}</div>
+      <div class="avis-etat" *ngIf="!avisChargement && !avisErreur && avisTrajet.length === 0">
+        Aucun passager n'a encore laissé d'avis pour ce trajet.
+      </div>
+
+      <!-- Liste scrollable -->
+      <div class="avis-liste" *ngIf="avisTrajet.length > 0">
+        <div class="avis-item" *ngFor="let a of avisTrajet">
+          <div class="avis-entete">
+            <img class="avis-photo" [src]="photoUrl(a.auteurPhotoUrl)" alt="Photo de profil" />
+            <span class="avis-nom">{{ a.auteurPrenom }} {{ a.auteurNom }}</span>
+            <span class="avis-note">
+              <span class="stars">{{ etoiles(a.note) }}</span>
+              <span class="avis-note-num">{{ a.note }}/5</span>
+            </span>
+          </div>
+          <p class="avis-commentaire">
+            {{ a.commentaire || 'Aucun commentaire écrit.' }}
+          </p>
+          <span class="avis-date" *ngIf="a.dateAvis">{{ a.dateAvis | date : 'dd/MM/yyyy' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Fenêtre de la liste des passagers ===== -->
+  <div class="avis-overlay" *ngIf="showPassagersModal" (click)="fermerPassagers()">
+    <div class="avis-modal" (click)="$event.stopPropagation()">
+      <button type="button" class="avis-close" (click)="fermerPassagers()" aria-label="Fermer">
+        ✕
+      </button>
+
+      <h3 class="avis-titre">Passagers du trajet</h3>
+      <p class="avis-trajet">{{ passagersTitre }}</p>
+
+      <div class="avis-resume" *ngIf="!passagersChargement && passagers.length > 0">
+        <span
+          >👥 {{ passagers.length }} passager(s) · 🪑 {{ totalPlacesPassagers }} place(s)
+          réservée(s)</span
+        >
+      </div>
+
+      <div class="avis-etat" *ngIf="passagersChargement">Chargement des passagers...</div>
+      <div class="avis-etat avis-etat--erreur" *ngIf="passagersErreur">{{ passagersErreur }}</div>
+      <div
+        class="avis-etat"
+        *ngIf="!passagersChargement && !passagersErreur && passagers.length === 0"
+      >
+        Aucun passager confirmé pour ce trajet.
+      </div>
+
+      <!-- Liste scrollable -->
+      <div class="avis-liste" *ngIf="passagers.length > 0">
+        <div class="avis-item passager-item" *ngFor="let r of passagers">
+          <img class="avis-photo" [src]="photoUrl(r.passager.photoUrl)" alt="Photo de profil" />
+          <span class="avis-nom">{{ r.passager.prenom }} {{ r.passager.nom }}</span>
+          <span class="passager-places">🪑 {{ r.nombrePlaces ?? 1 }}</span>
+        </div>
+      </div>
     </div>
   </div>
 </div>

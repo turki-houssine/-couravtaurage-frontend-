@@ -1,0 +1,45 @@
+<div class="stats-page">
+  <p class="eyebrow">ADMINISTRATION</p>
+  <h1>Tableau de <span>bord</span></h1>
+
+  <div class="stats-loading" *ngIf="loading">Chargement des statistiques...</div>
+  <div class="stats-error" *ngIf="erreur">{{ erreur }}</div>
+
+  <ng-container *ngIf="!loading && !erreur">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <span class="kpi-label">Utilisateurs</span
+        ><span class="kpi-value">{{ totalUtilisateurs }}</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Trajets publiés</span
+        ><span class="kpi-value">{{ totalTrajets }}</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Trajets effectués</span
+        ><span class="kpi-value">{{ trajetsTermines }}</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Page la plus utilisée</span
+        ><span class="kpi-value kpi-text">{{ pagePlusUtilisee }}</span>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>Visites par jour (30 jours)</h3>
+        <canvas baseChart [data]="courbeVisites" [options]="optionsLigne" type="line"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <h3>Pages les plus visitées</h3>
+        <canvas baseChart [data]="barresPages" [options]="optionsBarres" type="bar"></canvas>
+      </div>
+
+      <div class="chart-card chart-wide">
+        <h3>Trajets par jour (30 jours)</h3>
+        <canvas baseChart [data]="courbeTrajets" [options]="optionsLigne" type="line"></canvas>
+      </div>
+    </div>
+  </ng-container>
+</div>

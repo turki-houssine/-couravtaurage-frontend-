@@ -1,5 +1,4 @@
 <div class="admin-container">
-
   <div class="admin-breadcrumb">🔑 PANNEAU D'ADMINISTRATION</div>
 
   <div class="admin-header">
@@ -18,7 +17,6 @@
   </div>
 
   <ng-container *ngIf="!chargement">
-
     <!-- Cartes statistiques -->
     <div class="stats-row">
       <div class="stat-card">
@@ -62,10 +60,22 @@
         />
       </div>
       <div class="filter-pills">
-        <button class="pill" [class.active]="filtreActif === 'TOUS'" (click)="setFiltre('TOUS')">Tous</button>
-        <button class="pill" [class.active]="filtreActif === 'SUPER_ADMIN'" (click)="setFiltre('SUPER_ADMIN')">Super Admin</button>
-        <button class="pill" [class.active]="filtreActif === 'ADMIN'" (click)="setFiltre('ADMIN')">Admin</button>
-        <button class="pill" [class.active]="filtreActif === 'USER'" (click)="setFiltre('USER')">User</button>
+        <button class="pill" [class.active]="filtreActif === 'TOUS'" (click)="setFiltre('TOUS')">
+          Tous
+        </button>
+        <button
+          class="pill"
+          [class.active]="filtreActif === 'SUPER_ADMIN'"
+          (click)="setFiltre('SUPER_ADMIN')"
+        >
+          Super Admin
+        </button>
+        <button class="pill" [class.active]="filtreActif === 'ADMIN'" (click)="setFiltre('ADMIN')">
+          Admin
+        </button>
+        <button class="pill" [class.active]="filtreActif === 'USER'" (click)="setFiltre('USER')">
+          User
+        </button>
       </div>
     </div>
 
@@ -91,6 +101,7 @@
           <img
             class="user-avatar"
             [src]="getAvatarUrl(u)"
+            (error)="$any($event.target).src = '/user1.png'"
             [style.transform]="getRotation(u)"
             alt="{{ u.prenom }} {{ u.nom }}"
           />
@@ -99,8 +110,9 @@
         <div class="user-info">
           <span class="user-name">{{ u.prenom }} {{ u.nom }}</span>
           <span class="user-meta">
-            Inscrit le : {{ u.dateInscription ? (u.dateInscription | date:'dd/MM/yyyy') : '—' }}
+            Inscrit le : {{ u.dateInscription ? (u.dateInscription | date : 'dd/MM/yyyy') : '—' }}
           </span>
+          <span class="badge-non-verifie" *ngIf="estNonVerifie(u)">⚠ Non vérifié</span>
         </div>
 
         <div class="user-contact">
@@ -144,6 +156,5 @@
         </div>
       </div>
     </div>
-
   </ng-container>
 </div>

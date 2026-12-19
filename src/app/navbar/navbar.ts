@@ -126,4 +126,6 @@ export class NavbarComponent implements OnInit {
     this.userService.showAssistant();
     this.close();
   }
+  goToStatistiques(): void { this.userService.showStatistiques(); this.close(); }
+  
 }

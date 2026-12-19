@@ -1,96 +1,129 @@
-<!-- ================= SIDEBAR ================= -->
-<div class="overlay" [class.open]="sidebarOpen" (click)="close()"></div>
+<!-- Fond sombre : clic = fermer le menu -->
+<div class="sidebar-overlay" [class.open]="sidebarOpen" (click)="close()"></div>
 
-<div class="sidebar" [class.open]="sidebarOpen">
-  <button class="btn-close sidebar-close" (click)="close()"></button>
-
-  <!-- Profil visible uniquement si connecté -->
-  <div class="profile d-flex align-items-center gap-3 p-3" *ngIf="estConnecte">
+<aside class="sidebar" [class.open]="sidebarOpen">
+  <!-- ========== EN-TÊTE UTILISATEUR (cliquable → My Profile) ========== -->
+  <div
+    class="user-header"
+    *ngIf="estConnecte && utilisateur"
+    (click)="goToProfile()"
+    (keydown.enter)="goToProfile()"
+    tabindex="0"
+    role="button"
+    aria-label="Ouvrir mon profil"
+  >
     <img
+      class="user-avatar"
       [src]="getPhotoUrl(utilisateur?.photoUrl)"
-      alt="Photo de profil"
-      class="rounded-circle"
-      style="width: 56px; height: 56px; object-fit: cover"
       (error)="onImageError($event)"
+      alt="Photo de profil"
     />
-    <div *ngIf="utilisateur">
-      <h6 class="mb-0 fw-bold">{{ utilisateur.nom }} {{ utilisateur.prenom }}</h6>
-      <p class="mb-0 small">{{ utilisateur.email }}</p>
+    <div class="user-info">
+      <span class="user-name">{{ utilisateur?.prenom }} {{ utilisateur?.nom }}</span>
+      <span class="user-email">{{ utilisateur?.email }}</span>
     </div>
   </div>
 
-  <!-- message visiteur non connecté -->
-  <div class="profile p-3" *ngIf="!estConnecte">
-    <h6 class="mb-1 fw-bold">Bienvenue 👋</h6>
-    <p class="mb-2 small">Connectez-vous pour accéder à toutes les fonctionnalités.</p>
-    <button class="btn btn-sm btn-outline-light" (click)="goToLogin()">Se connecter</button>
+  <!-- Visiteur non connecté -->
+  <div class="user-header" *ngIf="!estConnecte">
+    <div class="user-info">
+      <span class="user-name">Bienvenue sur Winiway</span>
+      <span class="user-email">Connectez-vous pour continuer</span>
+    </div>
   </div>
 
-  <!-- Toujours visible, connecté ou non -->
-  <div class="section px-3 py-2">
-    <h6 class="text-uppercase small fw-bold mt-2 mb-2">Main navigation</h6>
-    <a class="sidebar-link" role="button" (click)="goToHome()">
-      <img src="/home.png" class="sidebar-icon" alt="" /> Home
-    </a>
-    <a class="sidebar-link" role="button" (click)="goToDiscover()">
-      <img src="/recherche.png" class="sidebar-icon" alt="" /> Discover Travelers
-    </a>
-    <a class="sidebar-link" role="button" (click)="goToCarte()">
-      <img src="/map.png" class="sidebar-icon" alt="" /> Interactive Map
-    </a>
-    <a class="sidebar-link" role="button" (click)="goToAssistant()" *ngIf="estConnecte">
-      <img src="/assustant.png" class="sidebar-icon" alt="" /> Assistant IA
-    </a>
-  </div>
+  <nav class="sidebar-nav">
+    <!-- ========== MAIN NAVIGATION ========== -->
+    <p class="nav-section">Main navigation</p>
 
-  <!-- Visible UNIQUEMENT si connecté -->
-  <ng-container *ngIf="estConnecte">
-    <div class="section px-3 py-2">
-      <h6 class="text-uppercase small fw-bold mt-2 mb-2">Social</h6>
-      <a class="sidebar-link" role="button" (click)="goToFrends()">
-        <img src="/frend.png" class="sidebar-icon" alt="" /> Friends
-      </a>
-      <a class="sidebar-link" role="button" (click)="goToMessanger()">
-        <img src="/message.png" class="sidebar-icon" alt="" /> Messages
-      </a>
-      <a class="sidebar-link" role="button" (click)="goToNotifications()">
-        <img src="/notificaion.png" class="sidebar-icon" alt="" /> Notifications
-      </a>
-    </div>
+    <a class="nav-item" (click)="goToHome()">
+      <span class="nav-icon icon-home"><i class="bi bi-house-fill"></i></span>
+      <span class="nav-label">Home</span>
+    </a>
 
-    <div class="section px-3 py-2">
-      <h6 class="text-uppercase small fw-bold mt-2 mb-2">Account</h6>
-      <a class="sidebar-link" role="button" (click)="goToProfile()">
-        <img src="/acount.png" class="sidebar-icon" alt="" /> My Profile
-      </a>
-      <a class="sidebar-link" role="button" (click)="goToTrips()">
-        <img src="/trajet.png" class="sidebar-icon" alt="" /> My Trips
-      </a>
-      <a class="sidebar-link" role="button" (click)="goToReservations()">
-        <img src="/booking.png" class="sidebar-icon" alt="" /> Mes réservations
-      </a>
-      <a class="sidebar-link" role="button" (click)="goToPanier()">
-        <img src="/panier.png" class="sidebar-icon" alt="" /> Panier
-      </a>
-    </div>
+    <a class="nav-item" (click)="goToDiscover()">
+      <span class="nav-icon icon-discover"><i class="bi bi-compass-fill"></i></span>
+      <span class="nav-label">Discover Travelers</span>
+    </a>
 
-    <div class="px-3 py-2" *ngIf="role === 'ADMIN' || role === 'SUPER_ADMIN'">
-      <h6
-        class="text-uppercase small fw-bold mt-2 mb-2"
-        style="color: #ff4d4d; letter-spacing: 1px"
+    <a class="nav-item" (click)="goToCarte()">
+      <span class="nav-icon icon-map"><i class="bi bi-map-fill"></i></span>
+      <span class="nav-label">Interactive Map</span>
+    </a>
+
+    <a class="nav-item" *ngIf="estConnecte" (click)="goToAssistant()">
+      <span class="nav-icon icon-ai"><i class="bi bi-stars"></i></span>
+      <span class="nav-label">Assistant IA</span>
+    </a>
+
+    <!-- ========== SOCIAL (connecté uniquement) ========== -->
+    <ng-container *ngIf="estConnecte">
+      <p class="nav-section">Social</p>
+
+      <a class="nav-item" (click)="goToFrends()">
+        <span class="nav-icon icon-friends"><i class="bi bi-people-fill"></i></span>
+        <span class="nav-label">Friends</span>
+      </a>
+
+      <a class="nav-item" (click)="goToMessanger()">
+        <span class="nav-icon icon-messages"><i class="bi bi-chat-dots-fill"></i></span>
+        <span class="nav-label">Messages</span>
+      </a>
+
+      <a class="nav-item" (click)="goToNotifications()">
+        <span class="nav-icon icon-notif"><i class="bi bi-bell-fill"></i></span>
+        <span class="nav-label">Notifications</span>
+      </a>
+
+      <!-- ========== ACCOUNT ========== -->
+      <p class="nav-section">Account</p>
+
+      <a class="nav-item" (click)="goToProfile()">
+        <span class="nav-icon icon-profile"><i class="bi bi-person-fill"></i></span>
+        <span class="nav-label">My Profile</span>
+      </a>
+
+      <a class="nav-item" (click)="goToTrips()">
+        <span class="nav-icon icon-trips"><i class="bi bi-signpost-2-fill"></i></span>
+        <span class="nav-label">My Trips</span>
+      </a>
+
+      <a class="nav-item" (click)="goToReservations()">
+        <span class="nav-icon icon-reservations"><i class="bi bi-calendar-check-fill"></i></span>
+        <span class="nav-label">Mes réservations</span>
+      </a>
+
+      <a class="nav-item" (click)="goToPanier()">
+        <span class="nav-icon icon-panier"><i class="bi bi-cart-fill"></i></span>
+        <span class="nav-label">Panier</span>
+      </a>
+
+      <!-- ========== ADMIN (rôle admin uniquement) ========== -->
+      <a class="nav-item" *ngIf="role === 'ADMIN'" (click)="goToAdmin()">
+        <span class="nav-icon icon-admin"><i class="bi bi-shield-fill-check"></i></span>
+        <span class="nav-label">Admin</span>
+      </a>
+      <a
+        class="nav-item"
+        *ngIf="role === 'ADMIN' || role === 'SUPER_ADMIN'"
+        (click)="goToStatistiques()"
       >
-        Administration
-      </h6>
-      <a class="sidebar-link" role="button" (click)="goToAdmin()">🛠️ Admin Dashboard</a>
-    </div>
+        <span class="nav-icon icon-admin"><i class="bi bi-bar-chart-line-fill"></i></span>
+        <span class="nav-label">Statistiques</span>
+      </a>
+    </ng-container>
+  </nav>
 
-    <div class="p-3 mt-auto">
-      <button class="btn btn-outline-danger w-100" (click)="logout()">Logout</button>
-    </div>
-  </ng-container>
+  <!-- ========== PIED : connexion / déconnexion ========== -->
+  <div class="sidebar-footer">
+    <button type="button" class="btn-logout" *ngIf="estConnecte" (click)="logout()">
+      <i class="bi bi-box-arrow-right"></i>
+      <span>Déconnexion</span>
+    </button>
 
-  <!-- Bouton login visible en bas si NON connecté -->
-  <div class="p-3 mt-auto" *ngIf="!estConnecte">
-    <button class="btn btn-primary w-100" (click)="goToLogin()">Se connecter</button>
+    <button type="button" class="btn-logout" *ngIf="!estConnecte" (click)="goToLogin()">
+      <i class="bi bi-box-arrow-in-right"></i>
+      <span>Connexion</span>
+    </button>
   </div>
-</div>
+</aside>

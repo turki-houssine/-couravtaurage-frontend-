@@ -25,12 +25,21 @@ export class Mytrajet implements OnInit {
 
   // 👇 Onglet actif : 'disponibles' ou 'historique'
   activeTab: 'disponibles' | 'historique' = 'disponibles';
-
+  showPassagersModal = false;
+  passagers: any[] = [];
+  passagersChargement = false;
+  passagersErreur: string | null = null;
+  passagersTitre = '';
   showTrajetModal = false;
   modeEdition = false;
   trajetEnCours: any = {};
   trajetError: string | null = null;
   trajetEnvoi = false;
+  showAvisModal = false;
+  avisTrajet: any[] = [];
+  avisChargement = false;
+  avisErreur: string | null = null;
+  avisTitre = '';
 
   vehicules: Vehicule[] = [];
   conducteurId: number | null = null;
@@ -68,7 +77,50 @@ export class Mytrajet implements OnInit {
       }
     });
   }
+  // 👇 AJOUTÉ — ouvre la fenêtre et charge les avis du trajet
+  ouvrirAvis(trajet: any): void {
+    this.avisTitre = `${trajet.villeDepart} → ${trajet.villeArrivee}`;
+    this.avisTrajet = [];
+    this.avisErreur = null;
+    this.avisChargement = true;
+    this.showAvisModal = true;
 
+    this.service.getAvisParTrajet(trajet.id).subscribe({
+      next: (data: any[]) => {
+        this.avisTrajet = data ?? [];
+        this.avisChargement = false;
+        this.cdr.detectChanges();
+      },
+      error: (err: any) => {
+        console.error('Erreur chargement avis :', err);
+        this.avisErreur = 'Impossible de charger les commentaires.';
+        this.avisChargement = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  fermerAvis(): void {
+    this.showAvisModal = false;
+  }
+
+  // 👇 AJOUTÉ — photo de profil (user.png si absente)
+  photoUrl(url: string | null | undefined): string {
+    return this.service.getPhotoUrl(url);
+  }
+
+  // 👇 AJOUTÉ — ★★★★☆
+  etoiles(note: number | null | undefined): string {
+    const n = Math.max(0, Math.min(5, Math.round(note ?? 0)));
+    return '★'.repeat(n) + '☆'.repeat(5 - n);
+  }
+
+  // 👇 AJOUTÉ — note moyenne des avis affichés
+  get moyenneAvis(): number {
+    if (this.avisTrajet.length === 0) return 0;
+    const somme = this.avisTrajet.reduce((s, a) => s + (a.note ?? 0), 0);
+    return Math.round((somme / this.avisTrajet.length) * 10) / 10;
+  }
   // 👇 Un trajet est "terminé" (donc dans l'Historique, verrouillé)
   // si son statut n'est plus DISPONIBLE, ou si la date d'arrivée est passée
   isTermine(trajet: any): boolean {
@@ -272,4 +324,38 @@ export class Mytrajet implements OnInit {
       error: (err) => console.error('❌ Erreur réservations:', err)
     });
   }
+    // 👇 AJOUTÉ — ouvre la fenêtre et charge les passagers du trajet
+    ouvrirPassagers(trajet: any): void {
+      this.passagersTitre = `${trajet.villeDepart} → ${trajet.villeArrivee}`;
+      this.passagers = [];
+      this.passagersErreur = null;
+      this.passagersChargement = true;
+      this.showPassagersModal = true;
+  
+      this.service.getReservationsByTrajet(trajet.id).subscribe({
+        next: (reservations: any[]) => {
+          // uniquement les réservations confirmées = passagers qui ont participé
+          this.passagers = (reservations ?? []).filter(
+            r => r.passager && String(r.statut).toUpperCase() === 'CONFIRME'
+          );
+          this.passagersChargement = false;
+          this.cdr.detectChanges();
+        },
+        error: (err: any) => {
+          console.error('Erreur chargement passagers :', err.status, err.error);
+          this.passagersErreur = 'Impossible de charger la liste des passagers.';
+          this.passagersChargement = false;
+          this.cdr.detectChanges();
+        }
+      });
+    }
+  
+    fermerPassagers(): void {
+      this.showPassagersModal = false;
+    }
+  
+    // 👇 AJOUTÉ — total des places réservées
+    get totalPlacesPassagers(): number {
+      return this.passagers.reduce((s, r) => s + (r.nombrePlaces ?? 1), 0);
+    }
 }

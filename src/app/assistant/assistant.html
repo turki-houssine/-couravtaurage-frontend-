@@ -3,7 +3,7 @@
   <aside class="sidebar">
     <div class="sidebar-header">
       <div class="avatar-rafik">
-        <img src="/logo.png" alt="Rafik" class="logo-rafik" />
+        <img src="/rafik.jpg" alt="Rafik" class="logo-rafik" />
       </div>
       <div class="identite-rafik">
         <div class="nom-rafik">Rafik</div>
@@ -18,12 +18,15 @@
     <div class="liste-conversations">
       <div class="titre-section">Conversations</div>
 
-      <button
+      <div
         *ngFor="let conv of conversations; trackBy: trackByConversation"
-        type="button"
         class="item-conversation"
         [class.actif]="conv === conversationActive"
+        [class.menu-ouvert]="menuOuvert === conv"
+        role="button"
+        tabindex="0"
         (click)="selectionnerConversation(conv)"
+        (keydown.enter)="selectionnerConversation(conv)"
       >
         <svg
           class="icone-bulle"
@@ -36,8 +39,51 @@
         >
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg>
-        <span class="titre-conversation">{{ conv.titre }}</span>
-      </button>
+
+        <!-- Mode édition du titre -->
+        <input
+          *ngIf="conversationEnEdition === conv; else titreNormal"
+          class="champ-renommer"
+          type="text"
+          [(ngModel)]="titreEdition"
+          [attr.maxlength]="TITRE_MAX_LENGTH"
+          (click)="$event.stopPropagation()"
+          (keydown)="$event.stopPropagation()"
+          (keydown.enter)="validerRenommage(conv)"
+          (keydown.escape)="annulerRenommage()"
+          (blur)="validerRenommage(conv)"
+        />
+        <ng-template #titreNormal>
+          <span class="titre-conversation">{{ conv.titre }}</span>
+        </ng-template>
+
+        <!-- Bouton "..." -->
+        <button
+          type="button"
+          class="btn-menu-conversation"
+          *ngIf="conversationEnEdition !== conv"
+          aria-label="Options de la conversation"
+          (click)="basculerMenu(conv, $event)"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="5" cy="12" r="1.8" />
+            <circle cx="12" cy="12" r="1.8" />
+            <circle cx="19" cy="12" r="1.8" />
+          </svg>
+        </button>
+
+        <!-- Menu Renommer / Supprimer -->
+        <div
+          class="menu-conversation"
+          *ngIf="menuOuvert === conv"
+          (click)="$event.stopPropagation()"
+        >
+          <button type="button" (click)="commencerRenommage(conv, $event)">Renommer</button>
+          <button type="button" class="danger" (click)="supprimerConversation(conv, $event)">
+            Supprimer
+          </button>
+        </div>
+      </div>
     </div>
   </aside>
 
@@ -60,7 +106,7 @@
         *ngIf="!chargementInitial && conversationActive && conversationActive.messages.length === 0"
       >
         <div class="icone-accueil">
-          <img src="/logo.png" alt="Rafik" class="logo-accueil" />
+          <img src="/rafik.jpg" alt="Rafik" class="logo-accueil" />
         </div>
         <h2>Salut, moi c'est Rafik 👋</h2>
         <p>
@@ -73,6 +119,7 @@
             *ngFor="let s of suggestions"
             type="button"
             class="carte-suggestion"
+            [disabled]="quotaEpuise"
             (click)="envoyerSuggestion(s.texte)"
           >
             <span class="icone-suggestion" [ngSwitch]="s.icone">
@@ -146,10 +193,77 @@
           [class.utilisateur]="m.role === 'user'"
         >
           <div class="bulle-message" [ngClass]="m.role">
-            <p class="texte-message" [class.message-vocal]="m.estVocal">
-              <img *ngIf="m.estVocal" src="/5.png" alt="Vocal" class="icone-vocal-message" />
-              {{ m.contenu }}
-            </p>
+            <!-- Réponse "liste de trajets" : affichage en cartes -->
+            <ng-container *ngIf="m.contenuParse; else texteSimple">
+              <p class="texte-message" *ngIf="m.contenuParse.intro">{{ m.contenuParse.intro }}</p>
+
+              <div class="liste-trajets">
+                <article class="carte-trajet" *ngFor="let t of m.contenuParse.trajets">
+                  <!-- En-tête : date + prix -->
+                  <header class="carte-trajet-entete">
+                    <span class="carte-trajet-date" *ngIf="t.date">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4M8 2v4M3 10h18" />
+                      </svg>
+                      {{ t.date }}
+                    </span>
+                    <span class="carte-trajet-prix" *ngIf="t.prix">{{ t.prix }}</span>
+                  </header>
+
+                  <!-- Itinéraire en timeline -->
+                  <div class="carte-trajet-itineraire">
+                    <div class="itineraire-repere">
+                      <span class="repere-point depart"></span>
+                      <span class="repere-ligne"></span>
+                      <span class="repere-point arrivee"></span>
+                    </div>
+                    <div class="itineraire-villes">
+                      <span class="ville ville-depart">{{ t.depart }}</span>
+                      <span class="ville ville-arrivee">{{ t.arrivee }}</span>
+                    </div>
+                  </div>
+
+                  <!-- Pied : conducteur + places + action -->
+                  <footer class="carte-trajet-pied">
+                    <div class="carte-trajet-conducteur">
+                      <span class="avatar-conducteur">{{ t.conducteur.charAt(0) | uppercase }}</span>
+                      <span class="infos-conducteur">
+                        <span class="libelle">Conducteur</span>
+                        <span class="nom">{{ t.conducteur }}</span>
+                      </span>
+                    </div>
+
+                    <span class="badge-places" *ngIf="t.places">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                      </svg>
+                      {{ t.places }} {{ t.places === '1' ? 'place' : 'places' }}
+                    </span>
+
+                    <button
+                      type="button"
+                      class="btn-reserver"
+                      [disabled]="quotaEpuise || enChargement"
+                      (click)="envoyerSuggestion('Réserve-moi 1 place sur le trajet ' + t.depart + ' → ' + t.arrivee + ' avec ' + t.conducteur)"
+                    >
+                      Réserver
+                    </button>
+                  </footer>
+                </article>
+              </div>
+
+              <p class="texte-message" *ngIf="m.contenuParse.outro">{{ m.contenuParse.outro }}</p>
+            </ng-container>
+
+            <!-- Affichage texte normal -->
+            <ng-template #texteSimple>
+              <p class="texte-message" [class.message-vocal]="m.estVocal">
+                <img *ngIf="m.estVocal" src="/5.png" alt="Vocal" class="icone-vocal-message" />
+                {{ m.contenu }}
+              </p>
+            </ng-template>
 
             <!-- Bloc de confirmation d'action sensible -->
             <div class="bloc-confirmation" *ngIf="m.type === 'CONFIRMATION_REQUIRED'">
@@ -428,16 +542,33 @@
       </button>
     </div>
 
+    <!-- Compteur de messages restants aujourd'hui (cliquable quand la limite est atteinte) -->
+    <div
+      class="quota-assistant"
+      *ngIf="quota"
+      [style.cursor]="quotaEpuise ? 'pointer' : null"
+      (click)="quotaEpuise && ouvrirModalQuota()"
+    >
+      <span [class.quota-bas]="quota.restants <= 5">
+        {{ quota.restants }} / {{ quota.limiteParJour }} messages restants aujourd'hui
+      </span>
+    </div>
+
     <!-- Zone de saisie -->
     <div class="zone-saisie">
       <textarea
         #zoneSaisie
         class="champ-saisie"
         rows="1"
-        placeholder="Ex. : je cherche une place Tunis → Nabeul vendredi matin"
+        [attr.maxlength]="LONGUEUR_MAX_MESSAGE"
+        [placeholder]="
+          quotaEpuise
+            ? 'Limite du jour atteinte, reviens demain'
+            : 'Ex. : je cherche une place Tunis → Nabeul vendredi matin'
+        "
         [(ngModel)]="messageSaisi"
         (keydown)="onEntreeTouche($event)"
-        [disabled]="enChargement || enregistrementActif"
+        [disabled]="enChargement || enregistrementActif || quotaEpuise"
       >
       </textarea>
 
@@ -446,7 +577,7 @@
         type="button"
         class="btn-audio"
         [class.actif]="enregistrementActif"
-        [disabled]="enChargement || envoiVocalEnCours"
+        [disabled]="enChargement || envoiVocalEnCours || (quotaEpuise && !enregistrementActif)"
         [title]="enregistrementActif ? 'Arrêter et envoyer' : 'Envoyer un message vocal'"
         (click)="enregistrementActif ? arreterEtEnvoyer() : demarrerEnregistrement()"
       >
@@ -456,7 +587,7 @@
       <button
         type="button"
         class="btn-envoyer"
-        [disabled]="enChargement || enregistrementActif || !messageSaisi.trim()"
+        [disabled]="enChargement || enregistrementActif || quotaEpuise || !messageSaisi.trim()"
         (click)="envoyerMessage()"
       >
         <svg
@@ -473,4 +604,109 @@
       </button>
     </div>
   </main>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- ── FENÊTRE : LIMITE DE MESSAGES ATTEINTE ── -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div
+    #modalQuotaFond
+    class="modal-quota-fond"
+    *ngIf="afficherModalQuota && quota"
+    (click)="fermerModalQuota()"
+  >
+    <div
+      class="modal-quota"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titre-modal-quota"
+      (click)="$event.stopPropagation()"
+    >
+      <button
+        type="button"
+        class="modal-quota-fermer"
+        (click)="fermerModalQuota()"
+        aria-label="Fermer"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="modal-quota-halo">
+        <div class="modal-quota-cercle">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="11" width="18" height="10" rx="2" />
+            <circle cx="12" cy="5" r="2" />
+            <path d="M12 7v4" />
+            <path d="M8 16h.01M16 16h.01" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="modal-quota-etiquette">ASSISTANT IA</div>
+      <h2 id="titre-modal-quota" class="modal-quota-titre">
+        Limite de messages atte<span>inte</span>
+      </h2>
+
+      <p class="modal-quota-texte">
+        Vous avez envoyé vos <strong>{{ quota.limiteParJour }} messages</strong> d'aujourd'hui.
+        Votre assistant redeviendra disponible dans {{ tempsRestantReset }}.
+      </p>
+
+      <div class="modal-quota-progression-entete">
+        <span>Quota du jour</span>
+        <span class="rouge">{{ quotaUtilise }} / {{ quota.limiteParJour }}</span>
+      </div>
+      <div class="modal-quota-barre">
+        <div class="modal-quota-barre-remplie" [style.width.%]="pourcentageQuota"></div>
+      </div>
+
+      <div class="modal-quota-actions">
+        <button type="button" class="btn-premium" (click)="passerAuPremium()">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M2 18l2-11 5 5 3-7 3 7 5-5 2 11z" />
+            <path d="M2 21h20" />
+          </svg>
+          Passer au premium
+        </button>
+        <button type="button" class="btn-plus-tard" (click)="fermerModalQuota()">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M13 2L3 14h9l-1 8 10-12h-9z" />
+          </svg>
+          Plus tard
+        </button>
+      </div>
+
+      <p class="modal-quota-note">
+        Le quota se recharge chaque jour à minuit — aucune conversation n'est perdue.
+      </p>
+    </div>
+  </div>
 </div>

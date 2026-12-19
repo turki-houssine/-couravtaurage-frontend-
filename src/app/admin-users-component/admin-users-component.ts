@@ -23,7 +23,7 @@ export class AdminComponent implements OnInit {
   erreur: string = '';
   chargement: boolean = true;
 
-  // 👇 AJOUTÉ — recherche + filtre par rôle (barre du haut sur les captures)
+  // Recherche + filtre par rôle
   recherche: string = '';
   filtreActif: FiltreRole = 'TOUS';
 
@@ -106,51 +106,61 @@ export class AdminComponent implements OnInit {
     });
   }
 
-  // ── 🖼️ AVATAR (photo réelle si dispo, sinon avatar généré) ──
+  // ── 🖼️ AVATAR (photo réelle si dispo, sinon image par défaut user1.png) ──
   getAvatarUrl(u: Utilisateur): string {
     const photo = (u as any).photoUrl;
-    if (photo) {
-      return this.service.getPhotoUrl(photo);
-    }
-    const seed = encodeURIComponent(u.email || `${u.prenom}${u.nom}` || String(u.id));
-    return `https://api.dicebear.com/7.x/adventurer/svg?seed=${seed}&radius=50`;
+    return photo ? this.service.getPhotoUrl(photo) : '/user1.png';
   }
 
-  // 👇 la petite rotation demandée sur les icônes utilisateur, stable par id
+  // Petite rotation sur les icônes utilisateur, stable par id
   getRotation(u: Utilisateur): string {
     const id = u.id || 0;
     const angle = (id % 7) - 3; // entre -3° et +3°
     return `rotate(${angle}deg)`;
   }
 
-  // ── PERMISSIONS (logique inchangée) ──
+  // ── ✅ COMPTE NON VÉRIFIÉ ──
+  estNonVerifie(u: Utilisateur): boolean {
+    return (u as any).estVerifie === false;
+  }
+
+  // ── PERMISSIONS ──
   peutChangerRole(u: Utilisateur): boolean {
     return u.id !== this.currentUserId;
   }
 
   peutModifierRole(u: Utilisateur): boolean {
     if (!this.peutChangerRole(u)) return false;
+
+    // Compte non vérifié : suppression seulement, pas de changement de rôle
+    if (this.estNonVerifie(u)) return false;
+
     const estSuperAdmin = this.currentUserRole.includes('SUPER_ADMIN');
     const estAdmin = this.currentUserRole.includes('ADMIN');
+
     if (estSuperAdmin) return true;
-    if (estAdmin) return u.role === 'USER';
+    if (estAdmin) return this.normaliserRole(u.role) === 'USER';
     return false;
   }
 
-  peutSupprimer(userTarget: Utilisateur): boolean {
-    if (!this.peutChangerRole(userTarget)) return false;
-    const roleCible = userTarget.role;
+  peutSupprimer(cible: Utilisateur): boolean {
+    if (!this.peutChangerRole(cible)) return false;
 
-    if (this.currentUserRole === 'SUPER_ADMIN' || this.currentUserRole === 'ROLE_SUPER_ADMIN') {
-      return roleCible === 'USER' || roleCible === 'ADMIN';
+    const roleCible = this.normaliserRole(cible.role);
+    const estSuperAdmin = this.currentUserRole.includes('SUPER_ADMIN');
+    const estAdmin = this.currentUserRole.includes('ADMIN');
+
+    // Compte non vérifié : tout admin peut le supprimer (sauf un super admin)
+    if (this.estNonVerifie(cible) && (estSuperAdmin || estAdmin)) {
+      return roleCible !== 'SUPER_ADMIN';
     }
-    if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'ROLE_ADMIN') {
-      return roleCible === 'USER';
-    }
+
+    if (estSuperAdmin) return roleCible === 'USER' || roleCible === 'ADMIN';
+    if (estAdmin) return roleCible === 'USER';
     return false;
   }
 
-  // 👇 AJOUTÉ — libellé dynamique du bouton, ex: "Passer en super admin"
+  // Libellé dynamique du bouton, ex: "Passer en super admin"
   libelleProchainRole(u: Utilisateur): string {
     const estSuperAdmin = this.currentUserRole.includes('SUPER_ADMIN');
     const ordreRoles: Array<'USER' | 'ADMIN' | 'SUPER_ADMIN'> = estSuperAdmin
@@ -208,7 +218,7 @@ export class AdminComponent implements OnInit {
       ? ['USER', 'ADMIN', 'SUPER_ADMIN']
       : ['USER', 'ADMIN'];
 
-    const indexActuel = ordreRoles.indexOf(u.role as any);
+    const indexActuel = ordreRoles.indexOf(this.normaliserRole(u.role) as any);
     const nouveauRole = ordreRoles[(indexActuel + 1) % ordreRoles.length];
 
     this.service.changerRoleUtilisateurParAdmin(u.id, nouveauRole).subscribe({

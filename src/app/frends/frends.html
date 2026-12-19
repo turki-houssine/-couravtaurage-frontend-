@@ -79,10 +79,9 @@
         <div class="user-card" *ngFor="let u of suggestions">
           <div class="user-clickable" (click)="voirProfil(u)">
             <div class="avatar-ring">
-              <div class="user-avatar" *ngIf="!u.photoUrl">{{ initiales(u) }}</div>
               <img
-                *ngIf="u.photoUrl"
                 [src]="photoUrl(u)"
+                (error)="$any($event.target).src = '/user1.png'"
                 class="user-avatar-img"
                 alt="photo de profil"
               />
@@ -128,12 +127,9 @@
         <div class="user-card" *ngFor="let d of demandesRecues">
           <div class="user-clickable" (click)="voirProfil(d.expediteur)">
             <div class="avatar-ring">
-              <div class="user-avatar" *ngIf="!d.expediteur.photoUrl">
-                {{ initiales(d.expediteur) }}
-              </div>
               <img
-                *ngIf="d.expediteur.photoUrl"
                 [src]="photoUrl(d.expediteur)"
+                (error)="$any($event.target).src = '/user1.png'"
                 class="user-avatar-img"
                 alt="photo de profil"
               />
@@ -196,10 +192,9 @@
         <div class="user-card" *ngFor="let u of resultatsRecherche">
           <div class="user-clickable" (click)="voirProfil(u)">
             <div class="avatar-ring">
-              <div class="user-avatar" *ngIf="!u.photoUrl">{{ initiales(u) }}</div>
               <img
-                *ngIf="u.photoUrl"
                 [src]="photoUrl(u)"
+                (error)="$any($event.target).src = '/user1.png'"
                 class="user-avatar-img"
                 alt="photo de profil"
               />
@@ -243,10 +238,9 @@
         <div class="user-card" *ngFor="let a of amis">
           <div class="user-clickable" (click)="voirProfil(a)">
             <div class="avatar-ring avatar-ring-alt">
-              <div class="user-avatar" *ngIf="!a.photoUrl">{{ initiales(a) }}</div>
               <img
-                *ngIf="a.photoUrl"
                 [src]="photoUrl(a)"
+                (error)="$any($event.target).src = '/user1.png'"
                 class="user-avatar-img"
                 alt="photo de profil"
               />
@@ -277,12 +271,9 @@
 
       <div class="modal-header">
         <div class="avatar-ring avatar-ring-lg">
-          <div class="avatar-large" *ngIf="!profilSelectionne?.photoUrl">
-            {{ initiales(profilSelectionne) }}
-          </div>
           <img
-            *ngIf="profilSelectionne?.photoUrl"
             [src]="photoUrl(profilSelectionne)"
+            (error)="$any($event.target).src = '/user1.png'"
             class="avatar-large-img"
             alt="photo de profil"
           />
@@ -398,12 +389,9 @@
         <div class="demande-envoyee-item" *ngFor="let d of demandesEnvoyeesListe">
           <div class="demande-envoyee-info">
             <div class="avatar-ring avatar-ring-sm">
-              <div class="user-avatar" *ngIf="!d.destinataire.photoUrl">
-                {{ initiales(d.destinataire) }}
-              </div>
               <img
-                *ngIf="d.destinataire.photoUrl"
                 [src]="photoUrl(d.destinataire)"
+                (error)="$any($event.target).src = '/user1.png'"
                 class="user-avatar-img"
                 alt="photo de profil"
               />

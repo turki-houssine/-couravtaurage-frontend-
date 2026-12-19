@@ -23,9 +23,19 @@ import { ContactMessageResponse } from '../contact-message-response';
 import { AssistantChatRequest } from '../assistant-chat-request';
 import { AssistantChatResponse } from '../assistant-chat-response';
 import { AssistantConfirmRequest } from '../assistant-confirm-request';
-import { map, catchError } from 'rxjs/operators';
+import { map, catchError ,tap} from 'rxjs/operators';
 import { SegmentRecherche } from '../segment-recherche';
+import { AssistantQuota } from '../assistant-quota';
+import { FiltresTrajet } from '../filtres-trajet';
+import { ConversationResumeBackend } from '../conversation-resume-backend';
 
+// 👇 AJOUTÉ — modèles de la page « Booster vos messages »
+import {
+  AssistantBoostInfos
+} from '../assistant-boost-infos';
+import{
+AssistantBoostAchatRequest}from '../assistant-boost-achat-request'
+import{AssistantBoostAchatReponse} from '../assistant-boost-achat-reponse'
 export interface RechercheInitiale {
   texteDepart: string;
   texteArrivee: string;
@@ -80,7 +90,8 @@ export type VueActive =
   | 'contact'            // 👈 nouveau
   | 'cookies'            // 👈 nouveau
   | 'cgu'
-  |'assistant'; 
+  |'premium'
+  |'assistant'| 'statistiques'; 
   
 
 @Injectable({
@@ -91,7 +102,7 @@ export class Service {
   private timerRefresh: any;
   private timerInactivite: any;
   private readonly DUREE_INACTIVITE_MS = 15 * 60 * 1000;
-  private apiUrl = 'http://localhost:8082';
+  private apiUrl = environment.apiUrl; // localhost:8082 en dev, URL Render/Koyeb en prod
 
   // Subjects
   private sidebarOpenSubject = new BehaviorSubject<boolean>(false);
@@ -306,17 +317,7 @@ export class Service {
     return this.http.put<Utilisateur>(`${this.apiUrl}/user/modifier/${id}`, utilisateur, this.getAuthHeaders());
   }
 
-  creerTrajet(trajet: TrajetCreateRequest): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/trajets`, trajet, this.getAuthHeaders());
-  }
-
-  modifierTrajet(id: number, trajet: TrajetUpdateRequest): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/trajets/${id}`, trajet, this.getAuthHeaders());
-  }
-
-  supprimerTrajet(id: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/trajets/${id}`, this.getAuthHeaders());
-  }
+  
 
   creerVehicule(vehicule: Partial<Vehicule>): Observable<Vehicule> {
     return this.http.post<Vehicule>(`${this.apiUrl}/vehicules`, vehicule, this.getAuthHeaders());
@@ -372,7 +373,7 @@ export class Service {
       return;
     }
 
-    this.http.post<any>('http://localhost:8082/user/refresh-token', { refreshToken })
+    this.http.post<any>(`${this.apiUrl}/user/refresh-token`, { refreshToken })
       .subscribe({
         next: (res) => {
           console.log('✅ Nouveau accessToken reçu via refresh');
@@ -844,8 +845,41 @@ supprimerMonCompte(): Observable<any> {
 }
   // ── ASSISTANT IA (Rafik) ──
 
+  
+  // ── BLACKLIST ──
+bloquerUtilisateur(utilisateurId: number, utilisateurBloqueId: number): Observable<any> {
+  return this.http.post<any>(
+    `${this.apiUrl}/api/blacklist/${utilisateurId}/bloquer/${utilisateurBloqueId}`,
+    {},
+    this.getAuthHeaders()
+  );
+}
+
+debloquerUtilisateur(utilisateurId: number, utilisateurBloqueId: number): Observable<any> {
+  return this.http.delete(
+    `${this.apiUrl}/api/blacklist/${utilisateurId}/debloquer/${utilisateurBloqueId}`,
+    this.getAuthHeaders()
+  );
+}
+
+getBlacklist(utilisateurId: number): Observable<any[]> {
+  return this.http.get<any[]>(`${this.apiUrl}/api/blacklist/${utilisateurId}`, this.getAuthHeaders());
+}
+
+estUtilisateurBloque(utilisateurId: number, utilisateurBloqueId: number): Observable<boolean> {
+  return this.http.get<boolean>(
+    `${this.apiUrl}/api/blacklist/${utilisateurId}/est-bloque/${utilisateurBloqueId}`,
+    this.getAuthHeaders()
+  );
+}
+  // ── ASSISTANT IA (Rafik) ──
+
   private conversationIdAssistantSubject = new BehaviorSubject<number | null>(null);
   conversationIdAssistant$ = this.conversationIdAssistantSubject.asObservable();
+
+  // Quota du jour (messages restants avec Rafik)
+  private quotaAssistantSubject = new BehaviorSubject<AssistantQuota | null>(null);
+  quotaAssistant$ = this.quotaAssistantSubject.asObservable();
 
   getConversationIdAssistant(): number | null {
     return this.conversationIdAssistantSubject.value;
@@ -855,32 +889,56 @@ supprimerMonCompte(): Observable<any> {
     this.conversationIdAssistantSubject.next(id);
   }
 
- 
   showAssistant(): void {
     this.activeViewSubject.next('assistant');
     this.closeSidebar();
+    this.rafraichirQuotaAssistant();
   }
 
   reinitialiserConversationAssistant(): void {
     this.conversationIdAssistantSubject.next(null);
   }
+
+  getQuotaAssistant(): Observable<AssistantQuota> {
+    return this.http.get<AssistantQuota>(
+      `${this.apiUrl}/api/assistant/quota`,
+      this.getAuthHeaders()
+    );
+  }
+
+  rafraichirQuotaAssistant(): void {
+    if (!localStorage.getItem('token')) return;
+    this.getQuotaAssistant().subscribe({
+      next: (q) => this.quotaAssistantSubject.next(q),
+      error: () => { /* on garde l'ancienne valeur si l'appel échoue */ }
+    });
+  }
+
+  private surReponseAssistant(res: AssistantChatResponse): void {
+    if (res && res.conversationId != null) {
+      this.setConversationIdAssistant(res.conversationId);
+    }
+    this.rafraichirQuotaAssistant();
+  }
+
   envoyerMessageAssistant(message: string, conversationId: number | null = null): Observable<AssistantChatResponse> {
     const body: AssistantChatRequest = { conversationId, message };
     return this.http.post<AssistantChatResponse>(
       `${this.apiUrl}/api/assistant/chat`,
       body,
-      this.getAuthHeaders()   
-    );
-  } 
-  
+      this.getAuthHeaders()
+    ).pipe(tap(res => this.surReponseAssistant(res)));
+  }
+
   confirmerActionAssistant(conversationId: number, actionId: string, confirmer: boolean): Observable<AssistantChatResponse> {
     const body: AssistantConfirmRequest = { conversationId, actionId, confirmer };
     return this.http.post<AssistantChatResponse>(
       `${this.apiUrl}/api/assistant/confirm`,
       body,
-      this.getAuthHeaders()   
+      this.getAuthHeaders()
     );
   }
+
   envoyerMessageVocalAssistant(
     audio: Blob,
     conversationId: number | null = null
@@ -900,20 +958,137 @@ supprimerMonCompte(): Observable<any> {
       `${this.apiUrl}/api/assistant/chat-audio`,
       formData,
       { headers, params }
-    );
+    ).pipe(tap(res => this.surReponseAssistant(res)));
   }
-  listerConversationsAssistant() {
-    return this.http.get<{id: number, titre: string}[]>(
-      `${this.apiUrl}/api/assistant/conversations`,
-      this.getAuthHeaders()
-    );
-  }
-  
+
+ 
+
   obtenirMessagesConversation(conversationId: number) {
     return this.http.get<any[]>(
       `${this.apiUrl}/api/assistant/conversations/${conversationId}/messages`,
       this.getAuthHeaders()
     );
   }
+
+  // ── ASSISTANT IA : BOOST DE MESSAGES (page « Booster vos messages ») ──
+
+  // 👇 AJOUTÉ — ouvre la page Boost (bouton « Passer au premium » de la modale de quota)
+  showPremium(): void {
+    this.activeViewSubject.next('premium');
+    this.closeSidebar();
+  }
+
+  // 👇 AJOUTÉ — offre du moment (réduction + compteur), quota et infos de la page
+  getInfosBoost(): Observable<AssistantBoostInfos> {
+    return this.http.get<AssistantBoostInfos>(
+      `${this.apiUrl}/api/assistant/boost`,
+      this.getAuthHeaders()
+    );
+  }
+
+  // 👇 AJOUTÉ — achète N packs de +10 messages au prix de l'offre affichée.
+  // Le serveur répond 409 si la réduction a changé entre-temps : le composant doit alors recharger getInfosBoost().
+  acheterBoost(offreId: number | null, nombrePacks: number = 1): Observable<AssistantBoostAchatReponse> {
+    const body: AssistantBoostAchatRequest = { offreId, nombrePacks };
+    return this.http.post<AssistantBoostAchatReponse>(
+      `${this.apiUrl}/api/assistant/boost/acheter`,
+      body,
+      this.getAuthHeaders()
+    ).pipe(tap(() => this.rafraichirQuotaAssistant())); // met à jour le compteur « X / 30 messages restants »
+  }
+    // 👇 AJOUTÉ — GET /trajets/filtrer (carte interactive)
+    filtrerTrajets(filtres: FiltresTrajet, excludeConducteurId?: number): Observable<any[]> {
+      let params = new HttpParams();
   
+      if (filtres.dateMin)   params = params.set('dateMin', filtres.dateMin);
+      if (filtres.dateMax)   params = params.set('dateMax', filtres.dateMax);
+      if (filtres.heureMin)  params = params.set('heureMin', filtres.heureMin);
+      if (filtres.heureMax)  params = params.set('heureMax', filtres.heureMax);
+      if (filtres.noteMin != null)   params = params.set('noteMin', filtres.noteMin.toString());
+      if (filtres.prixMax != null)   params = params.set('prixMax', filtres.prixMax.toString());
+      if (filtres.placesMin != null) params = params.set('placesMin', filtres.placesMin.toString());
+      if (excludeConducteurId != null) {
+        params = params.set('excludeConducteurId', excludeConducteurId.toString());
+      }
+  
+      return this.http.get<any[]>(`${this.apiUrl}/trajets/filtrer`, { params });
+    }
+    // 👇 AJOUTÉ: avis laissés par les passagers pour un trajet
+  getAvisParTrajet(trajetId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/api/avis/trajet/${trajetId}`, this.getAuthHeaders());
+  }
+  supprimerConversationAssistant(conversationId: number): Observable<void> {
+    return this.http.delete<void>(
+      `${this.apiUrl}/api/assistant/conversations/${conversationId}`,
+      this.getAuthHeaders()
+    ).pipe(
+      tap(() => {
+        if (this.getConversationIdAssistant() === conversationId) {
+          this.setConversationIdAssistant(null);
+        }
+      })
+    );
+  }
+
+  // Renomme une conversation. Le backend renvoie { id, titre }.
+ 
+  
+  listerConversationsAssistant(): Observable<ConversationResumeBackend[]> {
+    return this.http.get<ConversationResumeBackend[]>(
+      `${this.apiUrl}/api/assistant/conversations`,
+      this.getAuthHeaders()
+    );
+  }
+  renommerConversationAssistant(conversationId: number, titre: string): Observable<ConversationResumeBackend> {
+    return this.http.put<ConversationResumeBackend>(
+      `${this.apiUrl}/api/assistant/conversations/${conversationId}/titre`,
+      { titre },
+      this.getAuthHeaders()
+    );
+  }
+  private trajetsModifiesSubject = new BehaviorSubject<number>(0);
+trajetsModifies$ = this.trajetsModifiesSubject.asObservable();
+notifierTrajetsModifies(): void {
+  this.trajetsModifiesSubject.next(this.trajetsModifiesSubject.value + 1);
+}
+creerTrajet(trajet: TrajetCreateRequest): Observable<any> {
+  return this.http.post<any>(`${this.apiUrl}/trajets`, trajet, this.getAuthHeaders())
+    .pipe(tap(() => this.notifierTrajetsModifies()));
+}
+
+modifierTrajet(id: number, trajet: TrajetUpdateRequest): Observable<any> {
+  return this.http.put<any>(`${this.apiUrl}/trajets/${id}`, trajet, this.getAuthHeaders())
+    .pipe(tap(() => this.notifierTrajetsModifies()));
+}
+
+supprimerTrajet(id: number): Observable<any> {
+  return this.http.delete(`${this.apiUrl}/trajets/${id}`, this.getAuthHeaders())
+    .pipe(tap(() => this.notifierTrajetsModifies()));
+}
+private estAdmin(): boolean {
+  const r = localStorage.getItem('role');
+  return r === 'ADMIN' || r === 'SUPER_ADMIN';
+}
+
+showStatistiques(): void {
+  if (!this.estAdmin()) {
+    this.activeViewSubject.next('accueil');
+    return;
+  }
+  this.activeViewSubject.next('statistiques');
+  this.closeSidebar();
+}
+
+getStatsAdmin(): Observable<any> {
+  return this.http.get<any>(`${this.apiUrl}/api/stats/admin`, this.getAuthHeaders());
+}
+
+// Une seule version : n'envoie le token que s'il existe (évite "Bearer null" pour les visiteurs)
+enregistrerVuePage(page: string): Observable<any> {
+  const token = localStorage.getItem('token');
+  const options = token
+    ? { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }) }
+    : {};
+  return this.http.post(`${this.apiUrl}/api/stats/page-vue`, { page }, options);
+}
 }

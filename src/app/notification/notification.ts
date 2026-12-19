@@ -458,4 +458,25 @@ export class NotificationComponent implements OnInit {
   fermerViderDropdown(): void {
     this.showViderDropdown = false;
   }
+  /** Bloque le conducteur associé à la notification (bouton "🚫 Bloquer" au survol) */
+bloquerUtilisateur(notif: any, event: Event): void {
+  event.stopPropagation();
+
+  const utilisateurBloqueId = notif.conducteurId;
+  if (!utilisateurBloqueId || !this.utilisateur?.id) return;
+
+  const confirmation = confirm(
+    'Bloquer cet utilisateur ? Vous ne recevrez plus de notifications le concernant.'
+  );
+  if (!confirmation) return;
+
+  this.service.bloquerUtilisateur(this.utilisateur.id, utilisateurBloqueId).subscribe({
+    next: () => {
+      // on retire d'un coup toutes les notifs déjà reçues de ce conducteur
+      this.notifications = this.notifications.filter(n => n.conducteurId !== utilisateurBloqueId);
+      this.cdr.detectChanges();
+    },
+    error: (err: any) => console.error('❌ Erreur blocage utilisateur:', err)
+  });
+}
 }

@@ -1,0 +1,439 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:host {
+  --fond: #021a1a;
+  --carte: rgba(255, 255, 255, 0.035);
+  --bordure: rgba(255, 255, 255, 0.11);
+  --vert: #22e0b8;
+  --vert-fonce: #1a8f7b;
+  --texte: #ffffff;
+  --texte-doux: #8fa7a6;
+  --rouge: #ff5d6c;
+  --or: #f0b429;
+
+  display: block;
+  min-height: 100vh;
+  width: 100%;
+  background:
+    radial-gradient(ellipse 60% 35% at 50% 0%, rgba(34, 224, 184, 0.14), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 15% 40%, rgba(34, 224, 184, 0.06), transparent 70%),
+    var(--fond);
+  color: var(--texte);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.page-premium {
+  padding: 40px 24px 60px;
+}
+
+.conteneur {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ── Cartes ── */
+.carte {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--bordure);
+  border-radius: 28px;
+  padding: 28px 32px;
+  position: relative;
+}
+
+.etiquette {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--texte-doux);
+  margin-bottom: 6px;
+}
+
+h1, h2, .prix, .chiffres, .recharge-temps {
+  font-family: 'Outfit', sans-serif;
+}
+
+.degrade {
+  background: linear-gradient(90deg, #b9f5e6, var(--vert));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── En-tête ── */
+.entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 26px 32px 28px;
+}
+
+.entete h1 {
+  margin: 0 0 10px;
+  font-size: 46px;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.entete p {
+  margin: 0;
+  max-width: 460px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--texte-doux);
+}
+
+.btn-retour {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--bordure);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--texte);
+  font: 600 14px 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-retour:hover { background: rgba(255, 255, 255, 0.12); }
+.btn-retour svg { width: 16px; height: 16px; }
+
+/* ── Bandeau offre ── */
+.bandeau-offre {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 28px 22px 24px;
+  background:
+    radial-gradient(ellipse 30% 120% at 28% 50%, rgba(34, 224, 184, 0.13), transparent 70%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+}
+
+.offre-gauche {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.offre-titre { font-weight: 700; font-size: 14.5px; }
+.offre-sous-titre { font-size: 12.5px; color: var(--texte-doux); margin-top: 3px; }
+
+.icone-ronde {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--vert);
+  background: rgba(34, 224, 184, 0.12);
+  border: 1px solid rgba(34, 224, 184, 0.3);
+}
+.icone-ronde svg { width: 22px; height: 22px; }
+.icone-ronde.petite { width: 34px; height: 34px; }
+.icone-ronde.petite svg { width: 16px; height: 16px; }
+.icone-ronde.lune {
+  width: 46px;
+  height: 46px;
+  color: var(--or);
+  background: rgba(240, 180, 41, 0.14);
+  border-color: rgba(240, 180, 41, 0.4);
+}
+
+.compte-a-rebours {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bloc-temps {
+  min-width: 76px;
+  padding: 10px 0 8px;
+  border-radius: 20px;
+  border: 1px solid var(--bordure);
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.chiffres {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--vert);
+  line-height: 1;
+}
+.unite {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--texte-doux);
+}
+.deux-points { font-weight: 700; color: var(--texte-doux); }
+
+/* ── Grille des offres ── */
+.grille-offres {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.carte-recommandee,
+.carte-gratuite {
+  padding: 28px 32px 26px;
+}
+
+.carte h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.badge-reduction {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rouge);
+  background: rgba(255, 93, 108, 0.12);
+  border: 1px solid rgba(255, 93, 108, 0.35);
+}
+.badge-reduction svg { width: 14px; height: 14px; }
+
+.prix-ligne {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 18px 0 4px;
+}
+.prix {
+  font-size: 68px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--vert);
+}
+.prix-barre {
+  font-family: 'Outfit', sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--texte-doux);
+  text-decoration: line-through;
+}
+.prix-detail { font-size: 12.5px; color: var(--texte-doux); }
+
+.progression-entete {
+  display: flex;
+  justify-content: space-between;
+  margin: 22px 0 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--texte-doux);
+}
+.vert { color: var(--vert); }
+
+.barre {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(34, 224, 184, 0.22);
+  overflow: hidden;
+}
+.barre-remplie {
+  width: 50%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1fd6b0, var(--vert));
+}
+
+.liste-avantages {
+  list-style: none;
+  margin: 24px 0 26px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.liste-avantages li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.btn-cta {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px 24px;
+  border: none;
+  border-radius: 999px;
+  background: var(--vert);
+  color: #03201b;
+  font: 700 15px 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 10px 34px rgba(34, 224, 184, 0.3);
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+}
+.btn-cta:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 40px rgba(34, 224, 184, 0.4);
+}
+.btn-cta:disabled { opacity: 0.7; cursor: default; }
+.btn-cta svg { width: 18px; height: 18px; }
+
+.note-securite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 11.5px;
+  color: var(--texte-doux);
+}
+.note-securite svg { width: 13px; height: 13px; }
+
+/* ── Carte gratuite ── */
+.texte-gratuit {
+  margin: 14px 0 22px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--texte-doux);
+}
+
+.bloc-recharge {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  border: 1px solid var(--bordure);
+  background: rgba(255, 255, 255, 0.07);
+}
+.recharge-etiquette {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--texte-doux);
+}
+.recharge-temps { font-size: 21px; font-weight: 700; margin-top: 2px; }
+
+.liste-coches {
+  list-style: none;
+  margin: 22px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.liste-coches li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.liste-coches svg { width: 17px; height: 17px; color: var(--vert); flex-shrink: 0; }
+
+.btn-plus-tard {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 15px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--bordure);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--texte);
+  font: 700 14px 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-plus-tard:hover { background: rgba(255, 255, 255, 0.12); }
+.btn-plus-tard svg { width: 16px; height: 16px; color: var(--vert); }
+
+/* ── Bandeau de confiance ── */
+.bandeau-confiance {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px 46px;
+  padding: 22px 28px;
+  border-radius: 999px;
+}
+.confiance-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #c4d4d3;
+}
+.confiance-item svg { width: 19px; height: 19px; color: var(--vert); }
+
+/* ── Chargement / erreur ── */
+.chargement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--texte-doux);
+  font-size: 14px;
+}
+.point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vert);
+  animation: rebond 1.2s infinite ease-in-out;
+}
+.point:nth-child(2) { animation-delay: 0.15s; }
+.point:nth-child(3) { animation-delay: 0.3s; }
+@keyframes rebond {
+  0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); }
+  40% { opacity: 1; transform: scale(1); }
+}
+
+.bandeau-erreur {
+  padding: 14px 20px;
+  border-radius: 18px;
+  font-size: 13.5px;
+  color: #ffb3bb;
+  background: rgba(255, 93, 108, 0.1);
+  border: 1px solid rgba(255, 93, 108, 0.35);
+}
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .grille-offres { grid-template-columns: 1fr; }
+  .bandeau-offre { flex-direction: column; align-items: flex-start; }
+  .bandeau-confiance { border-radius: 28px; }
+}
+
+@media (max-width: 560px) {
+  .page-premium { padding: 20px 14px 40px; }
+  .carte, .carte-recommandee, .carte-gratuite { padding: 22px 20px; border-radius: 24px; }
+  .entete { flex-direction: column; }
+  .entete h1 { font-size: 34px; }
+  .prix { font-size: 54px; }
+  .bloc-temps { min-width: 64px; }
+  .badge-reduction { position: static; align-self: flex-start; margin-bottom: 12px; display: inline-flex; }
+}

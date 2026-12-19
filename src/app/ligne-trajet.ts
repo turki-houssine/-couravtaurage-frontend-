@@ -4,4 +4,6 @@ export interface LigneTrajet {
     villeArrivee: string;
     prix: number | null;
     dateDepart: string | null;
+    note?: number;     // 👈 AJOUTÉ : étoiles du conducteur
+    places?: number;
   }

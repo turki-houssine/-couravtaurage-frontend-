@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -29,7 +29,8 @@ import { CookiesComponent } from '../cookies/cookies';
 import { CguComponent } from '../cgu/cgu';
 import { DonneesComponent } from '../donnees/donnees';
 import { AssistantComponent } from '../assistant/assistant';
-
+import { PremiumComponent } from '../premium/premium';
+import { StatistiquesComponent } from '../statistiques/statistiques';
 @Component({
   selector: 'app-home-detaill',
   
@@ -44,15 +45,15 @@ import { AssistantComponent } from '../assistant/assistant';
     Myprofile,
     NotificationComponent,
     Messanger,
-    Frends,  Paiement,
+    Frends,  Paiement, PremiumComponent,
     AdminComponent,Newtrajet,MesReservations,Panier,Accueil,CarteInteractiveComponent,Footer,Contact,CguComponent,DonneesComponent,CookiesComponent,AssistantComponent 
-  ],
+  ,StatistiquesComponent],
   standalone: true, 
   templateUrl: './home-detaill.html',
   styleUrls: ['./home-detaill.css']
 })
 export class HomeDetaill implements OnInit, OnDestroy {
-
+  estVisiteur: boolean = false;
   afficherNouveauTrajet: boolean = false;
   notifsTrajets: NotificationApp[] = [];
   notifsTrajetVisible = false;
@@ -88,8 +89,15 @@ export class HomeDetaill implements OnInit, OnDestroy {
   // 👇 AJOUTÉ — état + données pour le hero de la home
   rechercheDepart: string = '';
   rechercheArrivee: string = '';
+  afficherVisiteurPopup: boolean = false;
 
-
+  // 👇 AJOUTÉ: coupe le son dès que la vidéo apparaît
+  @ViewChild('visiteurVideo') set visiteurVideo(el: ElementRef<HTMLVideoElement> | undefined) {
+    if (el) {
+      el.nativeElement.muted = true;
+      el.nativeElement.volume = 0;
+    }
+  }
   constructor(
     private travelService: Service,
     private route: ActivatedRoute,
@@ -101,16 +109,16 @@ export class HomeDetaill implements OnInit, OnDestroy {
     this.travelService.activeView$.subscribe({
       next: (view: VueActive) => {
         this.activeView = view;
-  
+
         if (view === 'trips' && this.utilisateur?.id) {
           this.chargerMesTrajets();
         }
-  
+
         this.cdr.detectChanges();
       },
       error: (err: HttpErrorResponse) => console.error('Erreur changement de vue :', err)
     });
-  
+
     this.travelService.selectedTrajetId$.subscribe({
       next: (id: number | null) => {
         this.selectedTrajetId = id;
@@ -118,48 +126,51 @@ export class HomeDetaill implements OnInit, OnDestroy {
       },
       error: (err: HttpErrorResponse) => console.error('Erreur trajet sélectionné :', err)
     });
-  
+
     const email = localStorage.getItem('email');
     if (email) {
       this.travelService.user_dataill(email).subscribe({
         next: (userData: Utilisateur) => {
           this.utilisateur = userData;
+          this.estVisiteur = false;            // 👈 AJOUTÉ
+          this.afficherVisiteurPopup = false;  // 👈 AJOUTÉ
           this.travelService.setUtilisateurConnecte(userData);
-  
+
           if (!this.ecouteursInitialises) {
             this.demarrerVerificationNotifs();
             this.demarrerVerificationNotifsTrajets();
             this.ecouteursInitialises = true;
           }
-  
+
           if (this.activeView === 'trips') {
             this.chargerMesTrajets();
           }
 
-          // 👇 AJOUTÉ — vérifie si l'utilisateur vient de se connecter
+          // vérifie si l'utilisateur vient de se connecter
           this.verifierBienvenue();
-  
+
           this.cdr.detectChanges();
         },
         error: (err: HttpErrorResponse) => {
           console.error('Erreur initialisation utilisateur :', err);
           this.loading = false;
+          this.ouvrirPopupVisiteur(); // 👈 AJOUTÉ
           this.cdr.detectChanges();
         }
       });
     } else {
       this.loading = false;
+      this.ouvrirPopupVisiteur(); // 👈 AJOUTÉ
     }
-  
-    // 👇 C'EST ICI QUE TU MODIFIES
+
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.chargerDonniesTrajet(Number(id));
-      this.travelService.showTrajetDetail(Number(id)); // 👈 AJOUTÉ
+      this.travelService.showTrajetDetail(Number(id));
     } else {
       this.loading = false;
     }
-  
+
     this.chargerProchainsTrajets();
   }
 
@@ -200,6 +211,19 @@ export class HomeDetaill implements OnInit, OnDestroy {
   voirTousTrajets(): void {
     this.travelService.showSearch();
   }
+    // 👇 AJOUTÉ — ouvre la fenêtre visiteur (sauf si le visiteur l'a déjà fermée)
+    private ouvrirPopupVisiteur(): void {
+      this.estVisiteur = true;
+      if (sessionStorage.getItem('visiteurPopupFerme') !== 'true') {
+        this.afficherVisiteurPopup = true;
+      }
+    }
+  
+    // 👇 AJOUTÉ — ferme la fenêtre visiteur
+    fermerVisiteurPopup(): void {
+      this.afficherVisiteurPopup = false;
+      sessionStorage.setItem('visiteurPopupFerme', 'true');
+    }
 
   // 👇 AJOUTÉ — clic sur "Voir détails" d'une carte trajet
  
@@ -551,6 +575,10 @@ export class HomeDetaill implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       }
     });
+  }
+  get estAdmin(): boolean {
+    const r = localStorage.getItem('role');
+    return r === 'ADMIN' || r === 'SUPER_ADMIN';
   }
   
 }

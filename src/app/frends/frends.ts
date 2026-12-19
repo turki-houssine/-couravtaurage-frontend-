@@ -273,7 +273,9 @@ export class Frends implements OnInit {
    
   }
   photoUrl(user: any): string {
-    return this.service.getPhotoUrl(user?.photoUrl);
+    return user?.photoUrl
+      ? this.service.getPhotoUrl(user.photoUrl)
+      : '/user1.png';
   }
 
   viderRecherche(): void {

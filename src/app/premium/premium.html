@@ -1,0 +1,360 @@
+<div class="page-premium">
+  <div class="conteneur">
+    <!-- ── En-tête ── -->
+    <header class="carte entete">
+      <div class="entete-texte">
+        <div class="etiquette">ASSISTANT IA</div>
+        <h1>Booster vos <span class="degrade">messages</span></h1>
+        <p>
+          Vous avez atteint votre quota du jour ? Continuez votre conversation tout de suite avec un
+          boost unique.
+        </p>
+      </div>
+      <button type="button" class="btn-retour" (click)="retour()">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Retour
+      </button>
+    </header>
+
+    <!-- Chargement -->
+    <div class="carte chargement" *ngIf="chargement && !infos">
+      <span class="point"></span><span class="point"></span><span class="point"></span>
+      <span>Chargement des offres…</span>
+    </div>
+
+    <!-- Erreur -->
+    <div class="bandeau-erreur" *ngIf="erreur">{{ erreur }}</div>
+
+    <ng-container *ngIf="infos">
+      <!-- ── Bandeau offre + compte à rebours ── -->
+      <section class="carte bandeau-offre">
+        <div class="offre-gauche">
+          <div class="icone-ronde">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+          </div>
+          <div>
+            <div class="offre-titre">Offre de bienvenue — tarif réduit</div>
+            <div class="offre-sous-titre">
+              Le prix remonte à {{ formaterPrix(infos.offre.prixPackBase) }} après le compte à
+              rebours.
+            </div>
+          </div>
+        </div>
+
+        <div class="compte-a-rebours">
+          <div class="bloc-temps">
+            <span class="chiffres">{{ offreHeures }}</span
+            ><span class="unite">HEURES</span>
+          </div>
+          <span class="deux-points">:</span>
+          <div class="bloc-temps">
+            <span class="chiffres">{{ offreMinutes }}</span
+            ><span class="unite">MIN</span>
+          </div>
+          <span class="deux-points">:</span>
+          <div class="bloc-temps">
+            <span class="chiffres">{{ offreSecondes }}</span
+            ><span class="unite">SEC</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Cartes d'offres ── -->
+      <div class="grille-offres">
+        <!-- Carte recommandée -->
+        <section class="carte carte-recommandee">
+          <div class="badge-reduction" *ngIf="aUneReduction">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z" />
+              <path d="M19 15l.7 1.8L21.5 17.5l-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z" />
+            </svg>
+            −{{ infos.offre.pourcentageReduction }} %
+          </div>
+
+          <div class="etiquette">RECOMMANDÉ</div>
+          <h2>{{ infos.messagesParPack }} messages bo<span class="degrade">nus</span></h2>
+
+          <div class="prix-ligne">
+            <span class="prix">{{ formaterPrix(infos.offre.prixPackReduit) }}</span>
+            <span class="prix-barre" *ngIf="aUneReduction">{{
+              formaterPrix(infos.offre.prixPackBase)
+            }}</span>
+          </div>
+          <div class="prix-detail">
+            Paiement unique · {{ formaterPrix(infos.offre.prixParMessageReduit) }} le message
+            <ng-container *ngIf="aUneReduction"
+              >au lieu de {{ formaterPrix(infos.offre.prixParMessageBase) }}</ng-container
+            >
+          </div>
+
+          <div class="progression-entete">
+            <span>Votre quota repasse à</span>
+            <span class="vert"
+              >{{ infos.quota.limiteParJour }} + {{ infos.messagesParPack }} messages</span
+            >
+          </div>
+          <div class="barre">
+            <div class="barre-remplie"></div>
+          </div>
+
+          <ul class="liste-avantages">
+            <li>
+              <span class="icone-ronde petite">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 2l8.5 5v10L12 22l-8.5-5V7z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </span>
+              Messages crédités instantanément
+            </li>
+            <li>
+              <span class="icone-ronde petite">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z" />
+                  <path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1" />
+                </svg>
+              </span>
+              Utilisables sur toutes vos conversations
+            </li>
+            <li>
+              <span class="icone-ronde petite">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"
+                  />
+                </svg>
+              </span>
+              Sans abonnement — payez une fois
+            </li>
+            <li>
+              <span class="icone-ronde petite">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+              </span>
+              Paiement sécurisé, aucune donnée stockée
+            </li>
+          </ul>
+
+          <button
+            type="button"
+            class="btn-cta"
+            [disabled]="achatEnCours || achatReussi"
+            (click)="acheter()"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M2 18l2-11 5 5 3-7 3 7 5-5 2 11z" />
+              <path d="M2 21h20" />
+            </svg>
+            <ng-container *ngIf="!achatEnCours && !achatReussi">
+              Obtenir mes {{ totalMessages }} messages — {{ formaterPrix(prixTotal) }}
+            </ng-container>
+            <ng-container *ngIf="achatEnCours">Traitement en cours…</ng-container>
+            <ng-container *ngIf="achatReussi"
+              >✅ {{ totalMessages }} messages crédités</ng-container
+            >
+          </button>
+
+          <div class="note-securite">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+            Transaction sécurisée · Démonstration, aucun débit réel
+          </div>
+        </section>
+
+        <!-- Carte gratuite -->
+        <section class="carte carte-gratuite">
+          <div class="etiquette">GRATUIT</div>
+          <h2>Attendre demain</h2>
+          <p class="texte-gratuit">
+            Votre quota se recharge automatiquement chaque jour à minuit — aucune conversation n'est
+            perdue.
+          </p>
+
+          <div class="bloc-recharge">
+            <div class="icone-ronde lune">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+              </svg>
+            </div>
+            <div>
+              <div class="recharge-etiquette">RECHARGE DANS</div>
+              <div class="recharge-temps">{{ resetFormate }}</div>
+            </div>
+          </div>
+
+          <ul class="liste-coches">
+            <li>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M8 12l3 3 5-6" />
+              </svg>
+              {{ infos.quota.limiteParJour }} messages gratuits chaque jour
+            </li>
+            <li>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M8 12l3 3 5-6" />
+              </svg>
+              Historique et conversations conservés
+            </li>
+          </ul>
+
+          <button type="button" class="btn-plus-tard" (click)="retour()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M13 2L3 14h9l-1 8 10-12h-9z" />
+            </svg>
+            Revenir plus tard
+          </button>
+        </section>
+      </div>
+
+      <!-- ── Bandeau de confiance ── -->
+      <section class="carte bandeau-confiance">
+        <div class="confiance-item">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+          Paiement 100 % sécurisé
+        </div>
+        <div class="confiance-item">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          Rejoint par 1 200+ passagers
+        </div>
+        <div class="confiance-item">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8 12l3 3 5-6" />
+          </svg>
+          Support 7 j / 7
+        </div>
+      </section>
+    </ng-container>
+  </div>
+</div>

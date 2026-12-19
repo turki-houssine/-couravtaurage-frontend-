@@ -4,11 +4,12 @@ import { Observable } from 'rxjs';
 import { Groupe } from './groupe';
 import { MessageGroupe } from './message-groupe';
 import { Membre } from './membre';
+import { environment } from '../environments/environment';
 @Injectable({
   providedIn: 'root'
 })
 export class GroupeService {
-  private apiUrl = 'http://localhost:8082';
+  private apiUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
