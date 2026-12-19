@@ -233,3 +233,29 @@
     .hero-content { padding: 0 24px; }
     .hero-title { font-size: 36px; }
   }
+/* 📱 Téléphone : départ, arrivée et bouton l'un sous l'autre */
+@media (max-width: 600px) {
+  .search-bar {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 20px;
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .search-field {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .search-field input {
+    font-size: 16px; /* évite le zoom automatique de l'iPhone */
+  }
+
+  .btn-rechercher {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+  }
+}

@@ -4,8 +4,13 @@
     <p class="subtitle">Aperçu des départs actifs.</p>
   </div>
 
+  <!-- 📱 Bouton pour afficher/masquer les filtres sur téléphone -->
+  <button type="button" class="btn-filtres-mobile" (click)="filtresOuverts = !filtresOuverts">
+    <i class="bi bi-sliders"></i> {{ filtresOuverts ? 'Masquer les filtres' : 'Filtres' }}
+  </button>
+
   <!-- Panneau de filtres -->
-  <div class="filtres-panel">
+  <div class="filtres-panel" [class.ouvert]="filtresOuverts">
     <div class="filtre-groupe">
       <label>Date</label>
       <div class="filtre-ligne">

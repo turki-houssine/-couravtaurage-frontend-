@@ -317,3 +317,36 @@
     padding: 14px;
   }
 } 
+/* 📱 Téléphone : filtres repliables, carte plus grande */
+.btn-filtres-mobile {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .btn-filtres-mobile {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(45, 212, 191, 0.4);
+    background: rgba(45, 212, 191, 0.1);
+    color: #2dd4bf;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .filtres-panel {
+    display: none !important;
+  }
+
+  .filtres-panel.ouvert {
+    display: flex !important;
+  }
+
+  .map-panel {
+    height: calc(100dvh - 260px) !important;
+    min-height: 360px;
+  }
+}

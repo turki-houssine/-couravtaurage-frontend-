@@ -405,3 +405,21 @@
   color: var(--nt-accent);
   background: var(--nt-accent-soft);
 }
+/* 📱 Téléphone : le bouton Retour ne chevauche plus le titre */
+@media (max-width: 600px) {
+  .nt-header {
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nt-header .btn-retour {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+
+  .nt-title {
+    font-size: 1.5rem;
+  }
+}

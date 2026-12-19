@@ -34,21 +34,21 @@
 
   <nav class="sidebar-nav">
     <!-- ========== MAIN NAVIGATION ========== -->
-    <p class="nav-section">Main navigation</p>
+    <p class="nav-section">Navigation</p>
 
     <a class="nav-item" (click)="goToHome()">
       <span class="nav-icon icon-home"><i class="bi bi-house-fill"></i></span>
-      <span class="nav-label">Home</span>
+      <span class="nav-label">Accueil</span>
     </a>
 
     <a class="nav-item" (click)="goToDiscover()">
       <span class="nav-icon icon-discover"><i class="bi bi-compass-fill"></i></span>
-      <span class="nav-label">Discover Travelers</span>
+      <span class="nav-label">Rechercher un trajet</span>
     </a>
 
     <a class="nav-item" (click)="goToCarte()">
       <span class="nav-icon icon-map"><i class="bi bi-map-fill"></i></span>
-      <span class="nav-label">Interactive Map</span>
+      <span class="nav-label">Carte interactive</span>
     </a>
 
     <a class="nav-item" *ngIf="estConnecte" (click)="goToAssistant()">
@@ -62,7 +62,7 @@
 
       <a class="nav-item" (click)="goToFrends()">
         <span class="nav-icon icon-friends"><i class="bi bi-people-fill"></i></span>
-        <span class="nav-label">Friends</span>
+        <span class="nav-label">Amis</span>
       </a>
 
       <a class="nav-item" (click)="goToMessanger()">
@@ -76,16 +76,16 @@
       </a>
 
       <!-- ========== ACCOUNT ========== -->
-      <p class="nav-section">Account</p>
+      <p class="nav-section">Mon compte</p>
 
       <a class="nav-item" (click)="goToProfile()">
         <span class="nav-icon icon-profile"><i class="bi bi-person-fill"></i></span>
-        <span class="nav-label">My Profile</span>
+        <span class="nav-label">Mon profil</span>
       </a>
 
       <a class="nav-item" (click)="goToTrips()">
         <span class="nav-icon icon-trips"><i class="bi bi-signpost-2-fill"></i></span>
-        <span class="nav-label">My Trips</span>
+        <span class="nav-label">Mes trajets</span>
       </a>
 
       <a class="nav-item" (click)="goToReservations()">

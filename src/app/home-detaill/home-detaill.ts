@@ -174,6 +174,29 @@ export class HomeDetaill implements OnInit, OnDestroy {
     this.chargerProchainsTrajets();
   }
 
+  // 📱 Barre d'onglets du téléphone
+  allerAccueil(): void {
+    this.travelService.showAccueil();
+    window.scrollTo({ top: 0 });
+  }
+
+  allerMessages(): void {
+    this.travelService.setActiveView('messanger');
+    window.scrollTo({ top: 0 });
+  }
+
+  allerProfil(): void {
+    this.travelService.showProfile();
+    window.scrollTo({ top: 0 });
+  }
+
+  publierTrajet(): void {
+    this.travelService.showTrips();
+    this.afficherNouveauTrajet = true;
+    window.scrollTo({ top: 0 });
+    this.cdr.detectChanges();
+  }
+
   // 👇 AJOUTÉ — vérifie et déclenche le message de bienvenue une seule fois
   private verifierBienvenue(): void {
     if (this.bienvenueDejaTraitee) return;

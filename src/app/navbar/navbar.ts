@@ -80,7 +80,7 @@ export class NavbarComponent implements OnInit {
   goToProfile(): void { this.userService.showProfile(); this.close(); }
   goToTrips(): void { this.userService.showTrips(); this.close(); }
   goToDiscover(): void { this.userService.showSearch(); this.close(); }
-  goToNotifications(): void { this.userService.showNotifications(); }
+  goToNotifications(): void { this.userService.showNotifications(); this.close(); }
   goToMessanger(): void { this.userService.setActiveView('messanger'); this.close(); }
   goToFrends(): void { this.userService.setActiveView('frends'); this.close(); }
   goToAdmin(): void {
@@ -128,4 +128,4 @@ export class NavbarComponent implements OnInit {
   }
   goToStatistiques(): void { this.userService.showStatistiques(); this.close(); }
   
-}
+}

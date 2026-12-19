@@ -254,10 +254,12 @@
   
   /* ---------- Mobile ---------- */
   @media (max-width: 576px) {
+    /* On laisse voir un bout de la page : un toucher à côté ferme le menu */
     .sidebar {
-      width: 100vw;
-      max-width: 100vw;
-      border-right: none;
+      width: 84vw;
+      max-width: 340px;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
     }
   }.user-email {
     margin-top: 2px;
@@ -267,4 +269,4 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
+  }

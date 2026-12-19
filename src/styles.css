@@ -73,3 +73,22 @@
   text-align: center;
   color: var(--text-secondary);
 }
+
+/* ═══════════════ 📱 Confort sur téléphone ═══════════════ */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 768px) {
+  /* iPhone zoome sur les champs dont le texte fait moins de 16px */
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

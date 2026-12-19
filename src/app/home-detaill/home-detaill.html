@@ -125,8 +125,6 @@
     ></app-mes-reservations>
 
     <div class="trips-view" *ngIf="activeView === 'trips'">
-      <button (click)="showSearch()">← Retour</button>
-      <h2>Mes Trajets</h2>
 
       <app-mytrajet
         *ngIf="!afficherNouveauTrajet"
@@ -151,6 +149,30 @@
     <div *ngIf="activeView === 'donnees'"><app-donnees></app-donnees></div>
   </div>
 </div>
+
+<!-- 📱 Barre d'onglets en bas (téléphone, utilisateur connecté) -->
+<nav class="tabbar" *ngIf="utilisateur" aria-label="Navigation principale">
+  <button type="button" class="tab" [class.actif]="activeView === 'accueil'" (click)="allerAccueil()">
+    <i class="bi bi-house-door-fill"></i><span>Accueil</span>
+  </button>
+  <button type="button" class="tab" [class.actif]="activeView === 'search' || activeView === 'detail'" (click)="showSearch()">
+    <i class="bi bi-search"></i><span>Rechercher</span>
+  </button>
+  <button type="button" class="tab tab-publier" (click)="publierTrajet()" aria-label="Publier un trajet">
+    <span class="tab-plus"><i class="bi bi-plus-lg"></i></span><span>Publier</span>
+  </button>
+  <button type="button" class="tab" [class.actif]="activeView === 'messanger'" (click)="allerMessages()">
+    <i class="bi bi-chat-dots-fill"></i><span>Messages</span>
+  </button>
+  <button
+    type="button"
+    class="tab"
+    [class.actif]="activeView === 'profile' || activeView === 'trips' || activeView === 'reservations'"
+    (click)="allerProfil()"
+  >
+    <i class="bi bi-person-circle"></i><span>Profil</span>
+  </button>
+</nav>
 
 <!-- Notifications : une seule colonne en bas à droite -->
 <div class="notif-stack">

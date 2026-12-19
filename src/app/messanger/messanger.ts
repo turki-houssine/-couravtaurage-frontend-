@@ -20,6 +20,7 @@ import { Subscription, firstValueFrom } from 'rxjs';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './messanger.html',
+  styleUrl: './messanger.css',
 })
 export class Messanger implements OnInit, OnDestroy {
   amis: any[] = [];

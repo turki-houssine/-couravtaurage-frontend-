@@ -1271,3 +1271,53 @@
 .message {
   flex-wrap: wrap;
 }
+
+/* ═══════════════ 📱 TÉLÉPHONE ═══════════════ */
+@media (max-width: 900px) {
+  /* Plus d'espace vide : les blocs s'empilent depuis le haut */
+  .messanger-wrapper,
+  .messanger-wrapper:has(.amis-panel) {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+    padding: 12px;
+  }
+
+  /* La liste des conversations récentes est visible (avant la liste d'amis) */
+  .conv-panel {
+    display: flex;
+    min-height: 0;
+    order: 1;
+  }
+
+  .amis-panel {
+    order: 2;
+  }
+
+  .amis-panel--hidden {
+    display: none;
+  }
+
+  /* Conversation ouverte : elle occupe tout l'écran disponible */
+  .conv-panel--visible {
+    height: calc(100dvh - 160px - env(safe-area-inset-bottom));
+    border-radius: 16px;
+  }
+
+  .conv-panel--visible .messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .message-form__hint {
+    display: none;
+  }
+
+  .conv-search__input,
+  .message-form input,
+  .message-form textarea {
+    font-size: 16px; /* évite le zoom automatique de l'iPhone */
+  }
+}

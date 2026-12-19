@@ -26,6 +26,9 @@ const iconDepart = L.icon({
   styleUrls: ['./carte-interactive.css']
 })
 export class CarteInteractiveComponent implements OnInit, OnDestroy, AfterViewInit {
+  // 📱 Sur téléphone, les filtres sont repliés pour laisser la place à la carte
+  filtresOuverts = false;
+
 
   @ViewChild('mapContainer', { static: true }) mapContainer!: ElementRef;
   private abonnementTrajets?: Subscription;
@@ -306,4 +309,4 @@ export class CarteInteractiveComponent implements OnInit, OnDestroy, AfterViewIn
   get aucunPin(): boolean {
     return this.markers.length === 0 && !this.chargement;
   }
-}
+}

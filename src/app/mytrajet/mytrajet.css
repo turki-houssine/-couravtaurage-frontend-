@@ -647,3 +647,20 @@
   font-weight: 600;
   font-size: 0.9rem;
 }
+
+/* 📱 Téléphone : filtres et boutons bien alignés */
+@media (max-width: 576px) {
+  .search-bar .search-field {
+    width: 100%;
+    max-width: none;
+  }
+
+  .search-bar .arrow-sep {
+    display: none;
+  }
+
+  .search-bar .btn-reset,
+  .search-bar .btn-ajouter-trajet {
+    width: 100%;
+  }
+}
