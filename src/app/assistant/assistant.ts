@@ -40,6 +40,8 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   messageSaisi = '';
   enChargement = false;
+  // 📱 Historique des conversations ouvert (téléphone)
+  historiqueOuvert = false;
   erreur: string | null = null;
 
   // Quota du jour (messages restants avec Rafik)
@@ -1103,4 +1105,4 @@ export class AssistantComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.retirerModalDuBody();
     this.service.showPremium();
   }
-}
+}

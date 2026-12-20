@@ -1,6 +1,9 @@
 <div class="assistant-layout">
+  <!-- 📱 Fond sombre derrière l'historique ouvert (téléphone) -->
+  <div class="fond-historique" *ngIf="historiqueOuvert" (click)="historiqueOuvert = false"></div>
+
   <!-- ── Sidebar ── -->
-  <aside class="sidebar">
+  <aside class="sidebar" [class.ouverte]="historiqueOuvert">
     <div class="sidebar-header">
       <div class="avatar-rafik">
         <img src="/rafik.jpg" alt="Rafik" class="logo-rafik" />
@@ -11,7 +14,7 @@
       </div>
     </div>
 
-    <button class="btn-nouvelle-conversation" (click)="demarrerNouvelleConversation()">
+    <button class="btn-nouvelle-conversation" (click)="demarrerNouvelleConversation(); historiqueOuvert = false">
       <span class="icone-plus">+</span> Nouvelle conversation
     </button>
 
@@ -25,7 +28,7 @@
         [class.menu-ouvert]="menuOuvert === conv"
         role="button"
         tabindex="0"
-        (click)="selectionnerConversation(conv)"
+        (click)="selectionnerConversation(conv); historiqueOuvert = false"
         (keydown.enter)="selectionnerConversation(conv)"
       >
         <svg
@@ -90,7 +93,24 @@
   <!-- ── Zone principale ── -->
   <main class="zone-principale">
     <header class="entete-chat">
+      <!-- 📱 Bouton pour ouvrir l'historique des conversations (téléphone) -->
+      <button
+        type="button"
+        class="btn-historique"
+        (click)="historiqueOuvert = true"
+        aria-label="Voir mes conversations"
+      >
+        <i class="bi bi-clock-history"></i>
+      </button>
       <h1>Assistant de trajets</h1>
+      <button
+        type="button"
+        class="btn-nouveau-mobile"
+        (click)="demarrerNouvelleConversation()"
+        aria-label="Nouvelle conversation"
+      >
+        <i class="bi bi-pencil-square"></i>
+      </button>
     </header>
 
     <div class="zone-messages" #zoneMessages>
@@ -709,4 +729,4 @@
       </p>
     </div>
   </div>
-</div>
+</div>
