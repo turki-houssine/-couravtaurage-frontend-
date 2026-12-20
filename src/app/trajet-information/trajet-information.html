@@ -309,7 +309,7 @@
 
         <label class="option-ligne">
           <input type="checkbox" [(ngModel)]="regulier" name="regulier" />
-          <span>🔁 <strong>Trajet régulier</strong> — je refais ce trajet chaque semaine</span>
+          <span>🔁 <strong>Trajet régulier</strong> — je refais ce trajet plusieurs jours par semaine. Les passagers choisissent leurs dates ou s'abonnent à toutes.</span>
         </label>
 
         <div class="regulier-detail" *ngIf="regulier">
@@ -327,7 +327,11 @@
           <label class="semaines">
             Pendant
             <select [(ngModel)]="repetitionSemaines" name="repetitionSemaines">
-              <option *ngFor="let s of [1, 2, 3, 4, 6, 8, 12]" [ngValue]="s">{{ s }} semaine{{ s > 1 ? 's' : '' }}</option>
+              <option [ngValue]="1">1 semaine (cette semaine)</option>
+              <option [ngValue]="2">2 semaines</option>
+              <option [ngValue]="4">4 semaines (≈ 1 mois)</option>
+              <option [ngValue]="8">8 semaines (≈ 2 mois)</option>
+              <option [ngValue]="12">12 semaines (≈ 3 mois)</option>
             </select>
           </label>
           <small>Le même horaire sera publié chaque jour choisi (30 trajets au maximum).</small>

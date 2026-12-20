@@ -217,7 +217,9 @@
               <span class="badge-confiance" *ngFor="let b of t.badgesConducteur" [title]="libelleBadge(b).aide">
                 {{ libelleBadge(b).texte }}
               </span>
-              <span class="badge-confiance" *ngIf="t.serieId">🔁 Trajet régulier</span>
+              <span class="badge-confiance badge-serie" *ngIf="t.serieId">
+                🔁 Régulier{{ t.joursSerie ? ' · ' + t.joursSerie : '' }}{{ t.nbDatesSerie > 1 ? ' · ' + t.nbDatesSerie + ' dates' : '' }}
+              </span>
               <span class="badge-confiance" *ngIf="t.etudiant">🎓 Étudiants</span>
               <span class="badge-confiance" *ngIf="t.lieuRendezVous" [title]="t.lieuRendezVous">📍 Rendez-vous précis</span>
             </div>

@@ -139,6 +139,15 @@ export class Service {
     return this.http.post<Utilisateur>(`${this.apiUrl}/user/utulisateurDetaille`, { email });
   }
 
+  // 🔁 Trajets réguliers : prochaines dates d'une série, et réservation de plusieurs dates (abonnement)
+  getTrajetsSerie(serieId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/trajets/serie/${serieId}`);
+  }
+
+  reserverSerie(dto: { passagerId: number; serieId: string; trajetIds: number[]; toutesLesDates: boolean; nombrePlaces: number }): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/api/reservations/serie`, dto, this.getAuthHeaders());
+  }
+
   getTrajetById(id: number): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/trajets/${id}`);
   }

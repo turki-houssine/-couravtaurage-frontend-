@@ -88,6 +88,7 @@
             {{ r.villeDepart }}
             <span class="trait">- - -</span>
             <span class="ville-arrivee">{{ r.villeArrivee }}</span>
+            <span class="badge-abonnement" *ngIf="r.abonnementId">🔁 Abonnement</span>
           </span>
           <span class="badge" [ngClass]="classeBadge(r.statut)">
             <svg

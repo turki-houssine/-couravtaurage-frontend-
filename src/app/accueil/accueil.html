@@ -73,7 +73,7 @@
     <div class="trajet-card">
       <div class="trajet-card-top">
         <span class="trajet-date"
-          >{{ formatDate(t.dateDepart).jour }} · {{ formatDate(t.dateDepart).heure }}</span
+          >{{ formatDate(t.dateDepart).jour }} · {{ formatDate(t.dateDepart).heure }}<ng-container *ngIf="$any(t).nbDatesSerie > 1"> · 🔁 {{ $any(t).nbDatesSerie }} dates</ng-container></span
         >
         <span class="trajet-prix">{{ t.prix }} DT</span>
       </div>

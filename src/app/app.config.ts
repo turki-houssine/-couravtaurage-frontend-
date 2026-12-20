@@ -1,5 +1,10 @@
 import { ApplicationConfig, isDevMode } from '@angular/core';
 import { provideServiceWorker } from '@angular/service-worker';
+import { registerLocaleData } from '@angular/common';
+import localeFr from '@angular/common/locales/fr';
+
+// Dates en français (« jeu. 24 déc. ») quand on le demande au pipe date avec 'fr'
+registerLocaleData(localeFr);
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes'; // Importe tes routes ici

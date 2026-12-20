@@ -220,7 +220,18 @@
         <div class="detail-card reservation-card">
           <div class="card-label">Demande de réservation</div>
 
-          <div class="success-msg" *ngIf="reservationSuccess">
+          <div class="success-msg" *ngIf="reservationSuccess && resultatSerie">
+            ⏳ Demande envoyée pour {{ resultatSerie.datesReservees.length }} date(s) !
+            <p style="font-size: 13px; margin-top: 6px; opacity: 0.85">
+              {{ resultatSerie.datesReservees.join(', ') }} — {{ resultatSerie.total }} DT au total.
+              Le conducteur confirme toutes les dates en une seule fois.
+            </p>
+            <p style="font-size: 12px; margin-top: 4px; color: #fbbf24" *ngIf="resultatSerie.datesRefusees.length">
+              Non réservées : {{ resultatSerie.datesRefusees.join(', ') }}
+            </p>
+          </div>
+
+          <div class="success-msg" *ngIf="reservationSuccess && !resultatSerie">
             ⏳ Demande envoyée !
             <p style="font-size: 13px; margin-top: 6px; opacity: 0.85">
               Votre réservation est en attente de confirmation du conducteur. Vous recevrez une
@@ -262,9 +273,38 @@
               complet.
             </div>
 
+            <!-- 🔁 Trajet régulier : choix des dates / abonnement -->
+            <div class="serie-bloc" *ngIf="estSerie">
+              <div class="serie-titre">
+                🔁 Trajet régulier · {{ joursSerie }} · {{ datesSerie.length }} dates
+              </div>
+              <button type="button" class="serie-abonnement" [class.actif]="abonnement" (click)="basculerAbonnement()">
+                <span class="case">{{ abonnement ? '✓' : '' }}</span>
+                <span>
+                  <strong>Toutes les dates (abonnement)</strong>
+                  <small>Une seule demande, confirmée en une fois par le conducteur</small>
+                </span>
+              </button>
+              <div class="serie-dates">
+                <button
+                  type="button"
+                  class="serie-date"
+                  *ngFor="let d of datesSerie"
+                  [class.choisie]="datesChoisies.has(d.id)"
+                  [class.complete]="d.placesDisponibles < nombrePlaces"
+                  [disabled]="d.placesDisponibles < nombrePlaces"
+                  (click)="basculerDate(d)"
+                >
+                  <span class="jour">{{ d.dateDepart | date: 'EEE d MMM' : '' : 'fr' }}</span>
+                  <span class="heure">{{ d.dateDepart | date: 'HH:mm' }}</span>
+                  <span class="places">{{ d.placesDisponibles < nombrePlaces ? 'Complet' : d.placesDisponibles + ' pl.' }}</span>
+                </button>
+              </div>
+            </div>
+
             <div class="total-row">
-              <span>Total</span>
-              <span class="price-big">{{ calculerPrixTotal() }} DT</span>
+              <span>Total<ng-container *ngIf="estSerie"> ({{ datesChoisies.size }} date(s))</ng-container></span>
+              <span class="price-big">{{ estSerie ? totalSerie : calculerPrixTotal() }} DT</span>
             </div>
 
             <div class="error-msg" *ngIf="reservationError">⚠️ {{ reservationError }}</div>
@@ -272,10 +312,13 @@
             <button
               type="button"
               class="reserve-btn"
-              (click)="reserver()"
-              [disabled]="reservationEnCours"
+              (click)="estSerie ? reserverDates() : reserver()"
+              [disabled]="reservationEnCours || (estSerie && !datesChoisies.size)"
             >
-              <span *ngIf="!reservationEnCours">Confirmer la réservation</span>
+              <span *ngIf="!reservationEnCours && !estSerie">Confirmer la réservation</span>
+              <span *ngIf="!reservationEnCours && estSerie">
+                {{ abonnement ? "M'abonner à toutes les dates" : 'Réserver ' + datesChoisies.size + ' date(s)' }}
+              </span>
               <span *ngIf="reservationEnCours">Réservation en cours...</span>
             </button>
           </ng-container>

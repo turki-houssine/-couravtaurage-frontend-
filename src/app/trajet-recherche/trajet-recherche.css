@@ -204,3 +204,10 @@ button[style*="background: #2dd4bf"]:disabled {
   border-color: #2dd4bf;
   color: #04211d;
 }
+
+.badge-serie {
+  background: rgba(45, 212, 191, 0.12);
+  color: #5eead4;
+  border-color: rgba(45, 212, 191, 0.35);
+  font-weight: 600;
+}

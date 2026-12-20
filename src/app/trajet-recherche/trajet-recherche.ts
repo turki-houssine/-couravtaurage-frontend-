@@ -55,9 +55,10 @@ export class TrajetRecherche implements OnInit {
   filtreFemmes = false;
 
   get trajetsVisibles(): any[] {
-    return this.trajetsFiltres.filter(
+    const filtres = this.trajetsFiltres.filter(
       (t: any) => (!this.filtreEtudiants || t.etudiant) && (!this.filtreFemmes || t.femmesUniquement)
     );
+    return regrouperSeries(filtres);
   }
 
   // 🕘 Recherches récentes
@@ -366,4 +367,38 @@ export class TrajetRecherche implements OnInit {
   private estTrajetFutur(t: any): boolean {
     return t?.dateDepart && new Date(t.dateDepart).getTime() > Date.now();
   }
-}
+}
+
+/**
+ * 🔁 Un trajet régulier n'apparaît qu'une fois (sa prochaine date),
+ * avec le nombre de dates et les jours de la semaine.
+ */
+export function regrouperSeries(trajets: any[]): any[] {
+  const parSerie = new Map<string, any[]>();
+  const resultat: any[] = [];
+  for (const t of trajets) {
+    if (!t?.serieId) {
+      resultat.push(t);
+      continue;
+    }
+    if (!parSerie.has(t.serieId)) {
+      parSerie.set(t.serieId, []);
+      resultat.push(t.serieId);
+    }
+    parSerie.get(t.serieId)!.push(t);
+  }
+  return resultat.map((x) => {
+    if (typeof x !== 'string') return x;
+    const dates = parSerie.get(x)!.sort((a, b) => new Date(a.dateDepart).getTime() - new Date(b.dateDepart).getTime());
+    const jours = new Map<number, string>();
+    for (const d of dates) {
+      const date = new Date(d.dateDepart);
+      jours.set((date.getDay() + 6) % 7, date.toLocaleDateString('fr-FR', { weekday: 'short' }));
+    }
+    return {
+      ...dates[0],
+      nbDatesSerie: dates.length,
+      joursSerie: [...jours.entries()].sort((a, b) => a[0] - b[0]).map((e) => e[1]).join(', '),
+    };
+  });
+}

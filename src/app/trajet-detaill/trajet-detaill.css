@@ -895,3 +895,110 @@
 .brand .eyebrow {
   display: none;
 }
+
+/* 🔁 Trajet régulier : dates et abonnement */
+.serie-bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.serie-titre {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #5eead4;
+}
+
+.serie-abonnement {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  background: rgba(45, 212, 191, 0.06);
+  color: #e2e8f0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.serie-abonnement.actif {
+  background: rgba(45, 212, 191, 0.16);
+  border-color: #2dd4bf;
+}
+
+.serie-abonnement .case {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 2px solid #2dd4bf;
+  color: #04211d;
+  font-weight: 800;
+  background: transparent;
+}
+
+.serie-abonnement.actif .case {
+  background: #2dd4bf;
+}
+
+.serie-abonnement small {
+  display: block;
+  color: #94a3b8;
+  font-size: 0.75rem;
+}
+
+.serie-dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+}
+
+.serie-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.serie-date .jour {
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}
+
+.serie-date .heure {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.serie-date .places {
+  font-size: 0.7rem;
+  color: #5eead4;
+}
+
+.serie-date.choisie {
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+  color: #04211d;
+}
+
+.serie-date.choisie .heure,
+.serie-date.choisie .places {
+  color: #04211d;
+}
+
+.serie-date.complete {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

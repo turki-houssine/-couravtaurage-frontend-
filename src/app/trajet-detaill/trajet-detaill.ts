@@ -113,6 +113,7 @@ export class TrajetDetaill implements OnInit, OnChanges {
         this.trajet = data;
         this.loading = false;
         this.cdr.detectChanges();
+        this.chargerDatesSerie();
 
         console.log('🚗 TRAJET DATA:', data);
 
@@ -221,6 +222,108 @@ export class TrajetDetaill implements OnInit, OnChanges {
 
   retour(): void {
     this.service.showSearch();
+  }
+
+  // ── 🔁 Trajet régulier : choisir ses dates ou s'abonner ──
+  datesSerie: any[] = [];
+  datesChoisies = new Set<number>();
+  abonnement = false;
+  resultatSerie: { datesReservees: string[]; datesRefusees: string[]; total: number } | null = null;
+
+  get estSerie(): boolean {
+    return this.datesSerie.length > 1;
+  }
+
+  private chargerDatesSerie(): void {
+    this.datesSerie = [];
+    this.datesChoisies = new Set<number>();
+    this.abonnement = false;
+    this.resultatSerie = null;
+    if (!this.trajet?.serieId) return;
+    this.service.getTrajetsSerie(this.trajet.serieId).subscribe({
+      next: (liste) => {
+        this.datesSerie = liste ?? [];
+        // La date ouverte est cochée par défaut
+        if (this.datesSerie.some((d) => d.id === this.trajet.id) && this.trajet.placesDisponibles > 0) {
+          this.datesChoisies.add(this.trajet.id);
+        }
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
+  }
+
+  basculerDate(d: any): void {
+    if (d.placesDisponibles < this.nombrePlaces) return;
+    this.abonnement = false;
+    this.datesChoisies.has(d.id) ? this.datesChoisies.delete(d.id) : this.datesChoisies.add(d.id);
+  }
+
+  basculerAbonnement(): void {
+    this.abonnement = !this.abonnement;
+    this.datesChoisies = new Set(
+      this.abonnement ? this.datesSerie.filter((d) => d.placesDisponibles >= this.nombrePlaces).map((d) => d.id) : []
+    );
+  }
+
+  /** Jours de la semaine de la série, ex. « jeu., ven. » */
+  get joursSerie(): string {
+    const jours = new Map<number, string>();
+    for (const d of this.datesSerie) {
+      const date = new Date(d.dateDepart);
+      jours.set((date.getDay() + 6) % 7, date.toLocaleDateString('fr-FR', { weekday: 'short' }));
+    }
+    return [...jours.entries()].sort((a, b) => a[0] - b[0]).map((e) => e[1]).join(', ');
+  }
+
+  get totalSerie(): number {
+    return this.datesSerie
+      .filter((d) => this.datesChoisies.has(d.id))
+      .reduce((s, d) => s + (Number(d.prixParPlace) || 0) * this.nombrePlaces, 0);
+  }
+
+  reserverDates(): void {
+    const email = localStorage.getItem('email');
+    if (!email || !this.trajet) {
+      this.reservationError = 'Vous devez être connecté pour réserver.';
+      return;
+    }
+    if (!this.datesChoisies.size) {
+      this.reservationError = 'Choisissez au moins une date.';
+      return;
+    }
+    this.reservationEnCours = true;
+    this.reservationError = null;
+    this.service.user_dataill(email).subscribe({
+      next: (u: Utilisateur) => {
+        this.service
+          .reserverSerie({
+            passagerId: u.id!,
+            serieId: this.trajet.serieId,
+            trajetIds: [...this.datesChoisies],
+            toutesLesDates: this.abonnement,
+            nombrePlaces: this.nombrePlaces,
+          })
+          .subscribe({
+            next: (r) => {
+              this.reservationEnCours = false;
+              this.reservationSuccess = true;
+              this.resultatSerie = r;
+              this.cdr.detectChanges();
+            },
+            error: (err: HttpErrorResponse) => {
+              this.reservationEnCours = false;
+              this.reservationError = err.error?.message || 'Une erreur est survenue.';
+              this.cdr.detectChanges();
+            },
+          });
+      },
+      error: () => {
+        this.reservationEnCours = false;
+        this.reservationError = 'Impossible de récupérer vos informations utilisateur.';
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   // ── 📤 Partage du trajet ──

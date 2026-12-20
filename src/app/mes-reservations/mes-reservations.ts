@@ -21,6 +21,7 @@ interface ReservationAffichee {
   conducteurNom?: string;
   conducteurPrenom?: string;
   conducteurId?: number;
+  abonnementId?: string; // 🔁 réservée avec d'autres dates (abonnement)
 
   // 👇 À AJOUTER côté backend dans ReservationDto pour afficher le total
   montant?: number;

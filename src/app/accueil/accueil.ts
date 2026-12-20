@@ -5,6 +5,7 @@ import { Service } from '../service/service';
 import { Router } from '@angular/router';
 import { TraduirePipe } from '../langue/traduire.pipe';
 import { RechercheRecente, enregistrerRecherche, lireRecherchesRecentes } from '../recherches-recentes';
+import { regrouperSeries } from '../trajet-recherche/trajet-recherche';
 interface TrajetCard {
   id: number;
   villeDepart: string;
@@ -44,11 +45,12 @@ export class Accueil implements OnInit {
         const liste = Array.isArray(data) ? data : (data?.content ?? []);
         const maintenant = Date.now();
   
-        this.trajets = liste
-          .filter((t: any) => new Date(t.dateDepart).getTime() > maintenant)
-          .sort((a: any, b: any) =>
-            new Date(a.dateDepart).getTime() - new Date(b.dateDepart).getTime())
-          .slice(0, 6);
+        this.trajets = regrouperSeries(
+          liste
+            .filter((t: any) => new Date(t.dateDepart).getTime() > maintenant)
+            .sort((a: any, b: any) =>
+              new Date(a.dateDepart).getTime() - new Date(b.dateDepart).getTime())
+        ).slice(0, 6);
   
         this.chargement = false;
         this.cdr.detectChanges();

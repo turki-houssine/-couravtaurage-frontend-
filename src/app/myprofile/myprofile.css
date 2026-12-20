@@ -1152,3 +1152,25 @@
 .niveau-actuel + .impact-note {
   display: block;
 }
+
+/* 📱 Les longues valeurs (e-mail, ville, adresse) passent à la ligne au lieu d'élargir la page */
+.info-card {
+  min-width: 0;
+}
+
+.info-row .info-label {
+  flex-shrink: 0;
+}
+
+.info-row .info-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.confiance-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+}
+
+.impact-chiffres > * {
+  min-width: 0;
+}
