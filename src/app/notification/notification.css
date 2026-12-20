@@ -935,3 +935,15 @@
       padding-right: 18px;
     }
   }
+/* 🚗 Alerte de trajet : réserver en 1 clic */
+.btn-voir-trajet {
+  margin-top: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: none;
+  background: #2dd4bf;
+  color: #04211d;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}

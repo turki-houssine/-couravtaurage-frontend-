@@ -6,6 +6,7 @@ import { Newtrajet } from '../newtrajet/newtrajet';
 import { CarteInteractiveComponent } from '../carte-interactive/carte-interactive';
 
 import { RouterModule, ActivatedRoute } from '@angular/router';
+import { TraduirePipe } from '../langue/traduire.pipe';
 import { Service, VueActive } from '../service/service';
 import { NavbarComponent } from '../navbar/navbar';
 import { TrajetRecherche } from '../trajet-recherche/trajet-recherche';
@@ -35,6 +36,7 @@ import { StatistiquesComponent } from '../statistiques/statistiques';
   selector: 'app-home-detaill',
   
   imports: [
+    TraduirePipe,
     CommonModule,
     RouterModule,
     FormsModule,
@@ -105,6 +107,14 @@ export class HomeDetaill implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    // 🔗 Lien partagé ou notification : /home?trajet=123 ouvre directement le trajet
+    this.route.queryParamMap.subscribe((params) => {
+      const id = Number(params.get('trajet'));
+      if (id > 0) {
+        setTimeout(() => this.travelService.showTrajetDetail(id), 0);
+      }
+    });
+
     // 👇 UNIQUE souscription à activeView$
     this.travelService.activeView$.subscribe({
       next: (view: VueActive) => {

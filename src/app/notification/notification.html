@@ -145,6 +145,14 @@
           <span class="notif-time">{{ tempsRelatif(n.dateCreation) }}</span>
         </div>
         <p class="notif-message notif-message-clamp">{{ n.message }}</p>
+        <button
+          type="button"
+          class="btn-voir-trajet"
+          *ngIf="n.trajetId && n.type === 'ALERTE_TRAJET'"
+          (click)="ouvrirTrajet(n, $event)"
+        >
+          🚗 Voir et réserver
+        </button>
 
         <span
           class="notif-action-hint"

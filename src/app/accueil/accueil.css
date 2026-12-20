@@ -259,3 +259,25 @@
     border-radius: 14px;
   }
 }
+
+/* 🕘 Recherches récentes */
+.recentes-accueil {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+}
+
+.recentes-accueil button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(11, 21, 36, 0.55);
+  color: #f1f5f9;
+  font-size: 0.8rem;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}

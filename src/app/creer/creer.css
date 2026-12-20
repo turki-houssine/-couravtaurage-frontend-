@@ -359,3 +359,14 @@ button[type="submit"]:disabled {
     white-space: normal;
   }
 }
+/* 🎁 Parrainage */
+.parrain-bandeau {
+  margin: 4px 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(168, 85, 247, 0.12);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  color: #e9d5ff;
+  font-size: 0.88rem;
+  text-align: center;
+}

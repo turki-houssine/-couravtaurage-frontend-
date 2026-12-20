@@ -108,6 +108,67 @@ export class Myprofile implements OnInit {
     });
   }
 
+  // 🎁 Parrainage
+  parrainage: { code: string; lien: string; filleuls: number } | null = null;
+  lienParrainageCopie = false;
+
+  private chargerParrainage(): void {
+    const token = localStorage.getItem('token');
+    const options = { headers: new HttpHeaders(token ? { Authorization: `Bearer ${token}` } : {}) };
+    this.http.get<any>(`${environment.apiUrl}/api/parrainage/moi`, options).subscribe({
+      next: (p) => {
+        this.parrainage = p;
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
+  }
+
+  async partagerParrainage(): Promise<void> {
+    if (!this.parrainage) return;
+    const texte = `🚗 Rejoins-moi sur Courvoiturage, le covoiturage en Tunisie ! Inscris-toi avec mon lien :`;
+    const nav: any = navigator;
+    if (nav.share) {
+      try {
+        await nav.share({ title: 'Courvoiturage', text: texte, url: this.parrainage.lien });
+        return;
+      } catch {
+        /* annulé : on copie */
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(texte + ' ' + this.parrainage.lien);
+      this.lienParrainageCopie = true;
+      this.cdr.detectChanges();
+      setTimeout(() => {
+        this.lienParrainageCopie = false;
+        this.cdr.detectChanges();
+      }, 2500);
+    } catch {
+      /* rien */
+    }
+  }
+
+  get lienWhatsappParrainage(): string {
+    if (!this.parrainage) return '#';
+    return 'https://wa.me/?text=' + encodeURIComponent('🚗 Rejoins-moi sur Courvoiturage, le covoiturage en Tunisie : ' + this.parrainage.lien);
+  }
+
+  // 🏅 Niveau (mêmes règles que le serveur)
+  get niveau(): { code: string; libelle: string; suivant: string } {
+    const u: any = this.utilisateur;
+    const trajets = u?.nombreTrajets ?? 0;
+    const avis = u?.nombreAvisConducteur ?? 0;
+    const note = u?.noteMoyenneConducteur ?? 0;
+    if (trajets >= 30 && avis >= 10 && note >= 4.6)
+      return { code: 'AMBASSADEUR', libelle: '👑 Ambassadeur', suivant: 'Niveau maximum atteint, bravo !' };
+    if (trajets >= 10 && avis >= 3 && note >= 4.2)
+      return { code: 'CONFIRME', libelle: '🥇 Conducteur confirmé', suivant: 'Ambassadeur : 30 trajets, 10 avis et 4,6 ★' };
+    if (trajets >= 3)
+      return { code: 'REGULIER', libelle: '🥈 Conducteur régulier', suivant: 'Confirmé : 10 trajets, 3 avis et 4,2 ★' };
+    return { code: 'DEBUTANT', libelle: '🌱 Nouveau conducteur', suivant: 'Régulier : 3 trajets proposés' };
+  }
+
   // Badges affichés sur le profil (mêmes règles que le serveur)
   get badges(): string[] {
     const u: any = this.utilisateur;
@@ -146,6 +207,7 @@ export class Myprofile implements OnInit {
         if (userData.id) {
           this.chargerVehicules(userData.id);
           this.chargerConfiance(userData.id);
+          this.chargerParrainage();
         }
       }
       this.loading = false;

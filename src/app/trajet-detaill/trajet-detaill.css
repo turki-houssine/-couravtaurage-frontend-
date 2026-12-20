@@ -650,3 +650,248 @@
   font-weight: 700;
   cursor: pointer;
 }
+/* 📍 Infos pratiques */
+.infos-pratiques {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.info-pratique {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+
+.lien-itineraire {
+  margin-left: 8px;
+  color: #2dd4bf;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* 📤 Partage */
+.partage-boutons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.btn-partage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-partage.whatsapp {
+  background: rgba(37, 211, 102, 0.12);
+  border-color: rgba(37, 211, 102, 0.4);
+  color: #4ade80;
+}
+
+.btn-partage.facebook {
+  background: rgba(24, 119, 242, 0.12);
+  border-color: rgba(24, 119, 242, 0.4);
+  color: #60a5fa;
+}
+
+/* 🏅 Niveau */
+.niveau-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+}
+
+.niveau-badge[data-niveau='AMBASSADEUR'] { background: rgba(250, 204, 21, 0.15); color: #fde047; }
+.niveau-badge[data-niveau='CONFIRME'] { background: rgba(45, 212, 191, 0.15); color: #5eead4; }
+
+@media (max-width: 400px) {
+  .partage-boutons {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* 🚩 Signalement */
+.btn-signaler {
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  background: transparent;
+  color: #fca5a5;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.signal-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.signal-modal {
+  width: min(440px, 100%);
+  padding: 22px;
+  border-radius: 18px;
+  background: #101c31;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.signal-modal h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.signal-aide {
+  margin: 0 0 6px;
+  color: #94a3b8;
+  font-size: 0.82rem;
+}
+
+.signal-modal label {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.signal-modal select,
+.signal-modal textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #16233b;
+  color: #f1f5f9;
+  font-size: 16px;
+  font-family: inherit;
+}
+
+.signal-message {
+  margin: 4px 0 0;
+  color: #2dd4bf;
+  font-size: 0.85rem;
+}
+
+.signal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.signal-actions button {
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.signal-annuler {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+}
+
+.signal-envoyer {
+  background: #ef4444;
+  color: #fff;
+}
+
+/* ═══════════════ 📱 TÉLÉPHONE ═══════════════ */
+@media (max-width: 600px) {
+  .main {
+    padding: 14px 12px 24px;
+  }
+
+  .content {
+    gap: 16px;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .brand {
+    padding-top: 0;
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .back-btn {
+    margin-left: auto;
+  }
+
+  .brand::before {
+    position: static;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .detail-card {
+    padding: 16px;
+  }
+
+  /* Départ ↑ / arrivée ↓ empilés au lieu d'être côte à côte */
+  .big-route {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .route-middle {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .route-arrow {
+    display: none;
+  }
+
+  .big-city,
+  .big-city.right {
+    text-align: left;
+  }
+
+  .meta-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+/* « Réservation » est déjà affiché par .brand::before : on évite le doublon */
+.brand .eyebrow {
+  display: none;
+}

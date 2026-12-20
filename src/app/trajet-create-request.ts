@@ -19,5 +19,10 @@ export interface TrajetCreateRequest {
     femmesUniquement?: boolean;          // 👩 réservé aux femmes
     repetitionJours?: number[];          // 🔁 1 = lundi … 7 = dimanche
     repetitionSemaines?: number;
+    lieuRendezVous?: string;             // 📍 lieu de rendez-vous précis
+    latRendezVous?: number;
+    lngRendezVous?: number;
+    peageParPassager?: number;           // 🛣️ péage par passager (DT)
+    etudiant?: boolean;                  // 🎓 trajet étudiants
   }
  

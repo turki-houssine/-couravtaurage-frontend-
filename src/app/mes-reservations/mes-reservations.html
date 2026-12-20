@@ -221,7 +221,7 @@
           <button
             type="button"
             class="btn-annuler"
-            *ngIf="r.statut === 'EN_ATTENTE'"
+            *ngIf="r.statut === 'EN_ATTENTE' || peutAnnulerConfirmee(r)"
             [disabled]="annulationEnCoursId === r.id"
             (click)="annulerReservation(r)"
           >

@@ -39,6 +39,38 @@ export class TrajetDetails {
   statut: StatutTrajet = StatutTrajet.DISPONIBLE;
   description: string = '';
 
+  // 📍 Rendez-vous, 🛣️ péage, 🎓 étudiants
+  lieuRendezVous = '';
+  latRendezVous: number | null = null;
+  lngRendezVous: number | null = null;
+  positionEnCours = false;
+  erreurPosition = '';
+  peageParPassager: number | null = null;
+  etudiant = false;
+
+  utiliserMaPosition(): void {
+    if (!('geolocation' in navigator)) {
+      this.erreurPosition = "Votre navigateur ne permet pas d'obtenir la position.";
+      return;
+    }
+    this.positionEnCours = true;
+    this.erreurPosition = '';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        this.latRendezVous = pos.coords.latitude;
+        this.lngRendezVous = pos.coords.longitude;
+        this.positionEnCours = false;
+        this.cdr.detectChanges();
+      },
+      () => {
+        this.positionEnCours = false;
+        this.erreurPosition = 'Position refusée ou introuvable. Vous pouvez simplement écrire le lieu.';
+        this.cdr.detectChanges();
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
   // 👩 Réservé aux femmes
   femmesUniquement = false;
 
@@ -140,6 +172,11 @@ export class TrajetDetails {
       conducteurId: this.conducteurId,
       vehiculeId: this.vehiculeId,
       femmesUniquement: this.femmesUniquement,
+      lieuRendezVous: this.lieuRendezVous.trim() || undefined,
+      latRendezVous: this.latRendezVous ?? undefined,
+      lngRendezVous: this.lngRendezVous ?? undefined,
+      peageParPassager: this.peageParPassager && this.peageParPassager > 0 ? this.peageParPassager : undefined,
+      etudiant: this.etudiant,
       repetitionJours: this.regulier ? [...this.joursChoisis].sort() : undefined,
       repetitionSemaines: this.regulier && this.joursChoisis.size ? this.repetitionSemaines : undefined,
     };

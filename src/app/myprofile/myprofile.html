@@ -99,6 +99,35 @@
       </div>
     </div>
 
+    <!-- 🏅 Niveau + 🎁 Parrainage -->
+    <div class="confiance-grid">
+      <div class="info-card">
+        <h3>🏅 Mon niveau</h3>
+        <div class="niveau-actuel" [attr.data-niveau]="niveau.code">{{ niveau.libelle }}</div>
+        <small class="impact-note d-block">Prochain niveau — {{ niveau.suivant }}</small>
+        <small class="impact-note d-block" *ngIf="$any(utilisateur)?.nombreAnnulations">
+          ↩️ {{ $any(utilisateur).nombreAnnulations }} réservation(s) confirmée(s) annulée(s)
+        </small>
+      </div>
+
+      <div class="info-card" *ngIf="parrainage">
+        <h3>🎁 Invite tes amis</h3>
+        <p class="parrainage-texte">
+          Partage ton lien : chaque ami inscrit apparaît ici.
+          <strong>{{ parrainage.filleuls }}</strong> ami(s) inscrit(s) grâce à toi.
+        </p>
+        <div class="parrainage-code">{{ parrainage.code }}</div>
+        <div class="parrainage-actions">
+          <a class="btn-parrainage whatsapp" [href]="lienWhatsappParrainage" target="_blank" rel="noopener">
+            <i class="bi bi-whatsapp"></i> WhatsApp
+          </a>
+          <button type="button" class="btn-parrainage" (click)="partagerParrainage()">
+            {{ lienParrainageCopie ? '✓ Lien copié' : '🔗 Partager le lien' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- 🌱 Mes économies + ⭐ avis détaillés -->
     <div class="confiance-grid" *ngIf="economies || criteres">
       <div class="info-card" *ngIf="economies">

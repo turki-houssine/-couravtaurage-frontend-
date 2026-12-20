@@ -20,6 +20,18 @@
         ><span class="kpi-value">{{ trajetsTermines }}</span>
       </div>
       <div class="kpi">
+        <span class="kpi-label">Inscrits (7 jours)</span
+        ><span class="kpi-value">+{{ inscrits7Jours }}</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Réservations confirmées</span
+        ><span class="kpi-value">{{ reservationsConfirmees }}</span>
+      </div>
+      <div class="kpi" [class.kpi-alerte]="signalementsEnAttente > 0">
+        <span class="kpi-label">Signalements à traiter</span
+        ><span class="kpi-value">{{ signalementsEnAttente }}</span>
+      </div>
+      <div class="kpi">
         <span class="kpi-label">Page la plus utilisée</span
         ><span class="kpi-value kpi-text">{{ pagePlusUtilisee }}</span>
       </div>
@@ -40,6 +52,55 @@
         <h3>Trajets par jour (30 jours)</h3>
         <canvas baseChart [data]="courbeTrajets" [options]="optionsLigne" type="line"></canvas>
       </div>
+
+      <div class="chart-card">
+        <h3>Inscriptions par jour (30 jours)</h3>
+        <canvas baseChart [data]="courbeInscriptions" [options]="optionsLigne" type="line"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <h3>Réservations par jour (30 jours)</h3>
+        <canvas baseChart [data]="courbeReservations" [options]="optionsLigne" type="line"></canvas>
+      </div>
     </div>
+
+    <!-- 🚩 Modération -->
+    <section class="moderation">
+      <div class="moderation-entete">
+        <h2>🚩 Signalements</h2>
+        <div class="moderation-filtres">
+          <button type="button" [class.actif]="filtreSignalements === 'EN_ATTENTE'" (click)="filtreSignalements = 'EN_ATTENTE'">
+            À traiter ({{ signalementsEnAttente }})
+          </button>
+          <button type="button" [class.actif]="filtreSignalements === 'TOUS'" (click)="filtreSignalements = 'TOUS'">
+            Tous ({{ signalements.length }})
+          </button>
+        </div>
+      </div>
+
+      <p class="moderation-vide" *ngIf="!signalementsAffiches.length">Aucun signalement à traiter. 👍</p>
+
+      <article class="signalement" *ngFor="let s of signalementsAffiches" [attr.data-statut]="s.statut">
+        <div class="signalement-haut">
+          <span class="signalement-motif">{{ s.motifLibelle }}</span>
+          <span class="signalement-date">{{ s.dateCreation | date: 'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <p class="signalement-cible">
+          <ng-container *ngIf="s.utilisateurSignaleNom">
+            👤 <strong>{{ s.utilisateurSignaleNom }}</strong> ({{ s.utilisateurSignaleEmail }})
+          </ng-container>
+          <ng-container *ngIf="s.trajetLibelle"> · 🚗 {{ s.trajetLibelle }}</ng-container>
+        </p>
+        <p class="signalement-details" *ngIf="s.details">« {{ s.details }} »</p>
+        <small class="signalement-auteur">Signalé par {{ s.auteurNom }}</small>
+        <div class="signalement-actions" *ngIf="s.statut === 'EN_ATTENTE'">
+          <button type="button" class="btn-traite" (click)="traiterSignalement(s, 'TRAITE')">✓ Traité</button>
+          <button type="button" class="btn-rejete" (click)="traiterSignalement(s, 'REJETE')">Rejeter</button>
+        </div>
+        <small class="signalement-note" *ngIf="s.statut !== 'EN_ATTENTE'">
+          {{ s.statut === 'TRAITE' ? '✓ Traité' : 'Rejeté' }}<ng-container *ngIf="s.noteAdmin"> — {{ s.noteAdmin }}</ng-container>
+        </small>
+      </article>
+    </section>
   </ng-container>
 </div>

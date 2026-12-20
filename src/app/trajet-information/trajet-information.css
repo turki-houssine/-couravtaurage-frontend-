@@ -416,3 +416,38 @@ label svg {
   border-radius: 8px;
   padding: 3px 6px;
 }
+
+/* 📍 Rendez-vous */
+.rdv-ligne {
+  display: flex;
+  gap: 8px;
+}
+
+.rdv-ligne input {
+  flex: 1;
+  min-width: 0;
+}
+
+.btn-position {
+  flex-shrink: 0;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  background: rgba(45, 212, 191, 0.1);
+  color: #2dd4bf;
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.aide {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.aide.erreur {
+  color: #f87171;
+}

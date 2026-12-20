@@ -142,6 +142,11 @@
     </div>
 
     <!-- Bouton submit -->
+    <!-- 🎁 Parrainage -->
+    <div class="parrain-bandeau" *ngIf="codeParrain">
+      🎁 Invité par un ami — code <strong>{{ codeParrain }}</strong>
+    </div>
+
     <button type="submit" [disabled]="creerForm.invalid">Créer mon compte</button>
 
     <p class="register-link">Déjà un compte ? <a routerLink="/login">Se connecter</a></p>

@@ -1,7 +1,7 @@
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Service } from '../service/service';
 import { Utilisateur } from '../utilisateur';
@@ -24,14 +24,22 @@ export class Creer {
   photoSelectionnee: File | null = null;
   photoPreviewUrl: string | ArrayBuffer | null = null;
 
+  // 🎁 Code du parrain (rempli automatiquement depuis le lien)
+  codeParrain = '';
+
   // 🆕 notification pilule après création de compte
  
   constructor(
     private fb: FormBuilder,
     private authService: Service,
     private router: Router,
-    private cdr: ChangeDetectorRef // 🆕
+    private cdr: ChangeDetectorRef, // 🆕
+    private route: ActivatedRoute
   ) {
+    // 🎁 Lien de parrainage : /register?parrain=CODE
+    const code = this.route.snapshot.queryParamMap.get('parrain');
+    if (code) this.codeParrain = code.toUpperCase();
+
     this.creerForm = this.fb.group({
       nom: ['', Validators.required],
       prenom: ['', Validators.required],
@@ -97,6 +105,7 @@ export class Creer {
       ville: raw.ville || null,
       adresse: raw.adresse || null,
       bio: raw.bio || null,
+      codeParrain: this.codeParrain.trim() || undefined,
     };
 
     this.authService.creerCompte(user).subscribe({
@@ -128,4 +137,4 @@ export class Creer {
   fermerNotif(): void {
     this.showNotifVerification = false;
   }
-}
+}

@@ -105,7 +105,24 @@ export class NotificationComponent implements OnInit {
 
     if (notif.type === 'AVIS_A_DONNER' || notif.type === 'DEMANDE_AVIS') {
       this.ouvrirModalAvis(notif);
+      return;
     }
+
+    // 🚗 Un toucher ouvre directement le trajet (alerte, rappel, modification…)
+    if (notif.trajetId && this.ouvreLeTrajet(notif.type)) {
+      this.ouvrirTrajet(notif);
+    }
+  }
+
+  ouvreLeTrajet(type: string): boolean {
+    return ['ALERTE_TRAJET', 'RAPPEL_DEPART', 'TRAJET_AUJOURD_HUI', 'TRAJET_MODIFIE', 'RESERVATION_CONFIRMEE'].includes(type);
+  }
+
+  ouvrirTrajet(notif: any, event?: Event): void {
+    event?.stopPropagation();
+    if (!notif?.trajetId) return;
+    this.marquerLue(notif);
+    this.service.showTrajetDetail(notif.trajetId);
   }
 
   ouvrirModalAvis(notif: any): void {
@@ -189,6 +206,11 @@ export class NotificationComponent implements OnInit {
     if (notif.statutAffiche === 'REFUSEE') return '🚫';
 
     switch (notif.type) {
+      case 'ALERTE_TRAJET': return '🔔';
+      case 'RAPPEL_DEPART': return '⏰';
+      case 'RESERVATION_ANNULEE': return '↩️';
+      case 'PARRAINAGE': return '🎁';
+      case 'SIGNALEMENT': return '🚩';
       case 'RESERVATION_CONFIRMEE': return '🪑';
       case 'TRAJET_MODIFIE': return '✏️';
       case 'TRAJET_ANNULE': return '❌';
@@ -209,6 +231,11 @@ export class NotificationComponent implements OnInit {
     if (notif.statutAffiche === 'REFUSEE') return 'Réservation refusée';
 
     switch (notif.type) {
+      case 'ALERTE_TRAJET': return 'Nouveau trajet pour vous';
+      case 'RAPPEL_DEPART': return 'Départ bientôt';
+      case 'RESERVATION_ANNULEE': return 'Réservation annulée';
+      case 'PARRAINAGE': return 'Parrainage';
+      case 'SIGNALEMENT': return 'Signalement';
       case 'RESERVATION_CONFIRMEE': return 'Réservation confirmée';
       case 'TRAJET_MODIFIE': return 'Trajet modifié';
       case 'TRAJET_ANNULE': return 'Trajet annulé';
@@ -229,6 +256,11 @@ export class NotificationComponent implements OnInit {
     if (notif.statutAffiche === 'REFUSEE') return '#A32D2D';
 
     switch (notif.type) {
+      case 'ALERTE_TRAJET': return '#34d399';
+      case 'RAPPEL_DEPART': return '#f59e0b';
+      case 'RESERVATION_ANNULEE': return '#A32D2D';
+      case 'PARRAINAGE': return '#a855f7';
+      case 'SIGNALEMENT': return '#ef4444';
       case 'RESERVATION_CONFIRMEE': return '#185FA5';
       case 'TRAJET_MODIFIE': return '#BA7517';
       case 'TRAJET_ANNULE': return '#A32D2D';
@@ -479,4 +511,4 @@ bloquerUtilisateur(notif: any, event: Event): void {
     error: (err: any) => console.error('❌ Erreur blocage utilisateur:', err)
   });
 }
-}
+}

@@ -1,4 +1,6 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { inject, Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { LangueService } from '../langue/langue.service';
+import { TraduirePipe } from '../langue/traduire.pipe';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { Service } from '../service/service';
@@ -7,11 +9,14 @@ import { Utilisateur } from '../utilisateur';
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, TraduirePipe],
   templateUrl: './navbar.html',
   styleUrls: ['./navbar.css']
 })
 export class NavbarComponent implements OnInit {
+  // 🌍 Langue de l'interface
+  langue = inject(LangueService);
+
 
   utilisateur: Utilisateur | null = null;
   sidebarOpen = false;

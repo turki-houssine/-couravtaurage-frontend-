@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Service } from '../service/service';
 import { Router } from '@angular/router';
+import { TraduirePipe } from '../langue/traduire.pipe';
+import { RechercheRecente, enregistrerRecherche, lireRecherchesRecentes } from '../recherches-recentes';
 interface TrajetCard {
   id: number;
   villeDepart: string;
@@ -20,7 +22,7 @@ interface TrajetCard {
 @Component({
   selector: 'app-accueil',
   standalone: true,
-  imports: [CommonModule, FormsModule,],
+  imports: [CommonModule, FormsModule, TraduirePipe],
   templateUrl: './accueil.html',
   styleUrls: ['./accueil.css']
 })
@@ -57,9 +59,19 @@ export class Accueil implements OnInit {
       }
     });
   }
+  // 🕘 Recherches récentes
+  recherchesRecentes: RechercheRecente[] = lireRecherchesRecentes();
+
   onRechercher(): void {
     if (!this.texteDepart.trim() || !this.texteArrivee.trim()) return;
+    enregistrerRecherche(this.texteDepart, this.texteArrivee);
     this.service.lancerRechercheDepuisAccueil(this.texteDepart, this.texteArrivee, false);
+  }
+
+  relancer(r: RechercheRecente): void {
+    this.texteDepart = r.depart;
+    this.texteArrivee = r.arrivee;
+    this.onRechercher();
   }
 
  
@@ -85,4 +97,4 @@ export class Accueil implements OnInit {
   voirDetail(trajetId: number): void {
     this.service.setActiveView('search');
   }
-}
+}

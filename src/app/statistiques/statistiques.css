@@ -25,3 +25,120 @@ h1 span { color: #2dd4a0; }
 .stats-error { color: #ef5461; }
 
 @media (max-width: 800px) { .charts-grid { grid-template-columns: 1fr; } }
+.kpi-alerte .kpi-value {
+  color: #f87171;
+}
+
+/* 🚩 Modération */
+.moderation {
+  margin-top: 28px;
+}
+
+.moderation-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.moderation-entete h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.moderation-filtres {
+  display: flex;
+  gap: 6px;
+}
+
+.moderation-filtres button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+.moderation-filtres button.actif {
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+  color: #04211d;
+  font-weight: 700;
+}
+
+.moderation-vide {
+  color: #94a3b8;
+}
+
+.signalement {
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(248, 113, 113, 0.25);
+}
+
+.signalement[data-statut='TRAITE'],
+.signalement[data-statut='REJETE'] {
+  border-color: rgba(255, 255, 255, 0.08);
+  opacity: 0.75;
+}
+
+.signalement-haut {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.signalement-motif {
+  font-weight: 700;
+  color: #fca5a5;
+  text-transform: capitalize;
+}
+
+.signalement-date,
+.signalement-auteur,
+.signalement-note {
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+
+.signalement-cible,
+.signalement-details {
+  margin: 6px 0;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+}
+
+.signalement-details {
+  font-style: italic;
+  color: #cbd5e1;
+}
+
+.signalement-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.signalement-actions button {
+  padding: 6px 14px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-traite {
+  background: #2dd4bf;
+  color: #04211d;
+}
+
+.btn-rejete {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+}

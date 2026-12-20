@@ -32,12 +32,12 @@ export class Footer implements OnInit {
   // 👇 MODIFIÉ — chaque colonne porte maintenant "publique"
   colonnes: FooterColumn[] = [
     {
-      titre: 'Main Navigation',
+      titre: 'Navigation',
       publique: true, // 👈 toujours visible/cliquable
       liens: [
-        { label: 'Home', vueActive: 'accueil' },
-        { label: 'Discover Travelers', vueActive: 'search' },
-        { label: 'Interactive Map', vueActive: 'carte' },
+        { label: 'Accueil', vueActive: 'accueil' },
+        { label: 'Rechercher un trajet', vueActive: 'search' },
+        { label: 'Carte interactive', vueActive: 'carte' },
         { label: 'Assistant IA', vueActive: 'assistant' } // 👈 AJOUTÉ
       ]
     },
@@ -45,17 +45,17 @@ export class Footer implements OnInit {
       titre: 'Social',
       publique: false, // 👈 masqué si non connecté
       liens: [
-        { label: 'Friends', vueActive: 'frends' },
+        { label: 'Amis', vueActive: 'frends' },
         { label: 'Messages', vueActive: 'messanger' },
         { label: 'Notifications', vueActive: 'notifications' }
       ]
     },
     {
-      titre: 'Account',
+      titre: 'Mon compte',
       publique: false, // 👈 masqué si non connecté
       liens: [
-        { label: 'My Profile', vueActive: 'profile' },
-        { label: 'My Trips', vueActive: 'trips' },
+        { label: 'Mon profil', vueActive: 'profile' },
+        { label: 'Mes trajets', vueActive: 'trips' },
         { label: 'Mes réservations', vueActive: 'reservations' },
         { label: 'Panier', vueActive: 'panier' }
       ]
@@ -150,4 +150,4 @@ export class Footer implements OnInit {
   goToCarte(): void { this.naviguerVersVue('carte'); }
   goToProfile(): void { this.naviguerVersVue('profile'); }
 
-}
+}

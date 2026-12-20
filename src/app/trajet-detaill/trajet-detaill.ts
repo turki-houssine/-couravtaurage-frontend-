@@ -1,5 +1,8 @@
 import { Component, OnInit, OnChanges, Input, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Service } from '../service/service';
 import { Utilisateur } from '../utilisateur';
@@ -10,7 +13,7 @@ import { ReservationRequest } from '../reservation-request';
   selector: 'app-trajet-detaill',
   standalone: true,
   templateUrl: './trajet-detaill.html',
-  imports: [CommonModule, TrajetMapComponent],
+  imports: [CommonModule, FormsModule, TrajetMapComponent],
   styleUrls: ['./trajet-detaill.css']
 })
 export class TrajetDetaill implements OnInit, OnChanges {
@@ -33,8 +36,58 @@ export class TrajetDetaill implements OnInit, OnChanges {
 
   constructor(
     private service: Service,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private http: HttpClient
   ) {}
+
+  // ── 🚩 Signalement ──
+  signalementOuvert = false;
+  motifSignalement = 'COMPORTEMENT';
+  detailsSignalement = '';
+  signalementEnCours = false;
+  signalementEnvoye = false;
+  messageSignalement = '';
+
+  ouvrirSignalement(): void {
+    if (!localStorage.getItem('token')) {
+      this.messageSignalement = 'Connectez-vous pour signaler un problème.';
+    } else {
+      this.messageSignalement = '';
+    }
+    this.signalementEnvoye = false;
+    this.detailsSignalement = '';
+    this.signalementOuvert = true;
+  }
+
+  envoyerSignalement(): void {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    this.signalementEnCours = true;
+    this.http
+      .post<any>(
+        `${environment.apiUrl}/api/signalements`,
+        {
+          utilisateurId: this.trajet?.conducteurId,
+          trajetId: this.trajetId,
+          motif: this.motifSignalement,
+          details: this.detailsSignalement,
+        },
+        { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }) }
+      )
+      .subscribe({
+        next: (r) => {
+          this.signalementEnCours = false;
+          this.signalementEnvoye = true;
+          this.messageSignalement = r?.message ?? 'Merci, votre signalement a été envoyé.';
+          this.cdr.detectChanges();
+        },
+        error: (e) => {
+          this.signalementEnCours = false;
+          this.messageSignalement = e?.error?.message ?? "Impossible d'envoyer le signalement.";
+          this.cdr.detectChanges();
+        },
+      });
+  }
 
   
   ngOnInit(): void {
@@ -170,6 +223,64 @@ export class TrajetDetaill implements OnInit, OnChanges {
     this.service.showSearch();
   }
 
+  // ── 📤 Partage du trajet ──
+  lienCopie = false;
+
+  private lienTrajet(): string {
+    return `${window.location.origin}/home?trajet=${this.trajetId}`;
+  }
+
+  private texteTrajet(): string {
+    const t = this.trajet;
+    if (!t) return 'Trajet en covoiturage sur Courvoiturage';
+    const date = t.dateDepart
+      ? new Date(t.dateDepart).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+      : '';
+    return `🚗 Covoiturage ${t.villeDepart} → ${t.villeArrivee}${date ? ' le ' + date : ''} : ${t.placesDisponibles} place(s) à ${t.prixParPlace} DT.`;
+  }
+
+  lienWhatsapp(): string {
+    return 'https://wa.me/?text=' + encodeURIComponent(this.texteTrajet() + ' ' + this.lienTrajet());
+  }
+
+  lienFacebook(): string {
+    return 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(this.lienTrajet());
+  }
+
+  async partager(): Promise<void> {
+    const nav: any = navigator;
+    // Sur téléphone : la feuille de partage du système (WhatsApp, Messenger, SMS…)
+    if (nav.share) {
+      try {
+        await nav.share({ title: 'Courvoiturage', text: this.texteTrajet(), url: this.lienTrajet() });
+        return;
+      } catch {
+        /* partage annulé : on copie le lien à la place */
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(this.texteTrajet() + ' ' + this.lienTrajet());
+      this.lienCopie = true;
+      this.cdr.detectChanges();
+      setTimeout(() => {
+        this.lienCopie = false;
+        this.cdr.detectChanges();
+      }, 2500);
+    } catch {
+      /* rien */
+    }
+  }
+
+  // 🏅 Niveau du conducteur
+  libelleNiveau(n: string): string {
+    switch (n) {
+      case 'AMBASSADEUR': return '👑 Ambassadeur';
+      case 'CONFIRME': return '🥇 Conducteur confirmé';
+      case 'REGULIER': return '🥈 Conducteur régulier';
+      default: return '🌱 Nouveau conducteur';
+    }
+  }
+
   ouvrirProfilModal(): void {
     this.showProfilModal = true;
   }
@@ -208,4 +319,4 @@ export class TrajetDetaill implements OnInit, OnChanges {
   getVehiculePhoto(): string {
     return this.service.getPhotoUrl(this.vehicule?.photoUrl);
   }
-}
+}

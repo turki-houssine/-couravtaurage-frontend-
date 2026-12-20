@@ -564,6 +564,11 @@ export class Service {
     this.closeSidebar();
   }
 
+  // ↩️ Annulation par le passager (en attente ou confirmée) : le conducteur est prévenu
+  annulerReservationPassager(passagerId: number, reservationId: number): Observable<any> {
+    return this.http.post(`${this.apiUrl}/api/reservations/passager/${passagerId}/${reservationId}/annuler`, {}, this.getAuthHeaders());
+  }
+
   annulerReservationEnAttente(passagerId: number, reservationId: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/api/reservations/passager/${passagerId}/${reservationId}`, this.getAuthHeaders());
   }

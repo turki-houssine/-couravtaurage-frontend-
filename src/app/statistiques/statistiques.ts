@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { BaseChartDirective } from 'ng2-charts';
 import { Chart, ChartConfiguration, registerables } from 'chart.js';
 import { Service } from '../service/service';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 
 // 👇 Enregistre les échelles ("category", "linear"), les types (line, bar), etc.
 Chart.register(...registerables);
@@ -22,6 +24,45 @@ export class StatistiquesComponent implements OnInit {
   totalTrajets = 0;
   trajetsTermines = 0;
   pagePlusUtilisee = '—';
+  inscrits7Jours = 0;
+  reservationsConfirmees = 0;
+  signalementsEnAttente = 0;
+  courbeInscriptions: ChartConfiguration<'line'>['data'] = { labels: [], datasets: [] };
+  courbeReservations: ChartConfiguration<'line'>['data'] = { labels: [], datasets: [] };
+
+  // 🚩 Modération
+  signalements: any[] = [];
+  filtreSignalements: 'EN_ATTENTE' | 'TOUS' = 'EN_ATTENTE';
+
+  get signalementsAffiches(): any[] {
+    return this.filtreSignalements === 'TOUS' ? this.signalements : this.signalements.filter((s) => s.statut === 'EN_ATTENTE');
+  }
+
+  private entetes(): { headers: HttpHeaders } {
+    const token = localStorage.getItem('token');
+    return { headers: new HttpHeaders(token ? { Authorization: `Bearer ${token}` } : {}) };
+  }
+
+  chargerSignalements(): void {
+    this.http.get<any[]>(`${environment.apiUrl}/api/signalements/admin`, this.entetes()).subscribe({
+      next: (l) => {
+        this.signalements = l ?? [];
+        this.signalementsEnAttente = this.signalements.filter((s) => s.statut === 'EN_ATTENTE').length;
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
+  }
+
+  traiterSignalement(s: any, statut: 'TRAITE' | 'REJETE'): void {
+    const note = window.prompt(
+      statut === 'TRAITE' ? 'Action menée (facultatif) : avertissement, compte supprimé…' : 'Raison du rejet (facultatif) :'
+    );
+    if (note === null) return;
+    this.http
+      .put<any>(`${environment.apiUrl}/api/signalements/admin/${s.id}`, { statut, noteAdmin: note }, this.entetes())
+      .subscribe({ next: () => this.chargerSignalements() });
+  }
 
   courbeVisites: ChartConfiguration<'line'>['data'] = { labels: [], datasets: [] };
   barresPages: ChartConfiguration<'bar'>['data'] = { labels: [], datasets: [] };
@@ -54,7 +95,7 @@ export class StatistiquesComponent implements OnInit {
     statistiques: 'Statistiques',
   };
 
-  constructor(private service: Service, private cdr: ChangeDetectorRef) {}
+  constructor(private service: Service, private cdr: ChangeDetectorRef, private http: HttpClient) {}
 
   ngOnInit(): void {
     this.service.getStatsAdmin().subscribe({
@@ -68,6 +109,12 @@ export class StatistiquesComponent implements OnInit {
 
         this.courbeVisites = this.ligne(s.visitesParJour ?? [], 'Visites', '#2dd4a0');
         this.courbeTrajets = this.ligne(s.trajetsParJour ?? [], 'Trajets', '#4dabf7');
+        this.courbeInscriptions = this.ligne(s.inscriptionsParJour ?? [], 'Inscriptions', '#a855f7');
+        this.courbeReservations = this.ligne(s.reservationsParJour ?? [], 'Réservations', '#f59e0b');
+        this.inscrits7Jours = s.inscrits7Jours ?? 0;
+        this.reservationsConfirmees = s.reservationsConfirmees ?? 0;
+        this.signalementsEnAttente = s.signalementsEnAttente ?? 0;
+        this.chargerSignalements();
         this.barresPages = {
           labels: pages.map((p: any) => this.libelle(p.page)),
           datasets: [{
@@ -129,4 +176,4 @@ export class StatistiquesComponent implements OnInit {
       },
     };
   }
-}
+}

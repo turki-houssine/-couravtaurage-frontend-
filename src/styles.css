@@ -92,3 +92,14 @@ body {
     font-size: 16px;
   }
 }
+
+/* ═══════════════ 🌍 Arabe : lecture de droite à gauche ═══════════════ */
+[dir='rtl'] body {
+  font-family: 'Tajawal', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+}
+
+[dir='rtl'] .bi-arrow-right::before,
+[dir='rtl'] .bi-chevron-right::before {
+  transform: scaleX(-1);
+  display: inline-block;
+}

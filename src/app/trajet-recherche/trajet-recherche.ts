@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../environments/environment';
+import { RechercheRecente, effacerRecherchesRecentes, enregistrerRecherche, lireRecherchesRecentes } from '../recherches-recentes';
 import { Service } from '../service/service';
 import { NavbarComponent } from '../navbar/navbar';
 import { Utilisateur } from '../utilisateur';
@@ -48,6 +49,30 @@ export class TrajetRecherche implements OnInit {
   // 👇 Debounce pour la recherche en direct côté backend (à chaque lettre tapée, quand les 2 champs sont remplis)
   private debounceRechercheLive: any = null;
   private readonly DELAI_DEBOUNCE_MS = 350;
+
+  // 🎓 / 👩 Filtres rapides sur les résultats
+  filtreEtudiants = false;
+  filtreFemmes = false;
+
+  get trajetsVisibles(): any[] {
+    return this.trajetsFiltres.filter(
+      (t: any) => (!this.filtreEtudiants || t.etudiant) && (!this.filtreFemmes || t.femmesUniquement)
+    );
+  }
+
+  // 🕘 Recherches récentes
+  recherchesRecentes: RechercheRecente[] = lireRecherchesRecentes();
+
+  relancerRecherche(r: RechercheRecente): void {
+    this.rechercheDepart = r.depart;
+    this.rechercheArrivee = r.arrivee;
+    this.lancerRecherche('sans-ia');
+  }
+
+  effacerRecentes(): void {
+    effacerRecherchesRecentes();
+    this.recherchesRecentes = [];
+  }
 
   // 🔔 Alertes de trajet
   alertes: { id: number; villeDepart: string; villeArrivee: string; date: string }[] = [];
@@ -257,6 +282,8 @@ export class TrajetRecherche implements OnInit {
 
     this.rechercheIAEnCours = true;
     this.erreurRechercheIA = null;
+    enregistrerRecherche(depart, arrivee);
+    this.recherchesRecentes = lireRecherchesRecentes();
 
     const appel$ = mode === 'sans-ia'
       ? this.travelService.rechercherSansIA(depart, arrivee, 5)

@@ -291,12 +291,19 @@ export class MesReservations implements OnInit, OnChanges, OnDestroy {
   // ── ANNULATION D'UNE RÉSERVATION EN ATTENTE ──
   // ══════════════════════════════════════
 
+  /** ↩️ Une place confirmée peut être annulée tant que le trajet n'a pas commencé. */
+  peutAnnulerConfirmee(r: ReservationAffichee): boolean {
+    return r.statut === 'CONFIRME' && !!r.dateDepart && new Date(r.dateDepart).getTime() > Date.now();
+  }
+
   annulerReservation(r: ReservationAffichee): void {
     if (!this.passagerId) {
       return;
     }
     const confirmation = window.confirm(
-      `Voulez-vous vraiment annuler votre réservation pour ${r.villeDepart} → ${r.villeArrivee} ?`
+      r.statut === 'CONFIRME'
+        ? `Annuler votre place confirmée pour ${r.villeDepart} → ${r.villeArrivee} ?\n\nLe conducteur sera prévenu tout de suite et l'annulation sera comptée sur votre profil.`
+        : `Voulez-vous vraiment annuler votre réservation pour ${r.villeDepart} → ${r.villeArrivee} ?`
     );
     if (!confirmation) {
       return;
@@ -305,15 +312,19 @@ export class MesReservations implements OnInit, OnChanges, OnDestroy {
     this.erreurAnnulation = '';
     this.annulationEnCoursId = r.id;
 
-    this.service.annulerReservationEnAttente(this.passagerId, r.id).subscribe({
+    this.service.annulerReservationPassager(this.passagerId, r.id).subscribe({
       next: () => {
-        this.toutesLesReservations = this.toutesLesReservations.filter((res) => res.id !== r.id);
+        if (r.statut === 'CONFIRME') {
+          r.statut = 'ANNULE';
+        } else {
+          this.toutesLesReservations = this.toutesLesReservations.filter((res) => res.id !== r.id);
+        }
         this.annulationEnCoursId = null;
         this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('❌ [annulerReservation] Erreur lors de l\'annulation', err);
-        this.erreurAnnulation = 'Impossible d\'annuler cette réservation. Réessayez.';
+        this.erreurAnnulation = err?.error?.message ?? 'Impossible d\'annuler cette réservation. Réessayez.';
         this.annulationEnCoursId = null;
         this.cdr.detectChanges();
       },

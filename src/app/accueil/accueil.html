@@ -3,19 +3,16 @@
   <div class="hero-overlay"></div>
 
   <div class="hero-content">
-    <span class="hero-tag">TUNISIE · 24 GOUVERNORATS</span>
-    <h1 class="hero-title">Partagez la route,<br />pas la facture.</h1>
-    <p class="hero-subtitle">
-      Réservez une place auprès d'un conducteur vérifié, ou publiez votre trajet et remplissez votre
-      voiture en quelques secondes.
-    </p>
+    <span class="hero-tag">{{ 'accueil.tag' | t }}</span>
+    <h1 class="hero-title">{{ 'accueil.titre1' | t }}<br />{{ 'accueil.titre2' | t }}</h1>
+    <p class="hero-subtitle">{{ 'accueil.sousTitre' | t }}</p>
 
     <div class="search-bar">
       <div class="search-field">
         <span class="icon">📍</span>
         <input
           type="text"
-          placeholder="D'où partez-vous ?"
+          [placeholder]="'accueil.depart' | t"
           [(ngModel)]="texteDepart"
           (keyup.enter)="onRechercher()"
         />
@@ -24,12 +21,20 @@
         <span class="icon">🚩</span>
         <input
           type="text"
-          placeholder="Où allez-vous ?"
+          [placeholder]="'accueil.arrivee' | t"
           [(ngModel)]="texteArrivee"
           (keyup.enter)="onRechercher()"
         />
       </div>
-      <button class="btn-rechercher" (click)="onRechercher()">Rechercher</button>
+      <button class="btn-rechercher" (click)="onRechercher()">{{ 'accueil.rechercher' | t }}</button>
+    </div>
+
+    <!-- 🕘 Mes dernières recherches -->
+    <div class="recentes-accueil" *ngIf="recherchesRecentes.length">
+      <span>{{ 'accueil.recentes' | t }}</span>
+      <button type="button" *ngFor="let r of recherchesRecentes.slice(0, 3)" (click)="relancer(r)">
+        {{ r.depart }} → {{ r.arrivee }}
+      </button>
     </div>
   </div>
 </section>
@@ -54,8 +59,8 @@
 
 <section class="prochains-trajets">
   <div class="section-header">
-    <h2>Prochains trajets</h2>
-    <button class="btn-tout-voir" (click)="voirTousLesTrajets()">Tout voir</button>
+    <h2>{{ 'accueil.prochains' | t }}</h2>
+    <button class="btn-tout-voir" (click)="voirTousLesTrajets()">{{ 'accueil.toutVoir' | t }}</button>
   </div>
 
   @if (chargement) {

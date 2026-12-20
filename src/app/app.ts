@@ -6,6 +6,7 @@ import { AppelUiComponent } from './appel-ui/appel-ui';
 import { PartagePositionComponent } from './partage-position/partage-position';
 import { InstallationAppComponent } from './installation-app/installation-app';
 import { TempsReelService } from './temps-reel.service';
+import { LangueService } from './langue/langue.service';
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -15,7 +16,8 @@ import { TempsReelService } from './temps-reel.service';
   template: `<router-outlet /><app-appel-ui /><app-partage-position /><app-installation-app />`
 })
 export class App implements OnInit {
-  constructor(private service: Service, private tempsReel: TempsReelService) {}
+  // LangueService est créé dès le démarrage : la langue choisie (et le sens de lecture) s'applique tout de suite
+  constructor(private service: Service, private tempsReel: TempsReelService, private langue: LangueService) {}
 
   ngOnInit(): void {
     this.service.demarrerSurveillanceInactivite();

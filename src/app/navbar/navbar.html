@@ -34,74 +34,74 @@
 
   <nav class="sidebar-nav">
     <!-- ========== MAIN NAVIGATION ========== -->
-    <p class="nav-section">Navigation</p>
+    <p class="nav-section">{{ 'menu.navigation' | t }}</p>
 
     <a class="nav-item" (click)="goToHome()">
       <span class="nav-icon icon-home"><i class="bi bi-house-fill"></i></span>
-      <span class="nav-label">Accueil</span>
+      <span class="nav-label">{{ 'menu.accueil' | t }}</span>
     </a>
 
     <a class="nav-item" (click)="goToDiscover()">
       <span class="nav-icon icon-discover"><i class="bi bi-compass-fill"></i></span>
-      <span class="nav-label">Rechercher un trajet</span>
+      <span class="nav-label">{{ 'menu.rechercher' | t }}</span>
     </a>
 
     <a class="nav-item" (click)="goToCarte()">
       <span class="nav-icon icon-map"><i class="bi bi-map-fill"></i></span>
-      <span class="nav-label">Carte interactive</span>
+      <span class="nav-label">{{ 'menu.carte' | t }}</span>
     </a>
 
     <a class="nav-item" *ngIf="estConnecte" (click)="goToAssistant()">
       <span class="nav-icon icon-ai"><i class="bi bi-stars"></i></span>
-      <span class="nav-label">Assistant IA</span>
+      <span class="nav-label">{{ 'menu.assistant' | t }}</span>
     </a>
 
     <!-- ========== SOCIAL (connecté uniquement) ========== -->
     <ng-container *ngIf="estConnecte">
-      <p class="nav-section">Social</p>
+      <p class="nav-section">{{ 'menu.social' | t }}</p>
 
       <a class="nav-item" (click)="goToFrends()">
         <span class="nav-icon icon-friends"><i class="bi bi-people-fill"></i></span>
-        <span class="nav-label">Amis</span>
+        <span class="nav-label">{{ 'menu.amis' | t }}</span>
       </a>
 
       <a class="nav-item" (click)="goToMessanger()">
         <span class="nav-icon icon-messages"><i class="bi bi-chat-dots-fill"></i></span>
-        <span class="nav-label">Messages</span>
+        <span class="nav-label">{{ 'menu.messages' | t }}</span>
       </a>
 
       <a class="nav-item" (click)="goToNotifications()">
         <span class="nav-icon icon-notif"><i class="bi bi-bell-fill"></i></span>
-        <span class="nav-label">Notifications</span>
+        <span class="nav-label">{{ 'menu.notifications' | t }}</span>
       </a>
 
       <!-- ========== ACCOUNT ========== -->
-      <p class="nav-section">Mon compte</p>
+      <p class="nav-section">{{ 'menu.compte' | t }}</p>
 
       <a class="nav-item" (click)="goToProfile()">
         <span class="nav-icon icon-profile"><i class="bi bi-person-fill"></i></span>
-        <span class="nav-label">Mon profil</span>
+        <span class="nav-label">{{ 'menu.profil' | t }}</span>
       </a>
 
       <a class="nav-item" (click)="goToTrips()">
         <span class="nav-icon icon-trips"><i class="bi bi-signpost-2-fill"></i></span>
-        <span class="nav-label">Mes trajets</span>
+        <span class="nav-label">{{ 'menu.trajets' | t }}</span>
       </a>
 
       <a class="nav-item" (click)="goToReservations()">
         <span class="nav-icon icon-reservations"><i class="bi bi-calendar-check-fill"></i></span>
-        <span class="nav-label">Mes réservations</span>
+        <span class="nav-label">{{ 'menu.reservations' | t }}</span>
       </a>
 
       <a class="nav-item" (click)="goToPanier()">
         <span class="nav-icon icon-panier"><i class="bi bi-cart-fill"></i></span>
-        <span class="nav-label">Panier</span>
+        <span class="nav-label">{{ 'menu.panier' | t }}</span>
       </a>
 
       <!-- ========== ADMIN (rôle admin uniquement) ========== -->
       <a class="nav-item" *ngIf="role === 'ADMIN'" (click)="goToAdmin()">
         <span class="nav-icon icon-admin"><i class="bi bi-shield-fill-check"></i></span>
-        <span class="nav-label">Admin</span>
+        <span class="nav-label">{{ 'menu.admin' | t }}</span>
       </a>
       <a
         class="nav-item"
@@ -109,21 +109,27 @@
         (click)="goToStatistiques()"
       >
         <span class="nav-icon icon-admin"><i class="bi bi-bar-chart-line-fill"></i></span>
-        <span class="nav-label">Statistiques</span>
+        <span class="nav-label">{{ 'menu.statistiques' | t }}</span>
       </a>
     </ng-container>
   </nav>
 
   <!-- ========== PIED : connexion / déconnexion ========== -->
   <div class="sidebar-footer">
+    <!-- 🌍 Français / العربية -->
+    <button type="button" class="btn-logout btn-langue" (click)="langue.basculer()">
+      <i class="bi bi-translate"></i>
+      <span>{{ 'menu.langue' | t }}</span>
+    </button>
+
     <button type="button" class="btn-logout" *ngIf="estConnecte" (click)="logout()">
       <i class="bi bi-box-arrow-right"></i>
-      <span>Déconnexion</span>
+      <span>{{ 'menu.deconnexion' | t }}</span>
     </button>
 
     <button type="button" class="btn-logout" *ngIf="!estConnecte" (click)="goToLogin()">
       <i class="bi bi-box-arrow-in-right"></i>
-      <span>Connexion</span>
+      <span>{{ 'menu.connexion' | t }}</span>
     </button>
   </div>
 </aside>

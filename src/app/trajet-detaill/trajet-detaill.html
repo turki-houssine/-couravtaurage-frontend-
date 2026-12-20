@@ -96,6 +96,34 @@
               </span>
             </div>
           </div>
+
+          <!-- 📍 Rendez-vous, 🛣️ péage, 👩 / 🎓 -->
+          <div class="infos-pratiques" *ngIf="trajet?.lieuRendezVous || trajet?.peageParPassager || trajet?.femmesUniquement || trajet?.etudiant">
+            <div class="info-pratique" *ngIf="trajet?.lieuRendezVous">
+              <span class="meta-icon">📍</span>
+              <span>
+                Rendez-vous : <strong>{{ trajet.lieuRendezVous }}</strong>
+                <a
+                  *ngIf="trajet.latRendezVous && trajet.lngRendezVous"
+                  class="lien-itineraire"
+                  [href]="'https://www.google.com/maps/dir/?api=1&destination=' + trajet.latRendezVous + ',' + trajet.lngRendezVous"
+                  target="_blank"
+                  rel="noopener"
+                  >Itinéraire ↗</a
+                >
+              </span>
+            </div>
+            <div class="info-pratique" *ngIf="trajet?.peageParPassager">
+              <span class="meta-icon">🛣️</span>
+              <span>Péage partagé : <strong>{{ trajet.peageParPassager }} DT</strong> par passager (en plus du prix)</span>
+            </div>
+            <div class="info-pratique" *ngIf="trajet?.femmesUniquement">
+              <span class="meta-icon">👩</span><span>Trajet réservé aux femmes</span>
+            </div>
+            <div class="info-pratique" *ngIf="trajet?.etudiant">
+              <span class="meta-icon">🎓</span><span>Trajet étudiants (université / ISET)</span>
+            </div>
+          </div>
         </div>
 
         <!-- APERÇU DU PARCOURS -->
@@ -119,6 +147,28 @@
 
       <!-- COLONNE DROITE -->
       <div class="side-cards">
+        <!-- 📤 PARTAGER LE TRAJET -->
+        <div class="detail-card partage-card">
+          <div class="card-label">Partager ce trajet</div>
+          <div class="partage-boutons">
+            <a class="btn-partage whatsapp" [href]="lienWhatsapp()" target="_blank" rel="noopener">
+              <i class="bi bi-whatsapp"></i> WhatsApp
+            </a>
+            <a class="btn-partage facebook" [href]="lienFacebook()" target="_blank" rel="noopener">
+              <i class="bi bi-facebook"></i> Facebook
+            </a>
+            <button type="button" class="btn-partage" (click)="partager()">
+              <i class="bi" [ngClass]="lienCopie ? 'bi-check2' : 'bi-link-45deg'"></i>
+              {{ lienCopie ? 'Lien copié' : 'Copier le lien' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- 🚩 Signaler -->
+        <button type="button" class="btn-signaler" *ngIf="trajet?.conducteurId" (click)="ouvrirSignalement()">
+          🚩 Signaler ce trajet ou ce conducteur
+        </button>
+
         <!-- CONDUCTEUR -->
         <div class="detail-card" *ngIf="conducteur">
           <div class="card-label">Conducteur</div>
@@ -127,6 +177,9 @@
             <img [src]="getConducteurPhoto()" alt="Photo du conducteur" class="conducteur-photo" />
             <div class="user-info">
               <div class="user-name">{{ conducteur?.prenom }} {{ conducteur?.nom }}</div>
+              <span class="niveau-badge" *ngIf="trajet?.conducteurNiveau as n" [attr.data-niveau]="n">
+                {{ libelleNiveau(n) }}
+              </span>
               <div class="user-sub">{{ conducteur?.email }}</div>
             </div>
           </div>
@@ -269,6 +322,36 @@
       <div class="modal-section" *ngIf="demandeEnvoyee">
         <p class="success-msg">✅ Demande envoyée !</p>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- 🚩 Fenêtre de signalement -->
+<div class="signal-fond" *ngIf="signalementOuvert" (click)="signalementOuvert = false">
+  <div class="signal-modal" (click)="$event.stopPropagation()">
+    <h3>🚩 Signaler un problème</h3>
+    <p class="signal-aide">Votre signalement est confidentiel et sera examiné par l'équipe Courvoiturage.</p>
+
+    <label>Motif</label>
+    <select [(ngModel)]="motifSignalement">
+      <option value="COMPORTEMENT">Comportement inapproprié</option>
+      <option value="ABSENT">Absent au rendez-vous</option>
+      <option value="CONDUITE_DANGEREUSE">Conduite dangereuse</option>
+      <option value="ARNAQUE">Arnaque ou demande d'argent suspecte</option>
+      <option value="CONTENU_INAPPROPRIE">Annonce trompeuse ou inappropriée</option>
+      <option value="AUTRE">Autre</option>
+    </select>
+
+    <label>Détails (facultatif)</label>
+    <textarea [(ngModel)]="detailsSignalement" rows="4" maxlength="1000" placeholder="Que s'est-il passé ?"></textarea>
+
+    <p class="signal-message" *ngIf="messageSignalement">{{ messageSignalement }}</p>
+
+    <div class="signal-actions">
+      <button type="button" class="signal-annuler" (click)="signalementOuvert = false">Fermer</button>
+      <button type="button" class="signal-envoyer" (click)="envoyerSignalement()" [disabled]="signalementEnCours || signalementEnvoye">
+        {{ signalementEnvoye ? '✓ Envoyé' : signalementEnCours ? 'Envoi…' : 'Envoyer' }}
+      </button>
     </div>
   </div>
 </div>

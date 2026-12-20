@@ -26,6 +26,11 @@ export interface Utilisateur {
   nombreTrajets?: number;
   nombrePassagers?: number;
 
+  // ↩️ confiance et 🎁 parrainage
+  nombreAnnulations?: number;
+  nombreFilleuls?: number;
+  codeParrain?: string; // envoyé seulement à l'inscription
+
   role?: 'ADMIN' | 'USER' | 'SUPER_ADMIN';
   noteMoyenne?: number;
-}
+}

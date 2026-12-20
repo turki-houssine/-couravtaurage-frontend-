@@ -259,12 +259,49 @@
           [(ngModel)]="description"
           name="description"
           rows="3"
-          placeholder="Bagages acceptés, point de rendez-vous, pauses prévues..."
+          placeholder="Bagages acceptés, pauses prévues..."
         ></textarea>
+      </div>
+
+      <!-- 📍 Lieu de rendez-vous précis -->
+      <div class="form-group">
+        <label>📍 Lieu de rendez-vous précis</label>
+        <div class="rdv-ligne">
+          <input
+            type="text"
+            [(ngModel)]="lieuRendezVous"
+            name="lieuRendezVous"
+            maxlength="200"
+            placeholder="Ex. : devant la station Agil, avenue Habib Bourguiba"
+          />
+          <button type="button" class="btn-position" (click)="utiliserMaPosition()" [disabled]="positionEnCours">
+            {{ positionEnCours ? '…' : (latRendezVous ? '✓ Position' : '📍 Ma position') }}
+          </button>
+        </div>
+        <small class="aide" *ngIf="latRendezVous">Position enregistrée : les passagers auront l'itinéraire jusqu'à vous.</small>
+        <small class="aide erreur" *ngIf="erreurPosition">{{ erreurPosition }}</small>
+      </div>
+
+      <!-- 🛣️ Péage -->
+      <div class="form-group">
+        <label>🛣️ Péage partagé par passager (DT) — facultatif</label>
+        <input
+          type="number"
+          [(ngModel)]="peageParPassager"
+          name="peageParPassager"
+          min="0"
+          step="0.1"
+          placeholder="Ex. : 1.2 si vous prenez l'autoroute"
+        />
       </div>
 
       <!-- 🤝 Options -->
       <div class="options-trajet">
+        <label class="option-ligne">
+          <input type="checkbox" [(ngModel)]="etudiant" name="etudiant" />
+          <span>🎓 <strong>Trajet étudiants</strong> — vers une université ou un ISET</span>
+        </label>
+
         <label class="option-ligne">
           <input type="checkbox" [(ngModel)]="femmesUniquement" name="femmesUniquement" />
           <span>👩 <strong>Femmes uniquement</strong> — seules les passagères pourront réserver (réservé aux conductrices)</span>

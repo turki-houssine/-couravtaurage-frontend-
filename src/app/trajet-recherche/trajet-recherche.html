@@ -59,6 +59,15 @@
       </button>
     </div>
 
+    <!-- 🕘 Recherches récentes -->
+    <div class="recentes" *ngIf="recherchesRecentes.length">
+      <span class="recentes-titre">🕘 Récentes</span>
+      <button type="button" class="recente" *ngFor="let r of recherchesRecentes" (click)="relancerRecherche(r)">
+        {{ r.depart }} → {{ r.arrivee }}
+      </button>
+      <button type="button" class="recentes-effacer" (click)="effacerRecentes()">Effacer</button>
+    </div>
+
     <div class="small mb-2" style="color:#2dd4bf" *ngIf="alerteMessage">{{ alerteMessage }}</div>
 
     <div class="d-flex flex-wrap gap-2 mb-3 align-items-center" *ngIf="alertes.length">
@@ -146,8 +155,21 @@
         </div>
       </div>
 
-      <div class="row g-3" *ngIf="trajetsFiltres.length > 0">
-        <div class="col-md-6 col-lg-4" *ngFor="let t of trajetsFiltres">
+      <!-- 🎓 / 👩 Filtres rapides -->
+      <div class="filtres-rapides" *ngIf="trajetsFiltres.length > 0">
+        <button type="button" class="filtre-rapide" [class.actif]="filtreEtudiants" (click)="filtreEtudiants = !filtreEtudiants">
+          🎓 Étudiants
+        </button>
+        <button type="button" class="filtre-rapide" [class.actif]="filtreFemmes" (click)="filtreFemmes = !filtreFemmes">
+          👩 Femmes uniquement
+        </button>
+      </div>
+      <p class="text-secondary small" *ngIf="trajetsFiltres.length > 0 && trajetsVisibles.length === 0">
+        Aucun trajet ne correspond à ces filtres.
+      </p>
+
+      <div class="row g-3" *ngIf="trajetsVisibles.length > 0">
+        <div class="col-md-6 col-lg-4" *ngFor="let t of trajetsVisibles">
           <div
             class="p-3 rounded-4 h-100 d-flex flex-column gap-2"
             style="background: #0f2a40; border: 1px solid rgba(255, 255, 255, 0.06)"
@@ -190,12 +212,14 @@
             </div>
 
             <!-- 🤝 Badges de confiance -->
-            <div class="d-flex flex-wrap gap-1" *ngIf="t.femmesUniquement || t.serieId || t.badgesConducteur?.length">
+            <div class="d-flex flex-wrap gap-1" *ngIf="t.femmesUniquement || t.serieId || t.etudiant || t.lieuRendezVous || t.badgesConducteur?.length">
               <span class="badge-confiance badge-femmes" *ngIf="t.femmesUniquement">👩 Femmes uniquement</span>
               <span class="badge-confiance" *ngFor="let b of t.badgesConducteur" [title]="libelleBadge(b).aide">
                 {{ libelleBadge(b).texte }}
               </span>
               <span class="badge-confiance" *ngIf="t.serieId">🔁 Trajet régulier</span>
+              <span class="badge-confiance" *ngIf="t.etudiant">🎓 Étudiants</span>
+              <span class="badge-confiance" *ngIf="t.lieuRendezVous" [title]="t.lieuRendezVous">📍 Rendez-vous précis</span>
             </div>
 
             <div

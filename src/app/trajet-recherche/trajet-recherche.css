@@ -146,3 +146,61 @@ button[style*="background: #2dd4bf"]:disabled {
     font-size: 16px; /* évite le zoom automatique de l'iPhone */
   }
 }
+
+/* 🕘 Recherches récentes */
+.recentes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+
+.recentes-titre {
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.recente {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.recentes-effacer {
+  border: none;
+  background: none;
+  color: #64748b;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* 🎓 / 👩 Filtres rapides */
+.filtres-rapides {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.filtre-rapide {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filtre-rapide.actif {
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+  color: #04211d;
+}
