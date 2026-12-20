@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectorRef } from '@angular/core';
+import { EmbarquementComponent } from '../embarquement/embarquement';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -12,7 +13,7 @@ import { SuiviService } from '../suivi-service';
 @Component({
   selector: 'app-mytrajet',
   standalone: true,
-  imports: [CommonModule, DatePipe, FormsModule],
+  imports: [CommonModule, DatePipe, FormsModule, EmbarquementComponent],
   templateUrl: './mytrajet.html',
   styleUrl: './mytrajet.css',
 })
@@ -135,6 +136,7 @@ export class Mytrajet implements OnInit {
 
   // ── SUIVI EN DIRECT (jour du trajet) ──
   demarrageSuiviId: number | null = null;
+  embarquementOuvert: any = null; // 🎫
 
   /** Le suivi en direct est proposé le jour du trajet (12 h avant ou après le départ). */
   estJourDuTrajet(trajet: any): boolean {

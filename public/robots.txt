@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /profile
+Disallow: /messanger
+Disallow: /notification
+Disallow: /paiement
+Disallow: /panier
+
+Sitemap: https://courvoiturage.vercel.app/sitemap.xml

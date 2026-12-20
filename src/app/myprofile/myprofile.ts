@@ -70,6 +70,70 @@ export class Myprofile implements OnInit {
   };
 
   // 🌱 Économies et CO₂ évité
+  // 📱 Vérification du téléphone par SMS
+  sms: { actif: boolean; verifie: boolean } | null = null;
+  smsCodeEnvoye = false;
+  smsCode = '';
+  smsMessage = '';
+
+  private optionsAuth() {
+    const token = localStorage.getItem('token');
+    return { headers: new HttpHeaders(token ? { Authorization: `Bearer ${token}` } : {}) };
+  }
+
+  chargerStatutSms(): void {
+    this.http.get<any>(`${environment.apiUrl}/api/telephone/statut`, this.optionsAuth()).subscribe({
+      next: (s) => {
+        this.sms = s;
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
+  }
+
+  envoyerCodeSms(): void {
+    this.smsMessage = '';
+    this.http.post<any>(`${environment.apiUrl}/api/telephone/envoyer-code`, {}, this.optionsAuth()).subscribe({
+      next: (r) => {
+        this.smsCodeEnvoye = true;
+        this.smsMessage = r?.message ?? 'Code envoyé.';
+        this.cdr.detectChanges();
+      },
+      error: (e) => {
+        this.smsMessage = e?.error?.message ?? "Le code n'a pas pu être envoyé.";
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  verifierCodeSms(): void {
+    this.http.post<any>(`${environment.apiUrl}/api/telephone/verifier`, { code: this.smsCode }, this.optionsAuth()).subscribe({
+      next: (r) => {
+        this.smsMessage = r?.message ?? '✅ Numéro vérifié !';
+        this.smsCodeEnvoye = false;
+        this.smsCode = '';
+        this.chargerStatutSms();
+      },
+      error: (e) => {
+        this.smsMessage = e?.error?.message ?? 'Code incorrect.';
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  // 💰 Mes revenus (6 derniers mois)
+  revenus: any[] = [];
+  revenusMax = 1;
+
+  get revenusTotal(): number {
+    return this.revenus.reduce((s, m) => s + (m.gainsDt || 0), 0);
+  }
+
+  nomMois(m: string): string {
+    const [a, mo] = m.split('-').map(Number);
+    return new Date(a, mo - 1, 1).toLocaleDateString('fr-FR', { month: 'short' });
+  }
+
   economies: {
     trajetsPassager: number;
     kmPassager: number;
@@ -95,6 +159,16 @@ export class Myprofile implements OnInit {
     this.http.get<any>(`${environment.apiUrl}/api/stats/economies`, options).subscribe({
       next: (e) => {
         this.economies = e;
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
+    this.chargerStatutSms();
+    this.http.get<any[]>(`${environment.apiUrl}/api/stats/revenus`, options).subscribe({
+      next: (r) => {
+        const mois = r ?? [];
+        this.revenus = mois.some((m) => m.trajets > 0) ? mois : [];
+        this.revenusMax = Math.max(1, ...mois.map((m) => m.gainsDt || 0));
         this.cdr.detectChanges();
       },
       error: () => {},

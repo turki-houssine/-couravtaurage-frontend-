@@ -1002,3 +1002,17 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+.confort-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.confort-chips span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-size: 0.8rem;
+}

@@ -101,6 +101,8 @@
             {{ demarrageSuiviId === t.id ? 'Démarrage…' : '▶ Démarrer le trajet' }}
           </button>
           <span class="suivi-actif" *ngIf="suiviEnCours(t)">📡 Position partagée</span>
+          <button class="btn-embarquement" *ngIf="estJourDuTrajet(t)" (click)="embarquementOuvert = t">🎫 Embarquement</button>
+          <button class="btn-embarquement" *ngIf="isTermine(t)" (click)="embarquementOuvert = t">⭐ Noter les passagers</button>
           <button class="btn-modifier-trajet" (click)="ouvrirModifierTrajet(t)">✏️ Modifier</button>
           <button class="btn-supprimer-trajet" (click)="supprimerTrajet(t)">🗑️ Supprimer</button>
         </div>
@@ -291,3 +293,6 @@
     </div>
   </div>
 </div>
+
+<!-- 🎫 Embarquement des passagers -->
+<app-embarquement *ngIf="embarquementOuvert" [trajet]="embarquementOuvert" (fermer)="embarquementOuvert = null"></app-embarquement>

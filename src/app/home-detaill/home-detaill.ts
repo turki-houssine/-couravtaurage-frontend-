@@ -7,6 +7,7 @@ import { CarteInteractiveComponent } from '../carte-interactive/carte-interactiv
 
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { TraduirePipe } from '../langue/traduire.pipe';
+import { DemandesPassagersComponent } from '../demandes-passagers/demandes-passagers';
 import { Service, VueActive } from '../service/service';
 import { NavbarComponent } from '../navbar/navbar';
 import { TrajetRecherche } from '../trajet-recherche/trajet-recherche';
@@ -37,6 +38,7 @@ import { StatistiquesComponent } from '../statistiques/statistiques';
   
   imports: [
     TraduirePipe,
+    DemandesPassagersComponent,
     CommonModule,
     RouterModule,
     FormsModule,
@@ -584,9 +586,38 @@ export class HomeDetaill implements OnInit, OnDestroy {
     }
   }
 
+  // ↩️ Proposer le trajet retour juste après une publication
+  retourPropose: any = null;
+
   onTrajetCree(): void {
     this.afficherNouveauTrajet = false;
+    this.retourPropose = this.travelService.dernierTrajetPublie;
     this.chargerMesTrajets();
+  }
+
+  publierRetour(): void {
+    const t = this.retourPropose;
+    if (!t) return;
+    this.travelService.prefillTrajet = {
+      villeDepart: t.villeArrivee, latDepart: t.latArrivee, lngDepart: t.lngArrivee,
+      villeArrivee: t.villeDepart, latArrivee: t.latDepart, lngArrivee: t.lngDepart,
+      note: `↩️ Trajet retour : ${t.villeArrivee} → ${t.villeDepart}. Choisissez la date et l'heure du retour.`,
+    };
+    this.retourPropose = null;
+    this.afficherNouveauTrajet = true;
+    window.scrollTo({ top: 0 });
+  }
+
+  // 🙋 Un conducteur répond à la demande d'un passager
+  proposerPourDemande(d: any): void {
+    this.travelService.prefillTrajet = {
+      villeDepart: d.villeDepart,
+      villeArrivee: d.villeArrivee,
+      note: `🙋 ${d.passagerPrenom} cherche ${d.nombrePlaces} place(s) le ${new Date(d.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}${d.moment ? ' (' + d.moment + ')' : ''}. Choisissez les villes dans la liste, puis publiez : il sera prévenu automatiquement.`,
+    };
+    this.travelService.showTrips();
+    this.afficherNouveauTrajet = true;
+    window.scrollTo({ top: 0 });
   }
 
   onAnnulerNouveauTrajet(): void {

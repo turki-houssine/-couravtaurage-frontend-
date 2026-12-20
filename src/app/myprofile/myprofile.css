@@ -1174,3 +1174,112 @@
 .impact-chiffres > * {
   min-width: 0;
 }
+
+/* 💰 Mes revenus */
+.revenus-total {
+  margin: 4px 0 12px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #5eead4;
+}
+
+.revenus-total small {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+.revenus-barres {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  align-items: end;
+  margin-bottom: 10px;
+}
+
+.revenus-mois {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.revenus-valeur {
+  font-size: 0.72rem;
+  color: #cbd5e1;
+}
+
+.revenus-barre {
+  width: 100%;
+  height: 90px;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+
+.revenus-barre div {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, #2dd4bf, #0f766e);
+}
+
+.revenus-label {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  text-transform: capitalize;
+}
+
+/* 📱 Vérification du téléphone */
+.tel-verifie {
+  margin-left: 6px;
+  color: #5eead4;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.tel-verif {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0 4px;
+}
+
+.tel-verif form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tel-verif input {
+  flex: 1 1 140px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f1f5f9;
+  letter-spacing: 3px;
+}
+
+.tel-verif button {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: none;
+  background: #2dd4bf;
+  color: #04211d;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tel-verif button.lien {
+  background: none;
+  color: #94a3b8;
+  text-decoration: underline;
+}
+
+.tel-verif small {
+  color: #cbd5e1;
+}

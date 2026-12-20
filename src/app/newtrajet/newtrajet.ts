@@ -76,7 +76,29 @@ export class Newtrajet implements OnInit {
     private cdr: ChangeDetectorRef
   ) {}
 
+  // 🙋 / ↩️ Message affiché quand le formulaire est prérempli
+  notePrefill = '';
+
   ngOnInit(): void {
+    const prefill = this.service.prefillTrajet;
+    if (prefill) {
+      this.service.prefillTrajet = null;
+      Object.assign(this.trajetEnCours, {
+        villeDepart: prefill.villeDepart,
+        latDepart: prefill.latDepart ?? null,
+        lngDepart: prefill.lngDepart ?? null,
+        villeArrivee: prefill.villeArrivee,
+        latArrivee: prefill.latArrivee ?? null,
+        lngArrivee: prefill.lngArrivee ?? null,
+      });
+      this.notePrefill = prefill.note ?? '';
+      // Sans coordonnées (demande d'un passager), on propose tout de suite les villes correspondantes
+      setTimeout(() => {
+        if (!prefill.latDepart) this.rechercheDepart$.next(prefill.villeDepart);
+        if (!prefill.latArrivee) this.rechercheArrivee$.next(prefill.villeArrivee);
+      }, 0);
+    }
+
     const email = localStorage.getItem('email');
     if (email) {
       this.service.user_dataill(email).subscribe({
@@ -300,4 +322,4 @@ export class Newtrajet implements OnInit {
   annuler(): void {
     this.annulerForm.emit();
   }
-}
+}

@@ -39,6 +39,34 @@
   </div>
 </section>
 
+<!-- 🔎 Trajets populaires (liens vers les pages par ville) -->
+<section class="axes-populaires">
+  <h2>Trajets populaires</h2>
+  <div class="axes-liste">
+    <a *ngFor="let a of axesPopulaires" [routerLink]="['/covoiturage', a[0], a[1]]">{{ nomVille(a[0]) }} → {{ nomVille(a[1]) }}</a>
+  </div>
+</section>
+
+<!-- 🎉 Événements à venir -->
+<section class="evenements" *ngIf="evenements.length">
+  <h2>🎉 Événements à venir</h2>
+  <div class="evenements-liste">
+    <button type="button" class="evenement" *ngFor="let e of evenements" [class.ouvert]="evenementOuvert?.id === e.id" (click)="ouvrirEvenement(e)">
+      <span class="evenement-emoji">{{ e.emoji }}</span>
+      <span class="evenement-nom">{{ e.nom }}</span>
+      <span class="evenement-info">{{ e.ville }} · {{ e.date | date: 'EEE d MMM' : '' : 'fr' }}</span>
+      <span class="evenement-nb">{{ e.nombreTrajets }} trajet(s)</span>
+    </button>
+  </div>
+  <div class="evenement-trajets" *ngIf="evenementOuvert">
+    <p *ngIf="!trajetsEvenement.length">Aucun trajet pour l'instant. Vous conduisez ? Publiez-en un avec le bouton + en bas.</p>
+    <button type="button" class="evenement-trajet" *ngFor="let t of trajetsEvenement" (click)="voirDetail(t.id)">
+      <strong>{{ t.villeDepart }} → {{ t.villeArrivee }}</strong>
+      <span>{{ t.dateDepart | date: 'EEE d MMM, HH:mm' : '' : 'fr' }} · {{ t.placesDisponibles }} pl. · {{ t.prixParPlace }} DT</span>
+    </button>
+  </div>
+</section>
+
 <section class="features">
   <div class="feature-card">
     <span class="feature-icon">💳</span>

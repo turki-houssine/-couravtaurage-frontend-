@@ -595,3 +595,20 @@
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* 🎫 Billet */
+.btn-billet {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: none;
+  background: #2dd4bf;
+  color: #04211d;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.billet-ok {
+  color: #5eead4;
+  font-weight: 700;
+  font-size: 0.85rem;
+}

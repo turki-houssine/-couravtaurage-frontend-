@@ -1,0 +1,53 @@
+<main class="cv">
+  <nav class="cv-fil"><a routerLink="/accueil">Accueil</a> › Covoiturage › {{ depart }}<ng-container *ngIf="arrivee"> → {{ arrivee }}</ng-container></nav>
+
+  <header class="cv-entete">
+    <h1>Covoiturage {{ depart }}<ng-container *ngIf="arrivee"> → {{ arrivee }}</ng-container></h1>
+    <p>
+      Voyagez <ng-container *ngIf="arrivee">de {{ depart }} à {{ arrivee }}</ng-container><ng-container *ngIf="!arrivee">au départ de {{ depart }}</ng-container>
+      avec des conducteurs de la communauté : vous partagez les frais, vous payez moins cher que le louage et vous voyez les avis avant de réserver.
+    </p>
+  </header>
+
+  <section class="cv-trajets">
+    <h2>Prochains départs</h2>
+    <p class="cv-vide" *ngIf="chargement">Chargement des trajets…</p>
+    <div class="cv-vide" *ngIf="!chargement && !trajets.length">
+      <p>Aucun trajet disponible pour l'instant sur cet axe.</p>
+      <a class="cv-bouton" routerLink="/home">🔔 Chercher et créer une alerte</a>
+    </div>
+    <button type="button" class="cv-trajet" *ngFor="let t of trajets" (click)="ouvrir(t)">
+      <span class="cv-heure">{{ t.dateDepart | date: 'EEE d MMM · HH:mm' : '' : 'fr' }}</span>
+      <strong>{{ t.villeDepart }} → {{ t.villeArrivee }}</strong>
+      <span class="cv-infos">
+        {{ t.placesDisponibles }} place(s) · <b>{{ t.prixParPlace }} DT</b>
+        <ng-container *ngIf="t.conducteurPrenom"> · {{ t.conducteurPrenom }}</ng-container>
+      </span>
+    </button>
+  </section>
+
+  <section class="cv-conducteur">
+    <h2>Vous faites ce trajet en voiture ?</h2>
+    <p>Publiez-le gratuitement et partagez vos frais d'essence et de péage avec des passagers.</p>
+    <button type="button" class="cv-bouton" (click)="publier()">➕ Publier un trajet</button>
+  </section>
+
+  <section class="cv-faq">
+    <h2>Questions fréquentes</h2>
+    <h3>Combien coûte un covoiturage <ng-container *ngIf="arrivee">{{ depart }} – {{ arrivee }}</ng-container><ng-container *ngIf="!arrivee">depuis {{ depart }}</ng-container> ?</h3>
+    <p>Le conducteur fixe le prix par place ; l'application lui suggère un prix juste selon la distance. Vous voyez le prix exact avant de réserver.</p>
+    <h3>Comment être sûr du conducteur ?</h3>
+    <p>Chaque profil affiche ses badges (e-mail, téléphone, pièce d'identité), sa note et les avis détaillés des anciens passagers. Le jour du trajet, votre billet avec code confirme l'embarquement.</p>
+  </section>
+
+  <section class="cv-liens">
+    <h2>Autres trajets populaires</h2>
+    <div class="cv-puces">
+      <a *ngFor="let a of autresAxes" [routerLink]="['/covoiturage', a[0], a[1]]">{{ nom(a[0]) }} → {{ nom(a[1]) }}</a>
+    </div>
+    <h2>Covoiturage par ville</h2>
+    <div class="cv-puces">
+      <a *ngFor="let v of villes" [routerLink]="['/covoiturage', v.slug]">{{ v.nom }}</a>
+    </div>
+  </section>
+</main>

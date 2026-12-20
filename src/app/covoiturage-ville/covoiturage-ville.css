@@ -1,0 +1,124 @@
+.cv {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 24px 18px 110px;
+  color: #e2e8f0;
+}
+
+.cv-fil {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  margin-bottom: 14px;
+}
+
+.cv-fil a {
+  color: #5eead4;
+  text-decoration: none;
+}
+
+.cv h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.5rem, 5vw, 2.2rem);
+  color: #f8fafc;
+}
+
+.cv h2 {
+  margin: 28px 0 12px;
+  font-size: 1.15rem;
+  color: #f1f5f9;
+}
+
+.cv h3 {
+  margin: 14px 0 4px;
+  font-size: 0.98rem;
+  color: #e2e8f0;
+}
+
+.cv p {
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+.cv-trajets {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cv-trajet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #101c31;
+  color: #f1f5f9;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cv-trajet:hover {
+  border-color: #2dd4bf;
+}
+
+.cv-heure {
+  color: #5eead4;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.cv-infos {
+  color: #94a3b8;
+  font-size: 0.85rem;
+}
+
+.cv-infos b {
+  color: #f8fafc;
+}
+
+.cv-vide {
+  color: #94a3b8;
+}
+
+.cv-bouton {
+  display: inline-block;
+  padding: 11px 18px;
+  border-radius: 12px;
+  border: none;
+  background: #2dd4bf;
+  color: #04211d;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cv-conducteur {
+  margin-top: 28px;
+  padding: 4px 18px 18px;
+  border-radius: 16px;
+  background: rgba(45, 212, 191, 0.08);
+  border: 1px solid rgba(45, 212, 191, 0.25);
+}
+
+.cv-puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cv-puces a {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.cv-puces a:hover {
+  border-color: #2dd4bf;
+  color: #5eead4;
+}

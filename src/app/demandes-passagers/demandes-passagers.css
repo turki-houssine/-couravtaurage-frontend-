@@ -1,0 +1,83 @@
+.demandes {
+  margin-bottom: 18px;
+  padding: 16px;
+  border-radius: 18px;
+  background: #101c31;
+  border: 1px solid rgba(250, 204, 21, 0.3);
+  color: #f1f5f9;
+}
+
+.demandes-entete {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.demandes-entete h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.demandes-nb {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #facc15;
+  color: #1f2937;
+  font-weight: 800;
+  font-size: 0.75rem;
+}
+
+.demandes-aide {
+  margin: 4px 0 12px;
+  color: #94a3b8;
+  font-size: 0.82rem;
+}
+
+.demande {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.demande-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 0.85rem;
+}
+
+.demande-info span {
+  color: #94a3b8;
+  text-transform: none;
+}
+
+.demande-info em {
+  color: #cbd5e1;
+  font-size: 0.8rem;
+}
+
+.demande button {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: none;
+  background: #facc15;
+  color: #1f2937;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.demandes-plus {
+  margin-top: 6px;
+  border: none;
+  background: none;
+  color: #fde047;
+  font-size: 0.82rem;
+  cursor: pointer;
+}

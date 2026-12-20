@@ -1,8 +1,9 @@
+import { AXES_POPULAIRES, nomVille } from '../covoiturage-ville/villes';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Service } from '../service/service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TraduirePipe } from '../langue/traduire.pipe';
 import { RechercheRecente, enregistrerRecherche, lireRecherchesRecentes } from '../recherches-recentes';
 import { regrouperSeries } from '../trajet-recherche/trajet-recherche';
@@ -23,7 +24,7 @@ interface TrajetCard {
 @Component({
   selector: 'app-accueil',
   standalone: true,
-  imports: [CommonModule, FormsModule, TraduirePipe],
+  imports: [CommonModule, FormsModule, RouterLink, TraduirePipe],
   templateUrl: './accueil.html',
   styleUrls: ['./accueil.css']
 })
@@ -37,6 +38,13 @@ export class Accueil implements OnInit {
 
   ngOnInit(): void {
     this.chargerProchainsTrajets();
+    this.service.getEvenements().subscribe({
+      next: (e) => {
+        this.evenements = e ?? [];
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
   }
   chargerProchainsTrajets(): void {
     this.chargement = true;
@@ -61,6 +69,30 @@ export class Accueil implements OnInit {
       }
     });
   }
+  // 🔎 Liens vers les pages par ville
+  axesPopulaires = AXES_POPULAIRES.slice(0, 8);
+  nomVille = nomVille;
+
+  // 🎉 Événements
+  evenements: any[] = [];
+  evenementOuvert: any = null;
+  trajetsEvenement: any[] = [];
+
+  ouvrirEvenement(e: any): void {
+    if (this.evenementOuvert?.id === e.id) {
+      this.evenementOuvert = null;
+      return;
+    }
+    this.evenementOuvert = e;
+    this.trajetsEvenement = [];
+    this.service.getTrajetsEvenement(e.id).subscribe({
+      next: (t) => {
+        this.trajetsEvenement = t ?? [];
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
   // 🕘 Recherches récentes
   recherchesRecentes: RechercheRecente[] = lireRecherchesRecentes();
 

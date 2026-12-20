@@ -209,7 +209,11 @@
         </div>
 
         <!-- Actions -->
-        <div class="carte-footer" *ngIf="r.statut === 'EN_ATTENTE' || r.statut === 'TERMINE' || peutSuivre(r)">
+        <div class="carte-footer" *ngIf="r.statut === 'EN_ATTENTE' || r.statut === 'TERMINE' || peutSuivre(r) || r.codeEmbarquement">
+          <button type="button" class="btn-billet" *ngIf="r.statut === 'CONFIRME' && r.codeEmbarquement && !r.embarque" (click)="billetOuvert = r">
+            🎫 Mon billet
+          </button>
+          <span class="billet-ok" *ngIf="r.embarque">✓ Embarqué</span>
           <button
             type="button"
             class="btn-suivre"
@@ -347,3 +351,12 @@
     <app-suivi-carte [trajetId]="trajetSuiviId" (fermer)="trajetSuiviId = null"></app-suivi-carte>
   }
 }
+
+<!-- 🎫 Billet d'embarquement -->
+<app-billet
+  *ngIf="billetOuvert"
+  [code]="billetOuvert.codeEmbarquement!"
+  [trajet]="billetOuvert.villeDepart + ' → ' + billetOuvert.villeArrivee"
+  [date]="billetOuvert.dateDepart"
+  (fermer)="billetOuvert = null"
+></app-billet>

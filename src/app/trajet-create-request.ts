@@ -24,5 +24,11 @@ export interface TrajetCreateRequest {
     lngRendezVous?: number;
     peageParPassager?: number;           // 🛣️ péage par passager (DT)
     etudiant?: boolean;                  // 🎓 trajet étudiants
+    bagage?: 'PETIT' | 'MOYEN' | 'GRAND'; // 🧳 taille de bagage acceptée
+    climatisation?: boolean;
+    musique?: boolean;
+    animaux?: boolean;
+    arrets?: string[];                   // 📍 arrêts intermédiaires
+    evenementId?: number;                // 🎉 événement desservi
   }
  

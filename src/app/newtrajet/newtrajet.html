@@ -9,6 +9,7 @@
   </header>
 
   <!-- VILLE DEPART / ARRIVEE -->
+  <p class="note-prefill" *ngIf="notePrefill">{{ notePrefill }}</p>
   <div class="nt-villes-row">
     <div class="nt-card ville-card" [class.active]="!!trajetEnCours.latDepart">
       <label class="nt-label"> <span class="pin pin-depart">📍</span> Ville de départ </label>

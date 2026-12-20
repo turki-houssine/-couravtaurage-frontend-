@@ -41,6 +41,15 @@ export const routes: Routes = [
   { path: 'home-detaill', component: HomeDetaill },
   { path: 'home-detaill/:id', component: HomeDetaill },
   { path: 'recherche', component: TrajetRecherche },
+  // 🔎 Pages publiques « Covoiturage Tunis → Sousse » (référencement Google)
+  {
+    path: 'covoiturage/:depart/:arrivee',
+    loadComponent: () => import('./covoiturage-ville/covoiturage-ville').then((m) => m.CovoiturageVille),
+  },
+  {
+    path: 'covoiturage/:depart',
+    loadComponent: () => import('./covoiturage-ville/covoiturage-ville').then((m) => m.CovoiturageVille),
+  },
   { path: 'trajet-detaill/:id', component: TrajetDetaill },
   {
     path: 'map',

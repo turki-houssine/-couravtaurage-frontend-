@@ -53,10 +53,18 @@ export class TrajetRecherche implements OnInit {
   // 🎓 / 👩 Filtres rapides sur les résultats
   filtreEtudiants = false;
   filtreFemmes = false;
+  filtreClim = false;
+  filtreGrandBagage = false;
+  filtreAnimaux = false;
 
   get trajetsVisibles(): any[] {
     const filtres = this.trajetsFiltres.filter(
-      (t: any) => (!this.filtreEtudiants || t.etudiant) && (!this.filtreFemmes || t.femmesUniquement)
+      (t: any) =>
+        (!this.filtreEtudiants || t.etudiant) &&
+        (!this.filtreFemmes || t.femmesUniquement) &&
+        (!this.filtreClim || t.climatisation) &&
+        (!this.filtreGrandBagage || t.bagage === 'GRAND') &&
+        (!this.filtreAnimaux || t.animaux)
     );
     return regrouperSeries(filtres);
   }
@@ -93,6 +101,7 @@ export class TrajetRecherche implements OnInit {
     const badges: Record<string, { texte: string; aide: string }> = {
       EMAIL_VERIFIE: { texte: '✓ E-mail vérifié', aide: "Adresse e-mail confirmée" },
       TELEPHONE: { texte: '📞 Téléphone', aide: 'Numéro de téléphone renseigné' },
+      TELEPHONE_VERIFIE: { texte: '📱 Téléphone vérifié', aide: 'Numéro confirmé par SMS' },
       PHOTO: { texte: '🖼️ Photo', aide: 'Photo de profil ajoutée' },
       CONDUCTEUR_FIABLE: { texte: '⭐ Conducteur fiable', aide: 'Au moins 3 avis et une note de 4,5 ou plus' },
       EXPERIMENTE: { texte: '🚗 Expérimenté', aide: 'Au moins 10 trajets proposés' },
@@ -102,6 +111,56 @@ export class TrajetRecherche implements OnInit {
 
   get connecte(): boolean {
     return !!localStorage.getItem('token');
+  }
+
+  // 🙋 Mes demandes de trajet
+  mesDemandes: any[] = [];
+  demandeEnCours = false;
+
+  chargerDemandes(): void {
+    if (!this.connecte) return;
+    this.travelService.getMesDemandesTrajet().subscribe({
+      next: (d) => {
+        this.mesDemandes = d ?? [];
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
+  }
+
+  publierDemande(): void {
+    const depart = this.rechercheDepart.trim();
+    const arrivee = this.rechercheArrivee.trim();
+    if (!depart || !arrivee) {
+      this.alerteMessage = "Écrivez d'abord le départ et l'arrivée.";
+      return;
+    }
+    if (!this.alerteDate) {
+      this.alerteMessage = 'Choisissez la date du voyage pour publier votre demande.';
+      return;
+    }
+    this.demandeEnCours = true;
+    this.travelService.creerDemandeTrajet({ villeDepart: depart, villeArrivee: arrivee, date: this.alerteDate, nombrePlaces: 1 }).subscribe({
+      next: () => {
+        this.demandeEnCours = false;
+        this.alerteMessage = `✓ Demande publiée : les conducteurs qui font ${depart} → ${arrivee} la verront, et vous serez prévenu dès qu'un trajet est proposé.`;
+        this.chargerDemandes();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.demandeEnCours = false;
+        this.alerteMessage = err.error?.message ?? 'Impossible de publier la demande.';
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  supprimerDemande(id: number): void {
+    this.travelService.supprimerDemandeTrajet(id).subscribe({
+      next: () => {
+        this.mesDemandes = this.mesDemandes.filter((d) => d.id !== id);
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   chargerAlertes(): void {
@@ -136,6 +195,7 @@ export class TrajetRecherche implements OnInit {
           this.alerteMessage = `✓ Vous serez prévenu dès qu'un trajet ${depart} → ${arrivee} est publié.`;
           this.alerteDate = '';
           this.chargerAlertes();
+    this.chargerDemandes();
         },
         error: (err: HttpErrorResponse) => {
           this.alerteEnCours = false;

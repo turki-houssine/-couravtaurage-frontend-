@@ -48,6 +48,30 @@ export class TrajetDetails {
   peageParPassager: number | null = null;
   etudiant = false;
 
+  // 🧳 Confort
+  bagage: 'PETIT' | 'MOYEN' | 'GRAND' | '' = 'MOYEN';
+  climatisation = false;
+  musique = false;
+  animaux = false;
+
+  // 📍 Arrêts intermédiaires
+  arrets: string[] = [];
+  nouvelArret = '';
+
+  ajouterArret(): void {
+    const a = this.nouvelArret.trim();
+    if (a && this.arrets.length < 8 && !this.arrets.includes(a)) this.arrets.push(a);
+    this.nouvelArret = '';
+  }
+
+  retirerArret(i: number): void {
+    this.arrets.splice(i, 1);
+  }
+
+  // 🎉 Événement
+  evenements: any[] = [];
+  evenementId: number | null = null;
+
   utiliserMaPosition(): void {
     if (!('geolocation' in navigator)) {
       this.erreurPosition = "Votre navigateur ne permet pas d'obtenir la position.";
@@ -106,6 +130,7 @@ export class TrajetDetails {
   ) {}
 
   ngOnInit(): void {
+    this.service.getEvenements().subscribe({ next: (e) => (this.evenements = e ?? []), error: () => {} });
     if (this.vehicules.length > 0) {
       this.vehiculeId = this.vehicules[0].id;
     }
@@ -177,6 +202,12 @@ export class TrajetDetails {
       lngRendezVous: this.lngRendezVous ?? undefined,
       peageParPassager: this.peageParPassager && this.peageParPassager > 0 ? this.peageParPassager : undefined,
       etudiant: this.etudiant,
+      bagage: this.bagage || undefined,
+      climatisation: this.climatisation,
+      musique: this.musique,
+      animaux: this.animaux,
+      arrets: this.arrets.length ? this.arrets : undefined,
+      evenementId: this.evenementId ?? undefined,
       repetitionJours: this.regulier ? [...this.joursChoisis].sort() : undefined,
       repetitionSemaines: this.regulier && this.joursChoisis.size ? this.repetitionSemaines : undefined,
     };

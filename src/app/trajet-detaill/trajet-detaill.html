@@ -98,7 +98,19 @@
           </div>
 
           <!-- 📍 Rendez-vous, 🛣️ péage, 👩 / 🎓 -->
-          <div class="infos-pratiques" *ngIf="trajet?.lieuRendezVous || trajet?.peageParPassager || trajet?.femmesUniquement || trajet?.etudiant">
+          <div class="infos-pratiques" *ngIf="trajet?.lieuRendezVous || trajet?.peageParPassager || trajet?.femmesUniquement || trajet?.etudiant || trajet?.arrets?.length || trajet?.bagage || trajet?.climatisation || trajet?.musique || trajet?.animaux">
+            <div class="info-pratique" *ngIf="trajet?.arrets?.length">
+              <span class="meta-icon">🛑</span>
+              <span>Arrêts : <strong>{{ trajet.villeDepart }} → {{ trajet.arrets.join(' → ') }} → {{ trajet.villeArrivee }}</strong></span>
+            </div>
+            <div class="confort-chips" *ngIf="trajet?.bagage || trajet?.climatisation || trajet?.musique || trajet?.animaux">
+              <span *ngIf="trajet.bagage === 'PETIT'">🎒 Petit sac</span>
+              <span *ngIf="trajet.bagage === 'MOYEN'">🧳 Valise moyenne</span>
+              <span *ngIf="trajet.bagage === 'GRAND'">🧳🧳 Grande valise</span>
+              <span *ngIf="trajet.climatisation">❄️ Climatisation</span>
+              <span *ngIf="trajet.musique">🎵 Musique</span>
+              <span *ngIf="trajet.animaux">🐾 Animaux acceptés</span>
+            </div>
             <div class="info-pratique" *ngIf="trajet?.lieuRendezVous">
               <span class="meta-icon">📍</span>
               <span>

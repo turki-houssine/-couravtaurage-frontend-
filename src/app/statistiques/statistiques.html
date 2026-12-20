@@ -64,6 +64,23 @@
       </div>
     </div>
 
+    <!-- 🎉 Événements -->
+    <section class="moderation">
+      <div class="moderation-entete"><h2>🎉 Événements</h2></div>
+      <form class="evt-form" (ngSubmit)="ajouterEvenement()">
+        <input [(ngModel)]="nouvelEvenement.emoji" name="emoji" maxlength="4" class="evt-emoji" />
+        <input [(ngModel)]="nouvelEvenement.nom" name="nom" placeholder="Nom (ex. Festival de Carthage)" />
+        <input [(ngModel)]="nouvelEvenement.ville" name="ville" placeholder="Ville (ex. Carthage)" />
+        <input [(ngModel)]="nouvelEvenement.date" name="date" type="date" />
+        <button type="submit">＋ Ajouter</button>
+      </form>
+      <p class="evt-erreur" *ngIf="erreurEvenement">{{ erreurEvenement }}</p>
+      <div class="evt-ligne" *ngFor="let e of evenements">
+        <span>{{ e.emoji }} <strong>{{ e.nom }}</strong> — {{ e.ville }}, {{ e.date | date: 'dd/MM/yyyy' }} · {{ e.nombreTrajets }} trajet(s)</span>
+        <button type="button" (click)="supprimerEvenement(e.id)">Supprimer</button>
+      </div>
+    </section>
+
     <!-- 🚩 Modération -->
     <section class="moderation">
       <div class="moderation-entete">

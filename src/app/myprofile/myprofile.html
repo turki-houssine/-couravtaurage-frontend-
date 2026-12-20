@@ -152,6 +152,22 @@
         </small>
       </div>
 
+      <div class="info-card" *ngIf="revenus.length">
+        <h3>💰 Mes revenus de conducteur</h3>
+        <p class="revenus-total">{{ revenusTotal | number : '1.0-1' }} DT <small>sur 6 mois</small></p>
+        <div class="revenus-barres">
+          <div class="revenus-mois" *ngFor="let m of revenus">
+            <span class="revenus-valeur">{{ m.gainsDt | number : '1.0-0' }}</span>
+            <div class="revenus-barre"><div [style.height.%]="(m.gainsDt / revenusMax) * 100"></div></div>
+            <span class="revenus-label">{{ nomMois(m.mois) }}</span>
+          </div>
+        </div>
+        <small class="impact-note">
+          Ce mois-ci : {{ revenus[revenus.length - 1].trajets }} trajet(s), {{ revenus[revenus.length - 1].passagers }} passager(s),
+          {{ revenus[revenus.length - 1].km }} km. Les passagers absents ne sont pas comptés.
+        </small>
+      </div>
+
       <div class="info-card" *ngIf="criteres">
         <h3>⭐ Ce que disent mes passagers</h3>
         <div class="info-row" *ngIf="criteres.ponctualite != null">
@@ -179,7 +195,20 @@
         </div>
         <div class="info-row" *ngIf="utilisateur.telephone">
           <span class="info-label">📞 Téléphone</span>
-          <span class="info-value">{{ utilisateur.telephone }}</span>
+          <span class="info-value">
+            {{ utilisateur.telephone }}
+            <span class="tel-verifie" *ngIf="sms?.verifie">✓ vérifié</span>
+          </span>
+        </div>
+        <!-- 📱 Vérification par SMS (visible seulement quand le service SMS est activé) -->
+        <div class="tel-verif" *ngIf="sms?.actif && utilisateur.telephone && !sms?.verifie">
+          <button type="button" *ngIf="!smsCodeEnvoye" (click)="envoyerCodeSms()">📱 Vérifier mon numéro par SMS</button>
+          <form *ngIf="smsCodeEnvoye" (ngSubmit)="verifierCodeSms()">
+            <input [(ngModel)]="smsCode" name="smsCode" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres" autocomplete="one-time-code" />
+            <button type="submit">Valider</button>
+            <button type="button" class="lien" (click)="envoyerCodeSms()">Renvoyer</button>
+          </form>
+          <small *ngIf="smsMessage">{{ smsMessage }}</small>
         </div>
         <div class="info-row" *ngIf="utilisateur.dateInscription">
           <span class="info-label">📅 Membre depuis</span>

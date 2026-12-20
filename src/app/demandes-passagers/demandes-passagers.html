@@ -1,0 +1,23 @@
+<section class="demandes" *ngIf="demandes.length">
+  <div class="demandes-entete">
+    <h3>🙋 Des passagers cherchent un trajet</h3>
+    <span class="demandes-nb">{{ demandes.length }}</span>
+  </div>
+  <p class="demandes-aide">Vous faites un de ces trajets ? Publiez-le : le passager est prévenu tout de suite.</p>
+
+  <article class="demande" *ngFor="let d of affichees">
+    <div class="demande-info">
+      <strong>{{ d.villeDepart }} → {{ d.villeArrivee }}</strong>
+      <span>
+        📅 {{ d.date | date: 'EEE d MMM' : '' : 'fr' }}<ng-container *ngIf="d.moment"> · {{ d.moment }}</ng-container>
+        · 🪑 {{ d.nombrePlaces }} place(s) · {{ d.passagerPrenom }}
+      </span>
+      <em *ngIf="d.message">« {{ d.message }} »</em>
+    </div>
+    <button type="button" (click)="proposer.emit(d)">Proposer ce trajet</button>
+  </article>
+
+  <button type="button" class="demandes-plus" *ngIf="demandes.length > 3" (click)="toutVoir = !toutVoir">
+    {{ toutVoir ? 'Voir moins' : 'Voir les ' + demandes.length + ' demandes' }}
+  </button>
+</section>

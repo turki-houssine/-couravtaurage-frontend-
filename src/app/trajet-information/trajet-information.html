@@ -282,6 +282,51 @@
         <small class="aide erreur" *ngIf="erreurPosition">{{ erreurPosition }}</small>
       </div>
 
+      <!-- 📍 Arrêts intermédiaires -->
+      <div class="form-group">
+        <label>📍 Arrêts sur le chemin (facultatif)</label>
+        <div class="rdv-ligne">
+          <input
+            type="text"
+            [(ngModel)]="nouvelArret"
+            name="nouvelArret"
+            placeholder="Ex. : Korba, puis Nabeul…"
+            (keydown.enter)="$event.preventDefault(); ajouterArret()"
+          />
+          <button type="button" class="btn-position" (click)="ajouterArret()">＋ Ajouter</button>
+        </div>
+        <div class="arrets-liste" *ngIf="arrets.length">
+          <span class="arret" *ngFor="let a of arrets; let i = index">
+            {{ i + 1 }}. {{ a }} <button type="button" (click)="retirerArret(i)" aria-label="Retirer">✕</button>
+          </span>
+        </div>
+        <small class="aide">Les passagers sur votre chemin pourront monter ou descendre à ces arrêts.</small>
+      </div>
+
+      <!-- 🧳 Bagages et confort -->
+      <div class="form-group">
+        <label>🧳 Bagages acceptés</label>
+        <div class="choix-ligne">
+          <button type="button" class="choix" [class.actif]="bagage === 'PETIT'" (click)="bagage = 'PETIT'">🎒 Petit sac</button>
+          <button type="button" class="choix" [class.actif]="bagage === 'MOYEN'" (click)="bagage = 'MOYEN'">🧳 Valise moyenne</button>
+          <button type="button" class="choix" [class.actif]="bagage === 'GRAND'" (click)="bagage = 'GRAND'">🧳🧳 Grande valise</button>
+        </div>
+        <div class="choix-ligne">
+          <button type="button" class="choix" [class.actif]="climatisation" (click)="climatisation = !climatisation">❄️ Climatisation</button>
+          <button type="button" class="choix" [class.actif]="musique" (click)="musique = !musique">🎵 Musique</button>
+          <button type="button" class="choix" [class.actif]="animaux" (click)="animaux = !animaux">🐾 Animaux acceptés</button>
+        </div>
+      </div>
+
+      <!-- 🎉 Événement -->
+      <div class="form-group" *ngIf="evenements.length">
+        <label>🎉 Ce trajet va à un événement ? (facultatif)</label>
+        <select [(ngModel)]="evenementId" name="evenementId">
+          <option [ngValue]="null">Non</option>
+          <option *ngFor="let e of evenements" [ngValue]="e.id">{{ e.emoji }} {{ e.nom }} — {{ e.ville }}, {{ e.date | date: 'dd/MM' }}</option>
+        </select>
+      </div>
+
       <!-- 🛣️ Péage -->
       <div class="form-group">
         <label>🛣️ Péage partagé par passager (DT) — facultatif</label>

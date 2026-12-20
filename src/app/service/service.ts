@@ -1093,7 +1093,68 @@ notifierTrajetsModifies(): void {
 }
 creerTrajet(trajet: TrajetCreateRequest): Observable<any> {
   return this.http.post<any>(`${this.apiUrl}/trajets`, trajet, this.getAuthHeaders())
-    .pipe(tap(() => this.notifierTrajetsModifies()));
+    .pipe(tap(() => {
+      this.dernierTrajetPublie = trajet;
+      this.notifierTrajetsModifies();
+    }));
+}
+
+// ↩️ Trajet retour en 1 clic / 🙋 réponse à une demande : le formulaire « Publier » est prérempli
+dernierTrajetPublie: TrajetCreateRequest | null = null;
+prefillTrajet: {
+  villeDepart: string; latDepart?: number | null; lngDepart?: number | null;
+  villeArrivee: string; latArrivee?: number | null; lngArrivee?: number | null;
+  note?: string;
+} | null = null;
+
+// 🎉 Événements
+getEvenements(): Observable<any[]> {
+  return this.http.get<any[]>(`${this.apiUrl}/api/evenements`);
+}
+
+getTrajetsEvenement(id: number): Observable<any[]> {
+  return this.http.get<any[]>(`${this.apiUrl}/api/evenements/${id}/trajets`);
+}
+
+creerEvenement(e: { nom: string; ville: string; date: string; emoji?: string }): Observable<any> {
+  return this.http.post<any>(`${this.apiUrl}/api/evenements`, e, this.getAuthHeaders());
+}
+
+supprimerEvenement(id: number): Observable<any> {
+  return this.http.delete(`${this.apiUrl}/api/evenements/${id}`, this.getAuthHeaders());
+}
+
+// 🎫 Embarquement (conducteur)
+getListeEmbarquement(trajetId: number): Observable<any[]> {
+  return this.http.get<any[]>(`${this.apiUrl}/api/reservations/trajet/${trajetId}/embarquement`, this.getAuthHeaders());
+}
+
+validerCodeEmbarquement(trajetId: number, code: string): Observable<any> {
+  return this.http.post<any>(`${this.apiUrl}/api/reservations/trajet/${trajetId}/embarquement`, { code }, this.getAuthHeaders());
+}
+
+marquerPresence(reservationId: number, present: boolean): Observable<any> {
+  return this.http.post<any>(`${this.apiUrl}/api/reservations/${reservationId}/presence?present=${present}`, {}, this.getAuthHeaders());
+}
+
+// 🙋 Demandes de trajet des passagers
+getDemandesTrajet(depart?: string, arrivee?: string): Observable<any[]> {
+  const params: string[] = [];
+  if (depart) params.push('depart=' + encodeURIComponent(depart));
+  if (arrivee) params.push('arrivee=' + encodeURIComponent(arrivee));
+  return this.http.get<any[]>(`${this.apiUrl}/api/demandes-trajet${params.length ? '?' + params.join('&') : ''}`, this.getAuthHeaders());
+}
+
+getMesDemandesTrajet(): Observable<any[]> {
+  return this.http.get<any[]>(`${this.apiUrl}/api/demandes-trajet/mes`, this.getAuthHeaders());
+}
+
+creerDemandeTrajet(dto: { villeDepart: string; villeArrivee: string; date: string; moment?: string; nombrePlaces?: number; message?: string }): Observable<any> {
+  return this.http.post<any>(`${this.apiUrl}/api/demandes-trajet`, dto, this.getAuthHeaders());
+}
+
+supprimerDemandeTrajet(id: number): Observable<any> {
+  return this.http.delete(`${this.apiUrl}/api/demandes-trajet/${id}`, this.getAuthHeaders());
 }
 
 modifierTrajet(id: number, trajet: TrajetUpdateRequest): Observable<any> {

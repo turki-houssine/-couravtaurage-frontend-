@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { Service } from '../service/service';
 import { SuiviCarteComponent } from '../suivi-carte/suivi-carte';
+import { BilletComponent } from '../billet/billet';
 
 
 interface ReservationAffichee {
@@ -22,6 +23,8 @@ interface ReservationAffichee {
   conducteurPrenom?: string;
   conducteurId?: number;
   abonnementId?: string; // 🔁 réservée avec d'autres dates (abonnement)
+  codeEmbarquement?: string; // 🎫 billet
+  embarque?: boolean;
 
   // 👇 À AJOUTER côté backend dans ReservationDto pour afficher le total
   montant?: number;
@@ -43,7 +46,7 @@ interface AvisSoumis {
 @Component({
   selector: 'app-mes-reservations',
   standalone: true,
-  imports: [CommonModule, FormsModule, SuiviCarteComponent],
+  imports: [CommonModule, FormsModule, SuiviCarteComponent, BilletComponent],
   templateUrl: './mes-reservations.html',
   styleUrl: './mes-reservations.css',
 })
@@ -54,6 +57,7 @@ export class MesReservations implements OnInit, OnChanges, OnDestroy {
   @Output() retourClick = new EventEmitter<void>();
 
   toutesLesReservations: ReservationAffichee[] = [];
+  billetOuvert: ReservationAffichee | null = null; // 🎫
   chargement = false;
   erreur = '';
   ongletActif: Onglet = 'attente';

@@ -126,6 +126,18 @@
 
     <div class="trips-view" *ngIf="activeView === 'trips'">
 
+      <!-- ↩️ Trajet retour en 1 clic -->
+      <div class="bandeau-retour" *ngIf="retourPropose && !afficherNouveauTrajet">
+        <span>✓ Trajet publié ! Vous rentrez aussi ?</span>
+        <button type="button" (click)="publierRetour()">
+          ↩️ Publier le retour {{ retourPropose.villeArrivee?.split(',')[0] }} → {{ retourPropose.villeDepart?.split(',')[0] }}
+        </button>
+        <button type="button" class="fermer" (click)="retourPropose = null" aria-label="Fermer">✕</button>
+      </div>
+
+      <!-- 🙋 Ce que cherchent les passagers -->
+      <app-demandes-passagers *ngIf="!afficherNouveauTrajet" (proposer)="proposerPourDemande($event)"></app-demandes-passagers>
+
       <app-mytrajet
         *ngIf="!afficherNouveauTrajet"
         [mesTrajets]="mesTrajets"

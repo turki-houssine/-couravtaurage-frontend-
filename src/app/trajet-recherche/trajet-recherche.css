@@ -211,3 +211,17 @@ button[style*="background: #2dd4bf"]:disabled {
   border-color: rgba(45, 212, 191, 0.35);
   font-weight: 600;
 }
+
+/* 🙋 Demande de trajet */
+.demande-ou {
+  margin: 10px 0 6px;
+  color: #64748b;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.btn-demande {
+  background: #facc15;
+  color: #1f2937;
+  border-radius: 999px;
+}

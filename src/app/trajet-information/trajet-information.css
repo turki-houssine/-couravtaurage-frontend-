@@ -451,3 +451,53 @@ label svg {
 .aide.erreur {
   color: #f87171;
 }
+
+/* 🧳 Confort et 📍 arrêts */
+.choix-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.choix {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.choix.actif {
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+  color: #04211d;
+  font-weight: 700;
+}
+
+.arrets-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.arret {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 999px;
+  background: rgba(45, 212, 191, 0.12);
+  color: #ccfbf1;
+  font-size: 0.82rem;
+}
+
+.arret button {
+  border: none;
+  background: none;
+  color: #94a3b8;
+  cursor: pointer;
+}

@@ -281,3 +281,127 @@
   cursor: pointer;
   backdrop-filter: blur(6px);
 }
+
+/* 🎉 Événements */
+.evenements {
+  padding: 28px 20px 8px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.evenements h2 {
+  margin: 0 0 12px;
+  font-size: 1.3rem;
+  color: #f1f5f9;
+}
+
+.evenements-liste {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x mandatory;
+}
+
+.evenement {
+  flex: 0 0 auto;
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #101c31;
+  color: #f1f5f9;
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+
+.evenement.ouvert {
+  border-color: #2dd4bf;
+}
+
+.evenement-emoji {
+  font-size: 1.6rem;
+}
+
+.evenement-nom {
+  font-weight: 800;
+}
+
+.evenement-info {
+  color: #94a3b8;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}
+
+.evenement-nb {
+  margin-top: 4px;
+  color: #5eead4;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.evenement-trajets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  color: #94a3b8;
+}
+
+.evenement-trajet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: #f1f5f9;
+  text-align: left;
+  cursor: pointer;
+}
+
+.evenement-trajet span {
+  color: #94a3b8;
+  font-size: 0.8rem;
+}
+
+/* 🔎 Trajets populaires */
+.axes-populaires {
+  padding: 24px 20px 0;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.axes-populaires h2 {
+  margin: 0 0 12px;
+  font-size: 1.3rem;
+  color: #f1f5f9;
+}
+
+.axes-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.axes-liste a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.88rem;
+}
+
+.axes-liste a:hover {
+  border-color: #2dd4bf;
+  color: #5eead4;
+}

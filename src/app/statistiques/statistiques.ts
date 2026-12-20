@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { BaseChartDirective } from 'ng2-charts';
 import { Chart, ChartConfiguration, registerables } from 'chart.js';
 import { Service } from '../service/service';
@@ -12,7 +13,7 @@ Chart.register(...registerables);
 @Component({
   selector: 'app-statistiques',
   standalone: true,
-  imports: [CommonModule, BaseChartDirective],
+  imports: [CommonModule, FormsModule, BaseChartDirective],
   templateUrl: './statistiques.html',
   styleUrl: './statistiques.css',
 })
@@ -29,6 +30,44 @@ export class StatistiquesComponent implements OnInit {
   signalementsEnAttente = 0;
   courbeInscriptions: ChartConfiguration<'line'>['data'] = { labels: [], datasets: [] };
   courbeReservations: ChartConfiguration<'line'>['data'] = { labels: [], datasets: [] };
+
+  // 🎉 Événements
+  evenements: any[] = [];
+  nouvelEvenement = { nom: '', ville: '', date: '', emoji: '🎉' };
+  erreurEvenement = '';
+
+  chargerEvenements(): void {
+    this.service.getEvenements().subscribe({
+      next: (e) => {
+        this.evenements = e ?? [];
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  ajouterEvenement(): void {
+    const e = this.nouvelEvenement;
+    if (!e.nom.trim() || !e.ville.trim() || !e.date) {
+      this.erreurEvenement = 'Nom, ville et date sont obligatoires.';
+      return;
+    }
+    this.erreurEvenement = '';
+    this.service.creerEvenement(e).subscribe({
+      next: () => {
+        this.nouvelEvenement = { nom: '', ville: '', date: '', emoji: '🎉' };
+        this.chargerEvenements();
+      },
+      error: (err) => {
+        this.erreurEvenement = err?.error?.message ?? "Impossible d'ajouter l'événement.";
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  supprimerEvenement(id: number): void {
+    if (!window.confirm('Supprimer cet événement ?')) return;
+    this.service.supprimerEvenement(id).subscribe({ next: () => this.chargerEvenements() });
+  }
 
   // 🚩 Modération
   signalements: any[] = [];
@@ -115,6 +154,7 @@ export class StatistiquesComponent implements OnInit {
         this.reservationsConfirmees = s.reservationsConfirmees ?? 0;
         this.signalementsEnAttente = s.signalementsEnAttente ?? 0;
         this.chargerSignalements();
+        this.chargerEvenements();
         this.barresPages = {
           labels: pages.map((p: any) => this.libelle(p.page)),
           datasets: [{
