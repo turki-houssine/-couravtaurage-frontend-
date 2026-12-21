@@ -1321,3 +1321,58 @@
     font-size: 16px; /* évite le zoom automatique de l'iPhone */
   }
 }
+
+/* ═══════════════ 📱 CORRECTION LARGEUR TÉLÉPHONE ═══════════════ */
+/* Sur téléphone, la conversation et la liste d'amis prennent exactement
+   la largeur de l'écran : plus rien ne déborde à droite. */
+@media (max-width: 900px) {
+  .messanger-wrapper,
+  .messanger-wrapper:has(.amis-panel) {
+    align-items: stretch;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .messanger-wrapper > .conv-panel,
+  .messanger-wrapper > .amis-panel {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    align-self: stretch;
+    box-sizing: border-box;
+  }
+
+  .conv-panel__header,
+  .messages,
+  .message-form {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Les messages rapides défilent horizontalement au lieu d'élargir la page */
+  .messages-rapides {
+    max-width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .messages-rapides::-webkit-scrollbar {
+    display: none;
+  }
+
+  .messages-rapides button {
+    flex-shrink: 0;
+  }
+
+  .message-form__input {
+    min-width: 0;
+    flex: 1 1 auto;
+    width: auto;
+  }
+
+  .message {
+    max-width: 100%;
+  }
+}
