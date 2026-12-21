@@ -415,6 +415,14 @@ export class Service {
           this.saveTokens(res.accessToken, res.refreshToken, res.expiresIn);
         },
         error: (err) => {
+          // Serveur endormi ou injoignable (Render gratuit) : on ne déconnecte pas,
+          // on réessaie dans 30 secondes. Seul un refus réel du jeton déconnecte.
+          if (err?.status === 0 || err?.status >= 500) {
+            console.warn('⏳ Serveur indisponible pendant le refresh, nouvel essai dans 30 s');
+            clearTimeout(this.timerRefresh);
+            this.timerRefresh = setTimeout(() => this.rafraichirToken(), 30000);
+            return;
+          }
           console.error('❌ Échec du refresh -> déconnexion forcée', err);
           this.deconnexionForcee();
         }

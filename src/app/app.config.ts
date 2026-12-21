@@ -9,11 +9,13 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes'; // Importe tes routes ici
 import { jwtInterceptor } from './jwt-interceptor'; 
+import { reveilServeurInterceptor } from './reveil-serveur-interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
-    provideHttpClient(), // 👈 retire withInterceptors([jwtInterceptor]) temporairement
+    // ⏳ Réessaie les lectures pendant que le serveur Render se réveille
+    provideHttpClient(withInterceptors([reveilServeurInterceptor])),
     // PWA : service worker (cache de l'app + notifications push), seulement en production
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
